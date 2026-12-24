@@ -1,16 +1,12 @@
 name: Application iPhone
 
-# Compile l'application native et joue les parcours de tests/mobile sur un iPhone simulé. Aucun compte Apple nécessaire.
+# Compile l'application native, puis joue les parcours de tests/mobile sur un iPhone simulé. Aucun compte Apple nécessaire.
 # L'installer sur un vrai iPhone depuis l'App Store ou TestFlight demande un compte Apple Developer : voir docs/05-publier.md.
 on:
   push:
     branches: [main]
     paths-ignore: ['**.md']
   workflow_dispatch:
-    inputs:
-      machine:
-        description: Machine de construction
-        default: macos-26-intel
 
 permissions:
   contents: read
@@ -24,37 +20,57 @@ defaults:
     shell: bash # un échec au milieu d'un tube arrête le travail
 
 jobs:
-  simulateur:
-    runs-on: ${{ inputs.machine || 'macos-26-intel' }} # les machines Apple Silicon sont plus rapides, mais souvent toutes prises
+  compiler:
+    runs-on: macos-26-intel # les machines Apple Silicon sont plus rapides, mais souvent toutes prises
     timeout-minutes: 150
-    permissions:
-      contents: write # pour la branche des captures
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      # Près d'une heure de compilation : on ne la refait que si l'application a changé.
+      - uses: actions/cache@v6
+        id: deja
+        with:
+          path: HKEYA.app.tgz
+          key: iphone-${{ hashFiles('package-lock.json', 'app.json', 'app.config.js', 'src/**', 'assets/brand/**', 'assets/fonts/**', 'assets/demo/**', 'assets/locales/**') }}-${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+      - if: steps.deja.outputs.cache-hit != 'true'
+        uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
-      - uses: actions/setup-java@v5 # pour Maestro
-        with: { distribution: temurin, java-version: 17 }
-      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sort -V | tail -1)" && xcodebuild -version
-      - run: npm ci
-      - run: npx expo prebuild --platform ios
+      - if: steps.deja.outputs.cache-hit != 'true'
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sort -V | tail -1)" && xcodebuild -version
+      - if: steps.deja.outputs.cache-hit != 'true'
+        run: npm ci && npx expo prebuild --platform ios
       - name: Compiler
+        if: steps.deja.outputs.cache-hit != 'true'
         # Pour la seule architecture de cette machine : deux fois moins de travail.
         run: |
           mkdir -p construit
           xcodebuild -workspace ios/HKEYA.xcworkspace -scheme HKEYA -configuration Release -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath construit/xcode \
             ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
-            build | tee construit/xcodebuild.log | grep -E "error:|warning: .*HKEYA|BUILD|CompileC .*hkeya|Bundling" | tail -60
+            build > construit/xcodebuild.log || { grep -hE "error:|BUILD FAILED" construit/xcodebuild.log | sort -u | head -20 | sed 's/^/::error title=xcodebuild::/'; exit 1; }
+          tar czf HKEYA.app.tgz -C construit/xcode/Build/Products/Release-iphonesimulator HKEYA.app
         env:
           # Vides, l'application s'ouvre en démonstration et le dit à l'écran.
           EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
           EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
-      - name: Dire pourquoi la compilation échoue
-        if: failure()
-        run: grep -hE "error:|BUILD FAILED" construit/xcodebuild.log | sort -u | head -20 | sed 's/^/::error title=xcodebuild::/' || true
+      - uses: actions/upload-artifact@v7
+        with: { name: hkeya-simulateur-iphone, path: HKEYA.app.tgz, retention-days: 5 }
+
+  essai:
+    needs: compiler
+    runs-on: macos-15-intel # le simulateur y tourne mieux que sur macos-26-intel
+    timeout-minutes: 60
+    permissions:
+      contents: write # pour la branche des captures
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5 # pour Maestro
+        with: { distribution: temurin, java-version: 17 }
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sort -V | tail -1)" && xcodebuild -version
+      - uses: actions/download-artifact@v7
+        with: { name: hkeya-simulateur-iphone }
+      - run: tar xzf HKEYA.app.tgz
       - name: Ouvrir, écouter, raconter
-        run: tools/mobile/essai-ios.sh construit/xcode/Build/Products/Release-iphonesimulator/HKEYA.app construit/captures
+        run: tools/mobile/essai-ios.sh HKEYA.app construit/captures
       - name: Garder les captures dans la branche « captures-iphone »
         if: always()
         run: |
@@ -64,6 +80,4 @@ jobs:
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" captures-iphone
       - uses: actions/upload-artifact@v7
         if: always()
-        with:
-          name: hkeya-iphone-simule
-          path: construit/captures
+        with: { name: hkeya-iphone-simule, path: construit/captures }

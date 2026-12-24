@@ -172,6 +172,20 @@ describe('enregistrer', () => {
     expect(toastText()).toBe(fr.publish.draftSaved);
   });
 
+  it('le geste retour pendant que la prise se range attend lui aussi', async () => {
+    const app = await openApp('/profile');
+    await go('/record');
+    await press(button(fr.record.start));
+    await speak(5);
+    mockMic.slow = 400;
+    await press(button(fr.record.finish));
+    await act(async () => router().back());
+    expect(app.getPathname()).toBe('/record');
+    await advance(1000);
+    expect(app.getPathname()).toBe('/profile');
+    expect(drafts()).toMatchObject([{ durationMs: 5000 }]);
+  });
+
   it('un autre écran ouvert pendant le rangement n’est pas remplacé par la publication', async () => {
     const app = await openApp('/profile');
     await go('/record');
@@ -352,6 +366,23 @@ describe('publier', () => {
     await server.accept();
     expect(await screen.findByRole('link', { name: startingWith('Je change d’avis') })).toBeOnTheScreen();
     expect(drafts()).toEqual([]);
+  });
+
+  it('l’écran rouvert par un lien pendant l’envoi ne permet ni de renvoyer, ni d’effacer', async () => {
+    const app = await openApp('/', { member: true });
+    await signedIn();
+    await draft({ title: 'Une seule fois', theme: 'bhar' });
+    const server = hold(backend.stories, 'publish');
+    await go('/publish/prise-1');
+    await press(screen.findByRole('checkbox', { name: fr.publish.consent }));
+    await press(button(fr.publish.submitPublic));
+    await press(button(fr.actions.close));
+    await waitFor(() => expect(app.getPathname()).toBe('/'));
+    await go('/publish/prise-1');
+    expect(await button(fr.publish.redo)).toBeDisabled();
+    await server.accept();
+    expect(await backend.stories.mine()).toHaveLength(1);
+    expect(server.waiting).toEqual([]);
   });
 
   it('réponse perdue, puis « moi uniquement » : l’histoire déjà arrivée ne reste pas publique', async () => {

@@ -5,9 +5,10 @@ import { levelOf, type Take, useVoiceRecorder } from '@/features/record/useVoice
 import { recordings } from '@/services/recordings';
 
 /** Micro factice : il avance d'une seconde à chaque seconde simulée, tant que personne ne le coupe. */
-const mic = { isRecording: false, durationMillis: 0, metering: -20, uri: null as string | null };
+const mic = { isRecording: false, durationMillis: 0, metering: -20, uri: null as string | null, gone: false };
 const mockRecorder = {
   get uri() {
+    if (mic.gone) throw new Error('Unable to find the native shared object associated with given JavaScript object');
     return mic.uri;
   },
   getStatus: () => ({ ...mic }),
@@ -61,7 +62,7 @@ async function open() {
 beforeEach(() => {
   jest.useFakeTimers();
   jest.clearAllMocks();
-  Object.assign(mic, { isRecording: false, durationMillis: 0, uri: null });
+  Object.assign(mic, { isRecording: false, durationMillis: 0, uri: null, gone: false });
   audio.getRecordingPermissionsAsync.mockResolvedValue(permission({ granted: true }) as never);
 });
 afterEach(() => jest.useRealTimers());
@@ -154,6 +155,18 @@ describe('enregistreur', () => {
     audio.setAudioModeAsync.mockRejectedValueOnce(new Error('session audio occupée'));
     await act(() => result.current.finish());
     expect(result.current).toMatchObject({ phase: 'idle', problem: null });
+    expect(takes).toMatchObject([{ durationMs: 4000 }]);
+  });
+
+  it('l’enregistreur disparu pendant que le micro s’arrête ne coûte pas la prise', async () => {
+    const { result, takes } = await open();
+    await act(() => result.current.start());
+    await speak(4);
+    // Écran démonté par le système : l'objet natif n'existe plus quand l'arrêt répond.
+    mockRecorder.stop.mockImplementationOnce(async () => {
+      mic.gone = true;
+    });
+    await act(() => result.current.finish());
     expect(takes).toMatchObject([{ durationMs: 4000 }]);
   });
 

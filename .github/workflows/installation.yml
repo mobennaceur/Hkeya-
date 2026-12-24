@@ -7,6 +7,10 @@ on:
     branches: [main]
     paths-ignore: ['**.md']
   workflow_dispatch:
+    inputs:
+      machine:
+        description: Machine d'essai
+        default: macos-15-intel
 
 permissions:
   contents: read
@@ -21,7 +25,8 @@ defaults:
 
 jobs:
   safari:
-    runs-on: macos-26-intel # les machines Apple Silicon sont plus rapides, mais souvent toutes prises
+    # Les machines Apple Silicon sont plus rapides, mais souvent toutes prises. Le simulateur étouffe macos-26-intel.
+    runs-on: ${{ inputs.machine || 'macos-15-intel' }}
     timeout-minutes: 90
     permissions:
       contents: write # pour la branche des captures

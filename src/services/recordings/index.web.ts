@@ -36,6 +36,11 @@ async function load(reference: string): Promise<Blob> {
   return blob;
 }
 
+/** Une application installée prie le téléphone de ne pas effacer ses prises quand la place manque. Un simple onglet ne demande rien. */
+const askToKeep = () => {
+  if (matchMedia('(display-mode: standalone)').matches) void navigator.storage?.persist?.().catch(() => undefined);
+};
+
 /** Navigateur : IndexedDB, la seule mémoire locale faite pour des fichiers. */
 export const recordings: RecordingVault = {
   async keep(temporaryUri, id) {
@@ -43,6 +48,7 @@ export const recordings: RecordingVault = {
     const extension = Object.entries(EXTENSION_TYPES).find(([, type]) => blob.type.startsWith(type))?.[0] ?? 'webm';
     const reference = `${id}.${extension}`;
     await run('readwrite', (s) => s.put(blob, reference));
+    askToKeep();
     return reference;
   },
   async uri(reference) {

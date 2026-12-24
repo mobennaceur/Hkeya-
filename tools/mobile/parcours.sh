@@ -15,5 +15,7 @@ for flow in ecouter raconter; do
     [ "${PIPESTATUS[0]}" = 0 ] && { echo "$flow : réussi à l'essai $try" | tee -a resultat.txt; break; }
     [ "$try" = 2 ] && { echo "$flow : échec" | tee -a resultat.txt; failed=1; }
   done
+  # Selon sa version, Maestro range ses captures dans un sous-dossier.
+  find "$flow" -name '*.png' -exec mv -f {} . \; 2> /dev/null || true
 done
 exit $failed

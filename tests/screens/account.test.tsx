@@ -131,6 +131,22 @@ describe('un détour par la messagerie ou par un nouveau mot de passe', () => {
     expect(await backTrail(app)).toEqual(['/story/demo-elyssa']);
   });
 
+  it('un « Merci » abandonné ne part pas parce qu’un lien connecte la personne plus tard', async () => {
+    const app = await openApp('/story/demo-elyssa');
+    await press(button(fr.story.thank));
+    await waitFor(() => expect(app.getPathname()).toBe('/auth/sign-up'));
+    await press(button(fr.actions.close));
+    await waitFor(() => expect(app.getPathname()).toBe('/story/demo-elyssa'));
+    jest.spyOn(backend.auth, 'acceptLink').mockImplementation(async () => {
+      await backend.auth.signUp(MEMBER);
+      return 'confirmed';
+    });
+    await go('/auth/callback?code=abc');
+    await signedIn();
+    await advance(1500);
+    expect(await backend.library.thankedIds()).toEqual([]);
+  });
+
   it('un compte confirmé, application fermée entre-temps : le profil s’ouvre, avec un mot de bienvenue', async () => {
     jest.spyOn(backend.auth, 'acceptLink').mockImplementation(async () => {
       await backend.auth.signUp(MEMBER);
@@ -278,6 +294,15 @@ describe('se déconnecter', () => {
     expect(useUnsent.getState().entries).toEqual([]);
   });
 
+  it('une file d’écoutes relue du disque après la session ne revient à personne', async () => {
+    await openApp('/profile');
+    await signedOut();
+    const entry = { storyId: 'demo-elyssa', positionMs: 0, completedAt: null, updatedAt: '2026-12-24T10:00:00.000Z' };
+    await AsyncStorage.setItem(UNSENT_KEY, JSON.stringify({ state: { userId: 'leila', entries: [entry] }, version: 1 })); // prettier-ignore
+    await act(async () => void (await useUnsent.persist.rehydrate()));
+    expect(useUnsent.getState().entries).toEqual([]);
+  });
+
   it('fonctionne aussi pour une session finie pendant que l’application était fermée', async () => {
     await openApp('/', { member: true });
     await advance(3000);
@@ -352,6 +377,21 @@ describe('le mur suit le compte', () => {
     await advance(1000);
     expect(queryClient.getQueryData(keys.progress)).toEqual([]);
     expect(await backend.library.progress()).toEqual([]);
+  });
+
+  it('un envoi accepté avant le départ de Leila, et dont la réponse traîne, ne s’écrit pas chez Karim', async () => {
+    await openApp('/story/demo-elyssa', { member: true });
+    await signedIn();
+    let answer = () => {};
+    jest.spyOn(backend.library, 'saveProgress').mockImplementation(() => new Promise((resolve) => (answer = resolve)));
+    await listenToTheEnd();
+    await act(async () => backend.auth.signOut());
+    await act(async () => void (await backend.auth.signUp(OTHER)));
+    await go('/wall');
+    await eventually(() => expect(queryClient.getQueryData(keys.progress)).toEqual([]));
+    await act(async () => answer());
+    await advance(1000);
+    expect(queryClient.getQueryData(keys.progress)).toEqual([]);
   });
 
   it('une histoire finie sans réseau garde son carreau, et le compte le reçoit au retour du réseau', async () => {

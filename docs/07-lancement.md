@@ -7,7 +7,7 @@ Proposition à valider. Rien n'a été publié, programmé ni envoyé.
 Une application d'histoires sans histoires ne se rattrape pas. Les voix passent donc avant les publications.
 
 1. **Trente histoires, dix conteurs.** Enregistrées par des proches, relues, publiées avant l'ouverture. Les voix de synthèse disparaissent.
-2. **Vingt personnes en essai**, par TestFlight et le test interne de Google Play. Une question : reviens-tu le lendemain ?
+2. **Vingt personnes en essai**, avec la version installable sur iPhone et l'APK sur Android. Aucun magasin n'est nécessaire à ce stade. Une question : reviens-tu le lendemain ?
 3. **Ouverture**, avec un rendez-vous fixe : la question de la semaine.
 
 Passer à l'étape suivante quand la précédente tient, pas à une date.

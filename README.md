@@ -99,6 +99,7 @@ Les essais dans le navigateur demandent Google Chrome. S'il n'est pas à l'endro
 5. [Construire et publier sur iOS et Android](docs/05-publier.md)
 6. [Ce qui est fait, testé, et ce qui reste](docs/06-etat.md)
 7. [Kit de lancement](docs/07-lancement.md)
+8. [Revue du code, de la base et des textes](docs/08-revue.md)
 
 ## Licences
 

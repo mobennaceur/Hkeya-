@@ -20,14 +20,14 @@ Une règle tient l'ensemble : **un écran ne sait jamais d'où viennent les donn
 ## Dossiers
 
 - `src/app` : les routes (Expo Router). Un fichier, un écran. Presque pas de logique.
-- `src/features` : une fonctionnalité par dossier (`auth`, `stories`, `player`, `record`, `library`, `people`, `inbox`, `safety`, `preferences`, `settings`). Chacune porte ses requêtes, son état et ses composants.
+- `src/features` : une fonctionnalité par dossier (`auth`, `stories`, `player`, `record`, `library`, `people`, `inbox`, `safety`, `preferences`, `settings`, `install`). Chacune porte ses requêtes, son état et ses composants.
 - `src/design-system` : jetons, composants, carreaux, portes, icônes, marque.
 - `src/services` : contrat de données, adaptateurs, cache, moteur audio, coffre des enregistrements.
 - `src/i18n` : textes des trois langues, durées et dates.
 - `src/lib` : vocabulaire métier et petites fonctions sans dépendance.
 - `supabase` : migrations SQL et configuration.
-- `tools` : fabrication des images, des polices, des voix d'exemple, serveur local.
-- `tests` : unitaires, écrans, contrat du backend, navigateur.
+- `tools` : fabrication des images, des polices, des voix d'exemple et de la version installable, serveur local, essais sur téléphones simulés.
+- `tests` : unitaires, écrans, contrat du backend, navigateur, téléphones simulés, installation depuis Safari.
 
 ## Navigation
 
@@ -39,6 +39,7 @@ Quatre onglets (Accueil, Explorer, Mon mur, Profil) et une porte centrale qui ou
 - **Réglages, brouillons, mur du visiteur** : Zustand, enregistré sur l'appareil. Un brouillon appartient au compte qui l'a enregistré.
 - **Lecteur** : un magasin Zustand devant un moteur audio unique. Ce que le moteur dit de l'histoire précédente n'est jamais porté au compte de la nouvelle.
 - **Filtres** : dans l'adresse de l'écran. Un lien `hkeya://explore?theme=bhar` ouvre directement la bonne liste.
+- **Refus** : une écriture que le serveur refuse s'explique d'un seul endroit (`src/features/refusals.ts`), même si l'écran qui l'a demandée s'est refermé entre-temps.
 - **Heure** : `useClock`. Le compilateur React, activé dans `app.json`, garde le résultat de tout calcul dont les entrées ne changent pas. Une heure lue directement resterait celle de l'ouverture. Jest emploie le même compilateur, pour tester le code livré.
 
 ## Sans réseau
@@ -51,13 +52,26 @@ Quatre onglets (Accueil, Explorer, Mon mur, Profil) et une porte centrale qui ou
 
 ## Se déconnecter
 
-Le lecteur s'arrête, les listes personnelles s'effacent, les listes publiques repartent de zéro (elles pouvaient contenir une histoire privée) et la copie sur le disque est supprimée. Les brouillons du compte restent sur l'appareil, invisibles pour les autres. Supprimer le compte les efface.
+La session quitte l'appareil tout de suite, même sans réseau. Le serveur en est prévenu derrière, dès qu'il répond : une coupure ne retient personne connecté sur un téléphone prêté.
+
+Le lecteur s'arrête, les listes personnelles et les écoutes en attente s'effacent, les listes publiques repartent de zéro (elles pouvaient contenir une histoire privée) et la copie sur le disque est supprimée. Les brouillons du compte restent sur l'appareil, invisibles pour les autres. Supprimer le compte les efface.
+
+Une réponse demandée par une personne peut arriver après qu'une autre a pris le téléphone. `sameAccount` compare les deux comptes avant d'écrire quoi que ce soit dans les listes. Pour les écoutes, la base fait la même vérification : `save_progress` reçoit le compte visé et refuse une session qui n'est pas la sienne.
 
 ## Audio
 
 Lecture et enregistrement passent par `expo-audio` sur téléphone. Le moteur est isolé derrière une interface de huit méthodes (`src/services/audio/types.ts`), ce qui permet de tester le lecteur sans haut-parleur. Le navigateur a le sien : Safari n'accorde le son qu'à un élément lancé pendant un geste, il faut donc garder le même d'une histoire à l'autre.
 
 L'enregistrement est en mono, AAC, 64 kbit/s. L'écran reste allumé. Un appel, ou une autre application, met en pause sans rien perdre. Une prise terminée devient aussitôt un brouillon.
+
+## Version installable
+
+La même application s'installe depuis un navigateur, sans magasin. `npm run export:pages` construit la version web pour un sous-dossier, puis `tools/web/installable.mjs` lui ajoute ce qu'un téléphone demande : un manifeste, des icônes et un service worker (`tools/web/sw.js`).
+
+- À la première visite, l'application, ses polices et ses douze voix sont gardées sur le téléphone. Elle s'ouvre ensuite sans réseau, et une voix se lit en entier.
+- Un lecteur audio demande le son par morceaux. Le service worker répond par morceaux lui aussi : Safari refuse sinon de lire.
+- Une nouvelle version se télécharge en silence et prend la place de l'ancienne quand on quitte l'application des yeux, jamais pendant une écoute ou un enregistrement.
+- Safari ne sait pas proposer l'installation. `src/features/install` montre alors les gestes à faire, avec les mots des menus du téléphone. Android et les ordinateurs ont un vrai bouton.
 
 ## Langues et sens de lecture
 

@@ -1,0 +1,46 @@
+# Première ouverture sur un téléphone simulé : choisir sa langue, peindre le carreau, écouter pour de vrai, passer en arabe.
+#   maestro test tests/mobile/ecouter.yaml
+appId: app.hkeya.mobile
+name: Écouter
+---
+- launchApp:
+    clearState: true
+    permissions: { all: allow }
+- extendedWaitUntil: { visible: 'Français', timeout: 120000 }
+- takeScreenshot: 01-langue
+- tapOn: 'Français'
+- tapOn: 'Continuer'
+- extendedWaitUntil: { visible: 'Passer', timeout: 10000 }
+- repeat:
+    times: 5
+    commands:
+      # Le carreau occupe le milieu de l'écran.
+      - tapOn: { point: '50%,45%' }
+- extendedWaitUntil: { visible: 'Continuer', timeout: 10000 }
+- takeScreenshot: 02-carreau
+- tapOn: 'Continuer'
+- extendedWaitUntil: { visible: 'Commencer à écouter', timeout: 10000 }
+- takeScreenshot: 03-ta-voix
+- tapOn: 'Commencer à écouter'
+- extendedWaitUntil: { visible: 'Écouter', timeout: 20000 }
+- takeScreenshot: 04-accueil
+- tapOn: { text: 'Écouter', index: 0 }
+- extendedWaitUntil: { visible: 'Ouvrir le lecteur.*', timeout: 20000 }
+- tapOn: 'Ouvrir le lecteur.*'
+# Le compteur n'avance que si le son joue vraiment.
+- extendedWaitUntil: { visible: '0:0[6-9]|0:1[0-9]', timeout: 40000 }
+- takeScreenshot: 05-lecteur
+- tapOn: 'Fermer'
+- tapOn: 'Explorer'
+- extendedWaitUntil: { visible: 'Contes.*', timeout: 10000 }
+- takeScreenshot: 06-explorer
+- tapOn: 'Mon mur'
+- waitForAnimationToEnd
+- takeScreenshot: 07-mur
+- tapOn: 'Profil'
+- tapOn: 'Paramètres'
+- extendedWaitUntil: { visible: 'Langue.*', timeout: 10000 }
+- tapOn: 'Langue.*'
+- tapOn: 'العربيّة'
+- waitForAnimationToEnd
+- takeScreenshot: 08-parametres-ar

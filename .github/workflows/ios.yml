@@ -1,12 +1,16 @@
 name: Application iPhone
 
-# Compile l'application et l'ouvre sur un iPhone simulé. Aucun compte Apple nécessaire. L'installer sur un vrai iPhone
-# depuis l'App Store ou TestFlight demande un compte Apple Developer : voir docs/05-mise-en-production.md.
+# Compile l'application native et joue les parcours de tests/mobile sur un iPhone simulé. Aucun compte Apple nécessaire.
+# L'installer sur un vrai iPhone depuis l'App Store ou TestFlight demande un compte Apple Developer : voir docs/05-publier.md.
 on:
   push:
     branches: [main]
     paths-ignore: ['**.md']
   workflow_dispatch:
+    inputs:
+      machine:
+        description: Machine de construction
+        default: macos-26-intel
 
 permissions:
   contents: read
@@ -15,15 +19,51 @@ concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    shell: bash # un échec au milieu d'un tube arrête le travail
+
 jobs:
   simulateur:
-    uses: ./.github/workflows/ios-simulateur.yml
-    permissions: { contents: write }
-    with: { machine: macos-26 }
-  # Les machines Apple Silicon manquent parfois : une machine Intel refait alors le travail, plus lentement.
-  secours:
-    needs: simulateur
-    if: ${{ !cancelled() && needs.simulateur.result != 'success' }}
-    uses: ./.github/workflows/ios-simulateur.yml
-    permissions: { contents: write }
-    with: { machine: macos-26-intel }
+    runs-on: ${{ inputs.machine || 'macos-26-intel' }} # les machines Apple Silicon sont plus rapides, mais souvent toutes prises
+    timeout-minutes: 150
+    permissions:
+      contents: write # pour la branche des captures
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v5 # pour Maestro
+        with: { distribution: temurin, java-version: 17 }
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sort -V | tail -1)" && xcodebuild -version
+      - run: npm ci
+      - run: npx expo prebuild --platform ios
+      - name: Compiler
+        # Pour la seule architecture de cette machine : deux fois moins de travail.
+        run: |
+          mkdir -p construit
+          xcodebuild -workspace ios/HKEYA.xcworkspace -scheme HKEYA -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath construit/xcode \
+            ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
+            build | tee construit/xcodebuild.log | grep -E "error:|warning: .*HKEYA|BUILD|CompileC .*hkeya|Bundling" | tail -60
+        env:
+          # Vides, l'application s'ouvre en démonstration et le dit à l'écran.
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      - name: Dire pourquoi la compilation échoue
+        if: failure()
+        run: grep -hE "error:|BUILD FAILED" construit/xcodebuild.log | sort -u | head -20 | sed 's/^/::error title=xcodebuild::/' || true
+      - name: Ouvrir, écouter, raconter
+        run: tools/mobile/essai-ios.sh construit/xcode/Build/Products/Release-iphonesimulator/HKEYA.app construit/captures
+      - name: Garder les captures dans la branche « captures-iphone »
+        if: always()
+        run: |
+          cd construit/captures 2>/dev/null || exit 0
+          for f in *.png; do [ -e "$f" ] && sips -Z 1000 "$f" >/dev/null; done
+          git init -q -b captures-iphone && git add -- *.png *.txt && git -c user.name=construction -c user.email=construction@users.noreply.github.com commit -q -m "Captures de l'iPhone simulé, ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" captures-iphone
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: hkeya-iphone-simule
+          path: construit/captures

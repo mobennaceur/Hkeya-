@@ -57,3 +57,40 @@ jobs:
           gh release view android >/dev/null 2>&1 || gh release create android --title "HKEYA pour Android" --notes "APK de la dernière version, signé avec une clé d'essai." --prerelease
           gh release upload android HKEYA.apk --clobber
           gh release edit android --notes "APK construit le $(date -u '+%d/%m/%Y à %H:%M') UTC à partir de ${GITHUB_SHA::7}, signé avec une clé d'essai. Ouvrir HKEYA.apk depuis un téléphone Android, puis accepter l'installation."
+
+  essai:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write # pour la branche des captures
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with: { name: hkeya-emulateur }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - name: Accélérer l'émulateur
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Ouvrir, écouter, raconter
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          disk-size: 4096M
+          emulator-options: -no-window -no-snapshot -no-boot-anim -gpu swiftshader_indirect -camera-back none
+          script: tools/mobile/essai-android.sh HKEYA-emulateur.apk captures
+      - name: Garder les captures dans la branche « captures-android »
+        if: always()
+        run: |
+          cd captures 2>/dev/null || exit 0
+          git init -q -b captures-android && git add -- *.png *.txt && git -c user.name=construction -c user.email=construction@users.noreply.github.com commit -q -m "Captures de l'émulateur Android, ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" captures-android
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: hkeya-android-simule, path: captures }

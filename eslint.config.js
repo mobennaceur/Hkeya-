@@ -14,6 +14,7 @@ module.exports = defineConfig([
       'dist/*',
       'dist-serveur/*',
       'dist-demo/*',
+      'dist-pages/*',
       'coverage/*',
       'node_modules/*',
       '.expo/*',

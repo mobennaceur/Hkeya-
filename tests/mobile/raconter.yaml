@@ -1,0 +1,43 @@
+# Raconter sur un téléphone simulé : enregistrer sa voix, compléter, créer son compte, publier, retrouver son histoire.
+# À lancer après « ecouter.yaml », ou sur une application déjà ouverte en français.
+appId: app.hkeya.mobile
+name: Raconter
+---
+- launchApp:
+    clearState: true
+    permissions: { all: allow }
+- extendedWaitUntil: { visible: 'Français', timeout: 120000 }
+- tapOn: 'Français'
+- tapOn: 'Continuer'
+- tapOn: 'Passer'
+- tapOn: 'Raconter la mienne'
+- extendedWaitUntil: { visible: 'Commencer l’enregistrement', timeout: 20000 }
+- takeScreenshot: 11-raconte
+- tapOn: 'Commencer l’enregistrement'
+# Le téléphone peut demander lui-même le micro, malgré l'autorisation donnée plus haut.
+- tapOn: { text: 'Allow|OK|Autoriser|While using the app', optional: true }
+- extendedWaitUntil: { visible: '0:0[6-9]|0:[1-5][0-9]', timeout: 30000 }
+- takeScreenshot: 12-on-t-ecoute
+- tapOn: 'Terminer'
+- extendedWaitUntil: { visible: 'Titre', timeout: 20000 }
+- tapOn: 'Titre'
+- inputText: 'Le cafe de Bab Souika'
+- hideKeyboard
+- scrollUntilVisible: { element: 'Le quartier', direction: DOWN }
+- tapOn: 'Le quartier'
+- takeScreenshot: 13-publier
+- scrollUntilVisible: { element: { text: '.*accord.*' }, direction: DOWN, timeout: 30000 }
+- tapOn: { text: '.*accord.*' }
+- tapOn: 'Publier'
+- extendedWaitUntil: { visible: 'Créer mon compte', timeout: 20000 }
+- takeScreenshot: 14-compte
+- tapOn: 'Ton nom sur HKEYA'
+- inputText: 'Leila'
+- tapOn: 'Adresse e-mail'
+- inputText: 'leila@exemple.tn'
+- tapOn: 'Mot de passe'
+- inputText: 'couscous1'
+- hideKeyboard
+- tapOn: 'Créer mon compte'
+- extendedWaitUntil: { visible: 'Le cafe de Bab Souika', timeout: 30000 }
+- takeScreenshot: 15-parue

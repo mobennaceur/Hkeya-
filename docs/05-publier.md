@@ -4,17 +4,31 @@
 
 L'identifiant `app.hkeya.mobile` dans `app.json` est provisoire. Il devient définitif à la première publication : choisis-le avec le nom de domaine.
 
+## Sans magasin, dès maintenant
+
+**La version installable** est publiée par `.github/workflows/web.yml` à chaque envoi sur `main`. Une seule chose est à faire à la main, une fois : dans le dépôt, Settings, Pages, choisir « GitHub Actions » sous Source, puis relancer « Version installable » dans l'onglet Actions. L'adresse est https://mobennaceur.github.io/Hkeya-/.
+
+Sur un autre hébergement, la variable `HKEYA_BASE_URL` donne le sous-dossier (`/Hkeya-` par défaut) :
+
+```bash
+HKEYA_BASE_URL=/ecouter npm run export:pages
+```
+
+Le dossier `dist-pages` se pose alors tel quel. Le site doit être en HTTPS : sans lui, un navigateur refuse le micro et l'installation.
+
+**L'APK Android** est posé par `.github/workflows/android.yml` dans les Releases du dépôt, toujours à la même adresse. Il est signé avec une clé d'essai : une nouvelle version s'installe par-dessus l'ancienne, mais Google Play le refuse.
+
 ## Premier essai sur téléphone
 
 C'est l'étape la plus importante : aucun appareil n'était disponible pendant le développement.
 
-**Android**, avec Android Studio installé et un téléphone branché en mode développeur :
+**Android**, avec l'APK ci-dessus, ou depuis Android Studio avec un téléphone branché en mode développeur :
 
 ```bash
 npx expo run:android --variant release
 ```
 
-**iPhone**, depuis un Mac avec Xcode :
+**iPhone**, avec la version installable, ou en version native depuis un Mac avec Xcode :
 
 ```bash
 npx expo run:ios --device --configuration Release
@@ -34,14 +48,15 @@ npx expo run:ios --device --configuration Release
 
 ## Construire sans Mac ni Android Studio
 
-Deux voies sont prêtes. Aucune n'a pu être exécutée ici.
+**GitHub Actions.** À chaque envoi sur `main` :
 
-**GitHub Actions.** Une fois le code dans un dépôt, l'onglet Actions propose :
+- « Vérifier » : types, règles, tests, backend, navigateurs ;
+- « Version installable » : fabrique, essaie et publie la version web ;
+- « Application Android » : fabrique l'APK, l'ouvre sur un émulateur, écoute une histoire, en raconte une ;
+- « Application iPhone » : compile l'application native et joue les mêmes parcours sur un iPhone simulé ;
+- « Installation depuis Safari » : pose la version installable sur l'écran d'accueil d'un iPhone simulé en suivant les gestes affichés, puis s'en sert avec et sans réseau.
 
-- « Vérifier » : types, règles, tests, backend, navigateur, à chaque envoi ;
-- « Application Android » : un fichier APK à télécharger et à installer ;
-- « Simulateur iPhone » : l'application compilée et une capture d'écran ;
-- « Ménage quotidien » : voir [04-supabase.md](04-supabase.md).
+« Ménage quotidien » ne tourne qu'avec un serveur : voir [04-supabase.md](04-supabase.md).
 
 L'application construite est en démonstration tant que les variables `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` ne sont pas remplies dans Settings, Secrets and variables, Actions, onglet Variables.
 

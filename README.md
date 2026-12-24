@@ -4,12 +4,20 @@ Application iOS et Android pour écouter et raconter des histoires tunisiennes, 
 
 Chaque histoire a son carreau de céramique, qui se peint pendant l'écoute et se pose sur « Mon mur » à la fin. Chaque personne a sa porte cloutée. Chaque lieu a sa plaque de rue.
 
+## L'installer sur un téléphone
+
+- **iPhone, sans App Store.** Ouvre https://mobennaceur.github.io/Hkeya-/ dans Safari et touche « Installer HKEYA ». L'application montre les gestes à faire, avec les mots de ton téléphone. Elle s'ouvre ensuite depuis son icône, et ses douze histoires s'écoutent sans réseau.
+- **Android.** Ouvre [HKEYA.apk](https://github.com/mobennaceur/Hkeya-/releases/download/android/HKEYA.apk) depuis le téléphone et accepte l'installation. C'est l'application native, signée avec une clé d'essai. L'adresse ci-dessus marche aussi, dans Chrome.
+- **Ordinateur.** La même adresse, dans Chrome ou Edge.
+
+L'adresse web répond une fois la publication autorisée dans le dépôt : Settings, Pages, puis « GitHub Actions » sous Source. C'est à faire une seule fois.
+
 **À savoir avant de commencer**
 
 - La fonction du produit est une hypothèse. Le brief renvoyait à une proposition initiale qui n'était pas jointe : [docs/01-concept.md](docs/01-concept.md) explique le choix et le repli possible.
-- L'application n'a encore jamais tourné sur un téléphone ni dans un simulateur. Elle est vérifiée par des tests, dans Chrome et dans le moteur de Safari. [docs/06-etat.md](docs/06-etat.md) sépare ce qui est prouvé de ce qui ne l'est pas.
+- L'application n'a encore jamais tourné sur un vrai téléphone. Elle est vérifiée par des tests, dans Chrome et dans le moteur de Safari. Des essais sur téléphones simulés se rejouent à chaque envoi. [docs/06-etat.md](docs/06-etat.md) sépare ce qui est prouvé de ce qui ne l'est pas.
 
-## Lancer l'application
+## Lancer le projet
 
 Il faut Node 22.18, 24.3 ou 26, ou plus récent dans ces versions.
 
@@ -56,27 +64,31 @@ Il affiche l'adresse et la clé à recopier dans `.env`.
 
 ## Vérifier
 
-| Commande                                 | Ce qu'elle vérifie                                                                                  |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `npm run typecheck`                      | Types stricts                                                                                       |
-| `npm run lint`                           | Règles de code, dont l'interdiction des couleurs en dur et des positions gauche et droite           |
-| `npm test`                               | Tests unitaires et parcours d'écrans, avec les modules iOS puis Android                             |
-| `npm run test:backend`                   | Attaques contre les règles d'accès, puis contrat complet de l'adaptateur Supabase                   |
-| `npm run export:web && npm run test:web` | Tous les écrans en trois langues, audit d'accessibilité, écoute et enregistrement réels dans Chrome |
-| `npm run test:webkit`                    | Écoute, enchaînement et lecture de droite à gauche dans le moteur de Safari (Linux, WebKitGTK)      |
-| `npm run test:server`                    | Une histoire entre deux personnes, application branchée sur le Supabase local                       |
-| `npm run check`                          | Les quatre premières lignes d'un coup, avec le format                                               |
+| Commande                                     | Ce qu'elle vérifie                                                                                  |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `npm run typecheck`                          | Types stricts                                                                                       |
+| `npm run lint`                               | Règles de code, dont l'interdiction des couleurs en dur et des positions gauche et droite           |
+| `npm test`                                   | Tests unitaires et parcours d'écrans, avec les modules iOS puis Android                             |
+| `npm run test:backend`                       | Attaques contre les règles d'accès, puis contrat complet de l'adaptateur Supabase                   |
+| `npm run export:web && npm run test:web`     | Tous les écrans en trois langues, audit d'accessibilité, écoute et enregistrement réels dans Chrome |
+| `npm run test:webkit`                        | Écoute, enchaînement et lecture de droite à gauche dans le moteur de Safari (Linux, WebKitGTK)      |
+| `npm run test:server`                        | Une histoire entre deux personnes, application branchée sur le Supabase local                       |
+| `npm run export:pages && npm run test:pages` | La version installable : installation, écoute sans réseau, mise à jour                              |
+| `npm run check`                              | Les quatre premières lignes d'un coup, avec le format                                               |
 
 Les essais dans le navigateur demandent Google Chrome. S'il n'est pas à l'endroit habituel, indique son chemin dans la variable `CHROME`.
 
 ## Fabriquer
 
-| Commande              | Ce qu'elle produit                                                                             |
-| --------------------- | ---------------------------------------------------------------------------------------------- |
-| `npm run assets`      | Icônes, écran de démarrage et logos, depuis les tracés du code                                 |
-| `npm run export:web`  | La version web, dans `dist`                                                                    |
-| `npm run export:demo` | La même, posable dans n'importe quel sous-dossier et cadrée comme un téléphone sur grand écran |
-| `npm run launch`      | Captures pour les magasins et visuels de lancement, dans `assets/launch`                       |
+| Commande               | Ce qu'elle produit                                                                             |
+| ---------------------- | ---------------------------------------------------------------------------------------------- |
+| `npm run assets`       | Icônes, écran de démarrage et logos, depuis les tracés du code                                 |
+| `npm run export:web`   | La version web, dans `dist`                                                                    |
+| `npm run export:pages` | La version installable depuis un navigateur, dans `dist-pages`                                 |
+| `npm run export:demo`  | La même, posable dans n'importe quel sous-dossier et cadrée comme un téléphone sur grand écran |
+| `npm run launch`       | Captures pour les magasins et visuels de lancement, dans `assets/launch`                       |
+
+À chaque envoi sur `main`, GitHub refait tout cela : l'APK, la version installable, l'application sur un iPhone simulé et sur un Android simulé. Les captures des simulateurs sont dans les branches `captures-iphone`, `captures-android` et `captures-installation`.
 
 ## Documentation
 

@@ -1,0 +1,271 @@
+import XCTest
+
+/// Ce que fait une personne : ouvrir la page dans Safari, suivre les étapes que la page montre, puis se servir de HKEYA depuis son icône.
+/// Les mots des menus ne sont pas écrits ici : l'essai lit ceux que la page affiche entre guillemets, et les cherche sur le téléphone.
+final class Installation: XCTestCase {
+  let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+  let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+  /// Une page installée sur l'écran d'accueil tourne dans cette application du système.
+  let web = XCUIApplication(bundleIdentifier: "com.apple.webapp")
+  let page = ProcessInfo.processInfo.environment["PAGE"] ?? "https://mobennaceur.github.io/Hkeya-/"
+  let language = ProcessInfo.processInfo.environment["PHONE_LANGUAGE"] ?? "en"
+  var count = 0
+
+  // MARK: Outils
+
+  func shot(_ name: String) {
+    count += 1
+    let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    picture.name = String(format: "%02d-%@", count, name)
+    picture.lifetime = .keepAlways
+    add(picture)
+  }
+  func say(_ text: String) { print("HKEYA \(text)") }
+  /// Une machine chargée ne rend pas toujours la photo demandée. Il manque alors une photo, pas un résultat.
+  override func record(_ issue: XCTIssue) {
+    if issue.compactDescription.contains("Failed to get screenshot") { return say("une photo manque") }
+    super.record(issue)
+  }
+  func rest(_ seconds: Double) { Thread.sleep(forTimeInterval: seconds) }
+  func within(_ seconds: Double, _ test: () -> Bool) -> Bool {
+    let end = Date().addingTimeInterval(seconds)
+    repeat {
+      if test() { return true }
+      rest(0.4)
+    } while Date() < end
+    return false
+  }
+  /// Où se trouve un élément, ou rien. Une page peut se redessiner à cet instant : l'élément disparu n'est pas une panne.
+  func place(_ element: XCUIElement) -> CGRect? {
+    guard let seen = try? element.snapshot(), seen.frame.width > 1, seen.frame.height > 1 else { return nil }
+    return seen.frame
+  }
+  /// Appuie au milieu d'un élément dès qu'il est à l'écran.
+  @discardableResult func tap(_ app: XCUIApplication, _ element: XCUIElement, _ seconds: Double = 20) -> Bool {
+    let screen = app.frame
+    var spot: CGPoint?
+    _ = within(seconds) {
+      guard let frame = place(element), screen.contains(CGPoint(x: frame.midX, y: frame.midY)) else { return false }
+      spot = CGPoint(x: frame.midX, y: frame.midY)
+      return true
+    }
+    guard let spot else { return false }
+    app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: spot.x, dy: spot.y)).tap()
+    return true
+  }
+  func button(_ app: XCUIApplication, _ start: String) -> XCUIElement {
+    app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch
+  }
+  func texts(_ app: XCUIApplication) -> String {
+    String(app.webViews.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: " | ").prefix(600))
+  }
+
+  // MARK: Safari
+
+  /// Les trois points à côté de l'adresse. Leur nom change avec la langue : on les reconnaît à leur place, dernier bouton rond du bas.
+  func dots() -> XCUICoordinate? {
+    var round: [CGRect] = []
+    let height = safari.frame.height
+    func look(_ element: XCUIElementSnapshot) {
+      let f = element.frame
+      if element.elementType == .button, f.midY > height - 100, f.midY < height - 20, 38...66 ~= f.width, 38...66 ~= f.height {
+        round.append(f)
+      }
+      element.children.forEach(look)
+    }
+    _ = within(20) {
+      round = []
+      if let seen = try? safari.snapshot() { look(seen) }
+      return !round.isEmpty
+    }
+    round.sort { $0.minX < $1.minX }
+    guard let last = language == "ar" ? round.first : round.last else { return nil }
+    return safari.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: last.midX, dy: last.midY))
+  }
+  /// Les mots entre guillemets, dans la feuille « Installer HKEYA ».
+  func quoted() -> [String] {
+    let all = safari.webViews.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: " ")
+    let marks = try! NSRegularExpression(pattern: "«\\s*([^«»]+?)\\s*»")
+    return marks.matches(in: all, range: NSRange(all.startIndex..., in: all)).map { String(all[Range($0.range(at: 1), in: all)!]) }
+  }
+  /// Ouvre la page, sa feuille d'installation, et suit les étapes jusqu'au dernier bouton.
+  func follow() -> XCUIElement? {
+    let open = language == "ar" ? "تثبيت التطبيق" : "Installer HKEYA"
+    for attempt in 1...3 {
+      safari.launch()
+      safari.open(URL(string: page)!)
+      guard button(safari, open).waitForExistence(timeout: 150) else {
+        shot("safari-\(attempt)-sans-bouton")
+        say("la page ne propose pas l'installation : \(texts(safari))")
+        safari.terminate()
+        continue
+      }
+      rest(2)
+      shot("safari")
+      tap(safari, button(safari, open))
+      var words: [String] = []
+      _ = within(15) {
+        words = quoted()
+        return words.count >= 3
+      }
+      shot("etapes")
+      guard words.count >= 3 else {
+        XCTFail("la feuille ne montre pas les étapes : \(texts(safari))")
+        return nil
+      }
+      say("mots affichés : \(words.prefix(3).joined(separator: ", "))")
+      if let add = menus(words) { return add }
+      shot("arret-\(attempt)")
+      safari.terminate()
+      rest(3)
+    }
+    XCTFail("les étapes affichées ne mènent pas au bout")
+    return nil
+  }
+  func menus(_ words: [String]) -> XCUIElement? {
+    guard let dots = dots() else {
+      say("pas de trois points")
+      return nil
+    }
+    dots.tap()
+    rest(1.5)
+    shot("trois-points")
+    let share = safari.buttons[words[0]].firstMatch
+    guard share.waitForExistence(timeout: 10) else {
+      say("pas de « \(words[0]) »")
+      return nil
+    }
+    share.tap()
+    rest(4)
+    let row = safari.cells[words[1]].firstMatch
+    _ = row.waitForExistence(timeout: 45)
+    for _ in 0..<8 where !(row.exists && row.isHittable) {
+      let from = safari.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+      from.press(forDuration: 0.05, thenDragTo: safari.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)))
+      rest(1.5)
+    }
+    shot("partager")
+    guard row.exists && row.isHittable else {
+      say("pas de « \(words[1]) »")
+      return nil
+    }
+    row.tap()
+    let add = safari.buttons[words[2]].firstMatch
+    guard within(90, { add.exists && add.isEnabled }) else {
+      say("pas de « \(words[2]) »")
+      return nil
+    }
+    rest(1)
+    shot("ajouter")
+    return add
+  }
+
+  // MARK: L'icône
+
+  func openIcon() -> Bool {
+    let icon = home.icons["HKEYA"].firstMatch
+    for attempt in 0..<6 {
+      XCUIDevice.shared.press(.home)
+      rest(1.5)
+      if attempt > 1 {
+        home.swipeLeft()
+        rest(1.5)
+      }
+      if icon.exists && icon.isHittable {
+        icon.tap()
+        return true
+      }
+    }
+    return false
+  }
+  /// L'autorisation du micro se demande une ou deux fois, par le téléphone puis par la page.
+  func allowMicrophone() {
+    for _ in 0..<4 {
+      let asked = within(4) {
+        for app in [home, web] {
+          for name in ["Allow", "OK", "Autoriser"] where app.buttons[name].firstMatch.exists {
+            app.buttons[name].firstMatch.tap()
+            return true
+          }
+        }
+        return false
+      }
+      if !asked { return }
+      rest(1)
+    }
+  }
+  /// Lance l'histoire du jour et vérifie que le son avance.
+  func listen(_ tag: String) {
+    XCTAssertTrue(tap(web, button(web, "Écouter"), 60), "pas de bouton « Écouter » : \(texts(web))")
+    XCTAssertTrue(tap(web, button(web, "Ouvrir le lecteur"), 30), "le lecteur ne vient pas")
+    let position = web.webViews.sliders["Position dans l’histoire"].firstMatch
+    XCTAssertTrue(position.waitForExistence(timeout: 20), "pas de curseur")
+    let before = position.value as? String ?? ""
+    rest(6)
+    let after = position.value as? String ?? ""
+    shot("lecteur-\(tag)")
+    say("\(tag) : le curseur passe de « \(before) » à « \(after) »")
+    XCTAssertNotEqual(before, after, "le son n'avance pas")
+    tap(web, button(web, "Mettre en pause"), 5)
+    tap(web, button(web, "Fermer"), 10)
+  }
+
+  // MARK: Essais
+
+  /// Du lien à l'icône, puis une écoute et un récit dans la version installée.
+  func testInstaller() throws {
+    continueAfterFailure = true
+    guard let add = follow() else { return }
+    add.tap()
+    rest(4)
+    shot("ecran-d-accueil")
+    XCTAssertTrue(openIcon(), "pas d'icône HKEYA sur l'écran d'accueil")
+    XCTAssertTrue(button(web, "Continuer").waitForExistence(timeout: 90), "la version installée ne s'ouvre pas")
+    rest(1)
+    shot("installee")
+    XCTAssertFalse(button(web, "Installer HKEYA").exists, "la version installée propose encore de s'installer")
+    say("ouverte depuis son icône, cadre \(web.webViews.firstMatch.frame), écran \(web.frame)")
+
+    tap(web, button(web, "Continuer"))
+    tap(web, button(web, "Passer"))
+    tap(web, button(web, "Commencer à écouter"))
+    XCTAssertTrue(button(web, "Écouter").waitForExistence(timeout: 40), "l'accueil ne vient pas : \(texts(web))")
+    rest(1)
+    shot("accueil")
+    listen("en ligne")
+
+    // La porte du milieu, dans la barre du bas.
+    let tell = web.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Raconter")).firstMatch
+    tap(web, tell)
+    XCTAssertTrue(tap(web, button(web, "Commencer l’enregistrement"), 30), "pas de porte pour enregistrer : \(texts(web))")
+    allowMicrophone()
+    if button(web, "Terminer").waitForExistence(timeout: 20) {
+      rest(5)
+      shot("on-t-ecoute")
+      tap(web, button(web, "Terminer"))
+      let title = web.webViews.textFields["Titre"].firstMatch
+      XCTAssertTrue(title.waitForExistence(timeout: 30), "la prise ne mène pas à la publication : \(texts(web))")
+      shot("publier")
+      say("une prise de voix est gardée")
+    } else {
+      shot("micro")
+      say("le micro ne s'ouvre pas sur ce téléphone simulé : \(texts(web))")
+    }
+  }
+
+  /// La même version, le serveur arrêté : elle s'ouvre depuis son icône, se souvient de la personne, et la voix se lit.
+  func testSansReseau() throws {
+    continueAfterFailure = true
+    web.terminate()
+    XCTAssertTrue(openIcon(), "pas d'icône HKEYA")
+    XCTAssertTrue(button(web, "Écouter").waitForExistence(timeout: 60), "elle ne s'ouvre pas sans réseau : \(texts(web))")
+    shot("sans-reseau")
+    listen("sans réseau")
+  }
+
+  /// Les mots de la feuille, comparés aux menus du même téléphone dans une autre langue.
+  func testMots() throws {
+    continueAfterFailure = false
+    XCTAssertNotNil(follow())
+  }
+}

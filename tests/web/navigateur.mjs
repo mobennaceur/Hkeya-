@@ -33,8 +33,8 @@ function send(req, res, file, status = 200) {
   });
   createReadStream(file, { start, end }).pipe(res);
 }
-const listen = async (server) => {
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+const listen = async (server, port = 0) => {
+  await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve));
   return `http://127.0.0.1:${server.address().port}`;
 };
 const stop = (server) => {
@@ -56,7 +56,7 @@ export async function serveDist() {
 }
 
 /** Comme GitHub Pages : un sous-dossier, et une page 404 pour toute adresse qui n'est pas un fichier. `alter` change ce qui part. */
-export async function servePages(base = process.env.HKEYA_BASE_URL ?? '/Hkeya-') {
+export async function servePages(base = process.env.HKEYA_BASE_URL ?? '/Hkeya-', port = 0) {
   const dir = fileURLToPath(new URL('../../dist-pages/', import.meta.url));
   if (!existsSync(join(dir, 'sw.js')))
     throw new Error('Version installable absente : lancer d’abord « npm run export:pages ».');
@@ -71,7 +71,7 @@ export async function servePages(base = process.env.HKEYA_BASE_URL ?? '/Hkeya-')
       path.startsWith(`${base}/`) && file.startsWith(dir) && existsSync(file) && !statSync(file).isDirectory();
     send(req, res, found ? file : join(dir, '404.html'), found ? 200 : 404);
   });
-  return { url: `${await listen(server)}${base}`, dir, altered, close: () => stop(server) };
+  return { url: `${await listen(server, port)}${base}`, dir, altered, close: () => stop(server) };
 }
 
 /** Chrome réel : lui seul lit le MP3 et l'AAC. Son micro est remplacé par un bip continu. */

@@ -31,22 +31,23 @@ function createExpoEngine(): AudioEngine {
   let rate = 1;
   /** Numéro de chargement : fermer le lecteur pendant un réglage du son annule celui qui attendait. */
   let loads = 0;
-  /** Déplacement que le son, trop lent à venir, n'a pas pu suivre. Il se fait dès qu'il est prêt. */
-  let owed: { seconds: number; asked: boolean } | null = null;
+  /** Dernier déplacement demandé, tant que le son n'y est pas. S'il est lent à venir, on l'y conduit dès qu'il est prêt. */
+  let move: { seconds: number; done?: Promise<void> } | null = null;
   const listeners = new Set<(status: EngineStatus) => void>();
+
+  const follow = (p: AudioPlayer, to: NonNullable<typeof move>) => {
+    const arrived = () => {
+      if (move === to) move = null;
+    };
+    return (to.done ??= p.seekTo(to.seconds).then(arrived, arrived));
+  };
 
   const forward = (from: AudioPlayer, s: AudioStatus) => {
     // Un lecteur fermé parle encore : sa panne tardive n'est pas celle de l'histoire suivante.
     if (from !== player) return;
-    const late = owed;
-    if (late && !s.error) {
+    if (move && !s.error) {
       // Tant que le déplacement n'est pas fait, la position lue est fausse : la transmettre effacerait celle de la personne.
-      if (!s.isLoaded || late.asked) return;
-      late.asked = true;
-      const done = () => {
-        if (owed === late) owed = null;
-      };
-      from.seekTo(late.seconds).then(done, done);
+      if (s.isLoaded) void follow(from, move);
       return;
     }
     // Une reprise décidée par le système, après un appel par exemple, peut revenir à la vitesse normale.
@@ -91,7 +92,7 @@ function createExpoEngine(): AudioEngine {
     prime: () => undefined,
     async load(source, { title, artist }) {
       const mine = ++loads;
-      owed = null;
+      move = null;
       await setPlaybackMode();
       if (mine !== loads) return;
       const p = get();
@@ -112,11 +113,11 @@ function createExpoEngine(): AudioEngine {
     async seek(ms) {
       const p = player;
       if (!p) return;
+      const mine = { seconds: ms / 1000 };
+      move = mine;
       await ready(p);
-      if (p !== player) return;
-      // Le dernier déplacement demandé remplace celui qui attendait encore.
-      owed = p.isLoaded ? null : { seconds: ms / 1000, asked: false };
-      if (!owed) await p.seekTo(ms / 1000);
+      // Un autre lecteur, ou un déplacement demandé depuis : celui-ci n'a plus lieu d'être.
+      if (p === player && move === mine && p.isLoaded) await follow(p, mine);
     },
     setRate(next) {
       rate = next;
@@ -124,7 +125,7 @@ function createExpoEngine(): AudioEngine {
     },
     unload() {
       loads++;
-      owed = null;
+      move = null;
       const closed = player;
       player = null;
       if (!closed) return;

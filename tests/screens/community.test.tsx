@@ -1,13 +1,12 @@
 import { act, fireEvent, screen, userEvent, waitFor, within } from '@testing-library/react-native';
 
-import { useSession } from '@/features/auth/session';
 import { usePlayer } from '@/features/player/store';
 import { backend } from '@/services';
 import { AppError } from '@/services/errors';
-import { queryClient } from '@/services/query';
+import { keys, queryClient } from '@/services/query';
 
 import { MEMBER, openApp, speaker } from './app';
-import { advance, button, eventually, fr, go, press, publish, radio, startingWith, type } from './helpers';
+import { advance, button, eventually, fr, go, hold, press, publish, radio, router, signedIn, startingWith, toastText, type } from './helpers'; // prettier-ignore
 
 jest.mock('@/services/audio/engine', () => jest.requireActual('./app').mockAudioEngine);
 
@@ -17,7 +16,6 @@ afterEach(() => {
 });
 
 const OTHER = { name: 'Karim', email: 'karim@exemple.tn', password: 'couscous1' };
-const signedIn = () => waitFor(() => expect(useSession.getState().status).toBe('member'));
 
 /**
  * Un vrai serveur ne répond pas à tout en même temps. Ici la fiche répond la première, les listes ensuite :
@@ -90,7 +88,101 @@ describe('signaler et bloquer', () => {
   });
 });
 
+describe('un serveur lent qui finit par refuser', () => {
+  it('« Garder » refusé après avoir quitté l’écran s’explique quand même', async () => {
+    await openApp('/', { member: true });
+    await signedIn();
+    await go('/story/demo-elyssa');
+    await eventually(() => expect(queryClient.getQueryData(keys.saved)).toEqual([]));
+    const server = hold(backend.library, 'setSaved');
+    await press(button(fr.story.save));
+    expect(await button(fr.story.saved)).toBeOnTheScreen();
+    await act(async () => router().back());
+    await server.refuse(new AppError('network'));
+    expect(toastText()).toBe(fr.errors.network);
+  });
+
+  it('de deux « Garder », seul celui qui est refusé revient en arrière', async () => {
+    await openApp('/', { member: true });
+    await signedIn();
+    await go('/story/demo-elyssa');
+    await eventually(() => expect(queryClient.getQueryData(keys.saved)).toEqual([]));
+    const server = hold(backend.library, 'setSaved');
+    // La relecture échoue aussi : rien d'autre que le retour en arrière ne corrigera la liste.
+    jest.spyOn(backend.library, 'savedIds').mockRejectedValue(new AppError('network'));
+    await press(button(fr.story.save));
+    await act(async () => router().back());
+    await go('/story/demo-harissa');
+    await press(button(fr.story.save));
+    await eventually(() => expect(server.waiting).toHaveLength(2));
+    await server.refuse(new AppError('network'));
+    expect(queryClient.getQueryData(keys.saved)).toEqual(['demo-harissa']);
+    await server.refuse(new AppError('network'));
+    expect(queryClient.getQueryData(keys.saved)).toEqual([]);
+  });
+
+  it('un blocage refusé après avoir fermé la feuille s’explique quand même', async () => {
+    const app = await openApp('/', { member: true });
+    await signedIn();
+    await go('/teller/demo-selma');
+    const server = hold(backend.people, 'setBlocked');
+    await press(button(fr.actions.more));
+    await press(button(fr.safety.block));
+    await press(button(fr.safety.blockConfirm));
+    await press(button(fr.actions.close));
+    await advance(500);
+    await server.refuse(new AppError('network'));
+    expect(toastText()).toBe(fr.errors.network);
+    expect(app.getPathname()).toBe('/teller/demo-selma');
+  });
+
+  it('« débloqué » se dit sans attendre que les listes soient relues', async () => {
+    await openApp('/', { member: true });
+    await signedIn();
+    await act(async () => backend.people.setBlocked('demo-selma', true));
+    await go('/settings/blocked');
+    await button(fr.settings.unblock);
+    jest.spyOn(backend.people, 'blocked').mockImplementation(() => new Promise(() => undefined));
+    await press(button(fr.settings.unblock));
+    await advance(500);
+    expect(toastText()).toBe(fr.settings.unblocked((await backend.people.teller('demo-selma')).name));
+  });
+
+  it('ouvrir une notification sans réseau n’annonce pas une panne que la personne n’a pas causée', async () => {
+    await openApp('/', { member: true });
+    await signedIn();
+    await go('/notifications');
+    jest.spyOn(backend.inbox, 'markRead').mockRejectedValue(new AppError('network'));
+    await press(screen.findAllByRole('link').then((all) => all[0]!));
+    await advance(500);
+    expect(toastText()).toBeNull();
+    await go('/notifications');
+    await press(button(fr.inbox.markAll));
+    await advance(500);
+    expect(toastText()).toBe(fr.errors.network);
+  });
+});
+
 describe('mes histoires', () => {
+  it('supprimer puis quitter la fiche : la réponse ne ferme pas l’écran où l’on est', async () => {
+    const app = await openApp('/', { member: true });
+    await signedIn();
+    const mine = await publish({ title: 'À supprimer' });
+    await go('/following');
+    await go(`/story/${mine.id}`);
+    const server = hold(backend.stories, 'remove');
+    await press(button(fr.actions.more));
+    await press(button(fr.story.deleteConfirm));
+    await press(button(fr.story.deleteConfirm));
+    await press(screen.findAllByRole('button', { name: fr.actions.close }).then((all) => all[0]!));
+    await advance(400);
+    await act(async () => router().back());
+    expect(app.getPathname()).toBe('/following');
+    await server.accept();
+    expect(app.getPathname()).toBe('/following');
+    expect(toastText()).toBe(fr.story.deleted);
+  });
+
   it('supprimer : le message et la sortie arrivent même si le serveur met les listes à jour en retard', async () => {
     const app = await openApp('/', { member: true });
     await signedIn();
@@ -172,6 +264,26 @@ describe('mes histoires', () => {
     const after = await backend.people.me();
     expect(after).toMatchObject({ name: 'Leïla', region: 'kef' });
     expect(after.doorSeed).not.toBe(before.doorSeed);
+  });
+});
+
+describe('ouvrir un écran', () => {
+  it('deux appuis rapides n’en ouvrent pas deux', async () => {
+    const app = await openApp('/story/demo-elyssa');
+    const save = await button(fr.story.save);
+    const tap = () => save.props.onClick({ stopPropagation: () => undefined, preventDefault: () => undefined });
+    await act(async () => (tap(), tap()));
+    await waitFor(() => expect(app.getPathname()).toBe('/auth/sign-up'));
+    await act(async () => router().back());
+    expect(app.getPathname()).toBe('/story/demo-elyssa');
+  });
+
+  it('d’une histoire à une autre du même thème, retour ramène à la première', async () => {
+    const app = await openApp('/story/demo-elyssa');
+    await press(screen.findByRole('link', { name: startingWith('زهورٌ كلَّ يوم') }));
+    await waitFor(() => expect(app.getPathname()).toBe('/story/demo-aziza'));
+    await act(async () => router().back());
+    expect(app.getPathname()).toBe('/story/demo-elyssa');
   });
 });
 

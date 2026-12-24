@@ -365,14 +365,28 @@ export function describeBackend(
       ]);
     });
 
-    it('le même enregistrement envoyé deux fois donne une seule histoire', async () => {
-      const { id } = await join('Obstine');
-      const recording = await recordings.keep('file:///prise.m4a', `${mark}-deux-fois`);
-      // Réponse perdue en route : la personne appuie une seconde fois sur « Publier ».
-      const first = await publish({ recording, title: 'Une seule fois' });
-      const second = await publish({ recording, title: 'Une seule fois' });
-      expect(second.id).toBe(first.id);
-      expect(await titles({ tellerId: id })).toEqual(['Une seule fois']);
+    it('le même enregistrement envoyé deux fois donne une seule histoire, telle que le dernier formulaire la décrit', async () => {
+      await join('Deuxfois');
+      const recording = await recordings.keep('file:///prise.m4a', `${mark}-perdue`);
+      // La première réponse s'est perdue : la personne croit que rien n'est parti, et se ravise.
+      const first = await publish({ recording, title: 'Secret de famille', theme: 'dhikra' });
+      const again = await publish({ recording, title: 'Notre secret', place: ' Sousse ', visibility: 'private' });
+      expect(again).toMatchObject({ id: first.id, title: 'Notre secret', place: 'Sousse', visibility: 'private' });
+      expect(await backend.stories.mine()).toMatchObject([{ id: first.id, visibility: 'private' }]);
+      expect(await titles({ tellerId: first.teller.id })).toEqual([]);
+    });
+
+    it('refuse une écoute envoyée au nom d’un autre compte', async () => {
+      const leilaId = await as(leila);
+      const story = await publish({ title: 'Écoutée ailleurs' });
+      await as(karim);
+      const updatedAt = new Date().toISOString();
+      const entry = { storyId: story.id, positionMs: 4000, completedAt: null, updatedAt };
+      await refused(backend.library.saveProgress([entry], leilaId), 'forbidden');
+      expect((await backend.library.progress()).filter((p) => p.storyId === story.id)).toEqual([]);
+      await as(leila);
+      expect((await backend.library.progress()).filter((p) => p.storyId === story.id)).toEqual([]);
+      await backend.stories.remove(story.id);
     });
 
     it('limite les publications à vingt par jour, histoires effacées comprises', async () => {

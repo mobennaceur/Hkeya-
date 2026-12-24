@@ -10,7 +10,7 @@ import { AppError } from '@/services/errors';
 import { queryClient } from '@/services/query';
 
 import { mockAudioEngine, openApp, speaker } from './app';
-import { button, draft, eventually, fr, go, press, radio, startingWith } from './helpers';
+import { button, draft, eventually, fr, go, press, publish, radio, signedIn, startingWith } from './helpers';
 
 jest.mock('@/services/audio/engine', () => jest.requireActual('./app').mockAudioEngine);
 
@@ -115,12 +115,45 @@ describe('commandes du lecteur', () => {
 });
 
 describe('une application restée ouverte', () => {
-  it('change d’histoire du jour, de question et de salutation quand le jour change', async () => {
-    const listeners: ((state: AppStateStatus) => void)[] = [];
+  const listeners = new Set<(state: AppStateStatus) => void>();
+  beforeEach(() => {
+    listeners.clear();
     jest.spyOn(AppState, 'addEventListener').mockImplementation((_event, listener) => {
-      listeners.push(listener as (state: AppStateStatus) => void);
-      return { remove: () => undefined } as never;
+      listeners.add(listener as (state: AppStateStatus) => void);
+      return { remove: () => listeners.delete(listener as (state: AppStateStatus) => void) } as never;
     });
+  });
+  /** Le téléphone se rallume plus tard. */
+  const wake = async (at: Date) => {
+    jest.setSystemTime(at);
+    await act(async () => [...listeners].forEach((listen) => listen('active')));
+  };
+
+  it('une histoire, une notification et un brouillon vieillissent à l’écran', async () => {
+    jest.useFakeTimers({ now: new Date(2026, 11, 28, 10, 0) });
+    await openApp('/', { member: true });
+    await signedIn();
+    const story = await publish({ title: 'Toute neuve' });
+    await draft({ title: 'À moitié racontée' });
+    await act(async () => useDrafts.getState().patch('prise-1', { place: 'Sousse' }));
+
+    await go(`/story/${story.id}`);
+    expect(await screen.findByText(fr.time.now)).toBeOnTheScreen();
+    await wake(new Date(2026, 11, 29, 10, 30));
+    expect(await screen.findByText(fr.time.yesterday)).toBeOnTheScreen();
+
+    await go('/publish/prise-1');
+    expect(await screen.findByText(fr.publish.restored(fr.time.yesterday))).toBeOnTheScreen();
+    await wake(new Date(2026, 11, 28, 14, 30));
+    expect(await screen.findByText(fr.publish.restored(fr.time.hours(4)))).toBeOnTheScreen();
+
+    await go('/notifications');
+    expect((await screen.findAllByText(fr.time.hours(4))).length).toBeGreaterThan(0);
+    await wake(new Date(2026, 11, 29, 14, 0));
+    expect(screen.queryByText(fr.time.hours(4))).toBeNull();
+  });
+
+  it('change d’histoire du jour, de question et de salutation quand le jour change', async () => {
     // Un dimanche soir.
     jest.useFakeTimers({ now: new Date(2026, 11, 27, 21, 0) });
     await openApp('/');
@@ -129,10 +162,9 @@ describe('une application restée ouverte', () => {
     const sunday = questionAt(fr, weekOf());
     expect(await screen.findByText(sunday)).toBeOnTheScreen();
 
-    // Le téléphone se rallume le lendemain matin, un lundi.
-    jest.setSystemTime(new Date(2026, 11, 28, 10, 0));
+    // Le lendemain matin, un lundi.
     const ofTheDay = jest.spyOn(backend.stories, 'ofTheDay');
-    await act(async () => listeners.forEach((l) => l('active')));
+    await wake(new Date(2026, 11, 28, 10, 0));
     expect(await screen.findByText(fr.home.today)).toBeOnTheScreen();
     expect(await screen.findByText(startingWith(fr.home.morning))).toBeOnTheScreen();
     expect(questionAt(fr, weekOf())).not.toBe(sunday);

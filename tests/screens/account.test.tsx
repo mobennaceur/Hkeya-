@@ -5,6 +5,7 @@ import { act, screen, waitFor } from '@testing-library/react-native';
 import { useSession } from '@/features/auth/session';
 import { UNSENT_KEY, useGuestProgress, useUnsent } from '@/features/library/progress';
 import { usePlayer } from '@/features/player/store';
+import { usePreferences } from '@/features/preferences/store';
 import { useDrafts } from '@/features/record/drafts';
 import { LOCALES } from '@/i18n';
 import type { Story } from '@/lib/domain';
@@ -14,7 +15,7 @@ import { isPersistable, keys, queryClient } from '@/services/query';
 import { recordings } from '@/services/recordings';
 
 import { MEMBER, openApp, speaker } from './app';
-import { advance, button, draft, eventually, fr, go, press, publish, startingWith, type } from './helpers';
+import { advance, button, draft, eventually, fr, go, hold, press, publish, router, signedIn, signedOut, startingWith, toastText, type } from './helpers'; // prettier-ignore
 
 jest.mock('@/services/audio/engine', () => jest.requireActual('./app').mockAudioEngine);
 
@@ -24,6 +25,22 @@ afterEach(() => {
 });
 
 const OTHER = { name: 'Karim', email: 'karim@exemple.tn', password: 'couscous1' };
+/** Remplit l'écran de connexion ou d'inscription, sans l'envoyer. */
+const fill = async ({ name }: { name?: string } = {}) => {
+  if (name) await type(fr.auth.name, name);
+  await type(fr.auth.email, MEMBER.email);
+  await type(fr.auth.password, MEMBER.password);
+};
+/** Revient jusqu'au premier écran et rend le chemin parcouru. */
+const backTrail = async (app: { getPathname: () => string }) => {
+  const trail = [app.getPathname()];
+  while (router().canGoBack()) {
+    await act(async () => router().back());
+    await advance(300);
+    trail.push(app.getPathname());
+  }
+  return trail;
+};
 /** Écoute une histoire d'exemple jusqu'au bout, depuis sa fiche. */
 const listenToTheEnd = async () => {
   await press(button(fr.story.play));
@@ -75,6 +92,92 @@ describe('demander un compte', () => {
   });
 });
 
+describe('un détour par la messagerie ou par un nouveau mot de passe', () => {
+  it('« mot de passe oublié » depuis « Merci » : le merci part, et retour ne ramène pas à la connexion', async () => {
+    const app = await openApp('/', { member: true });
+    await signedIn();
+    await act(async () => backend.auth.signOut());
+    await go('/story/demo-elyssa');
+    await press(button(fr.story.thank));
+    await waitFor(() => expect(app.getPathname()).toBe('/auth/sign-in'));
+    await press(button(fr.auth.forgot));
+    await type(fr.auth.email, MEMBER.email);
+    await press(button(fr.auth.resetSend));
+    await press(button(fr.auth.newPassword));
+    await type(fr.auth.newPassword, 'lablabi22');
+    await press(button(fr.auth.newPasswordSave));
+    await waitFor(() => expect(app.getPathname()).toBe('/story/demo-elyssa'));
+    await eventually(async () => expect(await backend.library.thankedIds()).toEqual(['demo-elyssa']));
+    expect(await backTrail(app)).toEqual(['/story/demo-elyssa', '/']);
+  });
+
+  it('un compte confirmé par le lien reçu : l’histoire est gardée, comme demandé', async () => {
+    const app = await openApp('/story/demo-elyssa');
+    const signUp = jest.spyOn(backend.auth, 'signUp').mockResolvedValue('confirmEmail');
+    await press(button(fr.story.save));
+    await waitFor(() => expect(app.getPathname()).toBe('/auth/sign-up'));
+    await fill(MEMBER);
+    await press(button(fr.auth.signUp));
+    expect(await screen.findByText(fr.auth.confirmTitle)).toBeOnTheScreen();
+    signUp.mockRestore();
+    // Le lien de l'e-mail rouvre l'application et connecte la personne.
+    jest.spyOn(backend.auth, 'acceptLink').mockImplementation(async () => {
+      await backend.auth.signUp(MEMBER);
+      return 'confirmed';
+    });
+    await go('/auth/callback?code=abc');
+    await waitFor(() => expect(app.getPathname()).toBe('/story/demo-elyssa'));
+    await eventually(async () => expect(await backend.library.savedIds()).toEqual(['demo-elyssa']));
+    expect(await backTrail(app)).toEqual(['/story/demo-elyssa']);
+  });
+
+  it('un compte confirmé, application fermée entre-temps : le profil s’ouvre, avec un mot de bienvenue', async () => {
+    jest.spyOn(backend.auth, 'acceptLink').mockImplementation(async () => {
+      await backend.auth.signUp(MEMBER);
+      return 'confirmed';
+    });
+    const app = await openApp('/auth/callback?code=abc');
+    await waitFor(() => expect(app.getPathname()).toBe('/profile'));
+    expect(toastText()).toBe(fr.inbox.welcome);
+  });
+});
+
+describe('une réponse qui arrive après le départ de la personne', () => {
+  it('connexion refermée pendant l’envoi : ni retour en trop, ni « Merci » donné malgré soi', async () => {
+    const app = await openApp('/', { member: true });
+    await signedIn();
+    await act(async () => backend.auth.signOut());
+    const server = hold(backend.auth, 'signIn');
+    await go('/story/demo-elyssa');
+    await press(button(fr.story.thank));
+    await waitFor(() => expect(app.getPathname()).toBe('/auth/sign-in'));
+    await fill();
+    await press(button(fr.auth.signIn));
+    await press(button(fr.actions.close));
+    await waitFor(() => expect(app.getPathname()).toBe('/story/demo-elyssa'));
+    await server.accept();
+    await signedIn();
+    await advance(1500);
+    expect(app.getPathname()).toBe('/story/demo-elyssa');
+    expect(await backend.library.thankedIds()).toEqual([]);
+  });
+
+  it('inscription refermée pendant l’envoi : l’écran ouvert depuis ne se ferme pas', async () => {
+    const app = await openApp('/profile');
+    const server = hold(backend.auth, 'signUp');
+    await go('/settings');
+    await go('/auth/sign-up');
+    await fill(MEMBER);
+    await press(button(fr.auth.signUp));
+    await press(button(fr.actions.close));
+    await waitFor(() => expect(app.getPathname()).toBe('/settings'));
+    await go('/record');
+    await server.accept();
+    await advance(1000);
+    expect(app.getPathname()).toBe('/record');
+  });
+});
+
 describe('se déconnecter', () => {
   it('ne laisse rien de personnel, ni en mémoire, ni sur l’appareil, et arrête l’écoute', async () => {
     await openApp('/', { member: true });
@@ -116,6 +219,63 @@ describe('se déconnecter', () => {
     await waitFor(() => expect(useSession.getState().status).toBe('guest'));
     expect(useUnsent.getState()).toMatchObject({ userId: null, entries: [] });
     expect((await AsyncStorage.getItem(UNSENT_KEY)) ?? '').not.toContain('demo-elyssa');
+  });
+
+  it('ni la liste des histoires écoutées, ni les choix de publication ne restent sur l’appareil', async () => {
+    await openApp('/', { member: true });
+    await signedIn();
+    await go('/story/demo-harissa');
+    await listenToTheEnd();
+    await eventually(async () => expect(await backend.library.progress()).toHaveLength(1));
+    await act(async () => usePreferences.getState().set({ lastPublish: { lang: 'tn', region: 'kebili' } }));
+    await go('/settings');
+    await advance(3000);
+    await press(button(fr.settings.signOut));
+    await signedOut();
+    await advance(6000);
+    // La clé d'une telle liste porte les identifiants : elle dirait encore ce que la personne a écouté.
+    const cache = (await AsyncStorage.getItem('hkeya.cache')) ?? '';
+    expect(/"ids",\["demo-harissa/.test(cache)).toBe(false);
+    expect(await AsyncStorage.getItem('hkeya.preferences')).not.toContain('kebili');
+  });
+
+  it('ni l’adresse ni le mot de passe ne restent en mémoire une fois l’écran fermé', async () => {
+    const app = await openApp('/profile');
+    await press(button(fr.profile.signUp));
+    await waitFor(() => expect(app.getPathname()).toBe('/auth/sign-up'));
+    await fill(MEMBER);
+    await press(button(fr.auth.signUp));
+    await signedIn();
+    await advance(1000);
+    const memory = JSON.stringify(queryClient.getMutationCache().getAll().map((m) => m.state.variables ?? null)); // prettier-ignore
+    expect(memory).not.toContain(MEMBER.password);
+    expect(memory).not.toContain(MEMBER.email);
+  });
+
+  it('un « Garder » refusé après le départ ne réécrit pas la liste du compte', async () => {
+    await openApp('/', { member: true });
+    await signedIn();
+    await act(async () => backend.library.setSaved('demo-harissa', true));
+    await go('/story/demo-elyssa');
+    await eventually(() => expect(queryClient.getQueryData(keys.saved)).toEqual(['demo-harissa']));
+    const server = hold(backend.library, 'setSaved');
+    await press(button(fr.story.save));
+    await go('/settings');
+    await press(button(fr.settings.signOut));
+    await signedOut();
+    await server.refuse(new AppError('network'));
+    await advance(5000);
+    expect(queryClient.getQueryData(keys.saved)).toBeUndefined();
+    expect((await AsyncStorage.getItem('hkeya.cache')) ?? '').not.toContain('["me","saved"]');
+  });
+
+  it('une écoute relue du disque après une session finie ne reste pas non plus', async () => {
+    await openApp('/profile');
+    const entry = { storyId: 'demo-elyssa', positionMs: 0, completedAt: null, updatedAt: '2026-12-24T10:00:00.000Z' };
+    await act(async () => useUnsent.setState({ userId: 'leila', entries: [entry] }));
+    await act(async () => useSession.setState({ status: 'loading', session: null }));
+    await act(async () => useSession.setState({ status: 'guest', session: null }));
+    expect(useUnsent.getState().entries).toEqual([]);
   });
 
   it('fonctionne aussi pour une session finie pendant que l’application était fermée', async () => {
@@ -175,6 +335,22 @@ describe('le mur suit le compte', () => {
     await act(async () => backend.auth.signOut());
     await act(async () => void (await backend.auth.signUp(OTHER)));
     await advance(500);
+    expect(await backend.library.progress()).toEqual([]);
+  });
+
+  it('l’envoi de Leila qui répond après la connexion de Karim ne garnit pas le mur de Karim', async () => {
+    await openApp('/story/demo-elyssa', { member: true });
+    await signedIn();
+    const server = hold(backend.library, 'saveProgress');
+    await listenToTheEnd();
+    await act(async () => backend.auth.signOut());
+    await act(async () => void (await backend.auth.signUp(OTHER)));
+    await go('/wall');
+    await eventually(() => expect(queryClient.getQueryData(keys.progress)).toEqual([]));
+    // Même le serveur la refuserait : elle dit de qui elle vient.
+    await server.accept();
+    await advance(1000);
+    expect(queryClient.getQueryData(keys.progress)).toEqual([]);
     expect(await backend.library.progress()).toEqual([]);
   });
 

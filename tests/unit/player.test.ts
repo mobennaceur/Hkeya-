@@ -188,6 +188,20 @@ describe('lecteur', () => {
     expect(speaker.calls).toEqual(['pause', 'prime', `load ${story.title}`, 'rate 1', 'seek 15000', 'play']);
   });
 
+  it('une panne reste une panne quand autre chose demande le silence : « Écouter » recharge vraiment', async () => {
+    const [story] = stories as [Story];
+    const audio = jest.spyOn(backend.stories, 'audio').mockRejectedValueOnce(new AppError('network'));
+    await player.open(story);
+    audio.mockRestore();
+    // Réécouter sa propre prise coupe le lecteur, sans regarder où il en est.
+    player.pause();
+    expect(state()).toMatchObject({ status: 'error', cause: 'network' });
+    speaker.calls.length = 0;
+    player.toggle();
+    await act(async () => undefined);
+    expect(speaker.calls).toContain(`load ${story.title}`);
+  });
+
   it('explique qu’une histoire est introuvable, et distingue un réseau absent d’un fichier abîmé', async () => {
     const [story] = stories as [Story];
     await player.open({ ...story, id: 'disparue' });
@@ -227,6 +241,22 @@ describe('lecteur', () => {
       await arrive();
       speaker.say({ positionMs: 2000 });
       expect(state()).toMatchObject({ status: 'playing', positionMs: 2000 });
+    });
+
+    it('un curseur déplacé après la fin ne la fait pas reparler par-dessus la suivante', async () => {
+      const [a, b] = stories as [Story, Story];
+      await player.open(a);
+      speaker.say({ playing: false, finished: true, positionMs: a.durationMs });
+      let arrived = () => {};
+      jest.spyOn(speaker.engine, 'seek').mockImplementationOnce(() => new Promise((resolve) => (arrived = resolve)));
+      const seeking = player.seek(10_000);
+      const arrive = slowly(b);
+      speaker.calls.length = 0;
+      arrived();
+      await act(() => seeking);
+      expect(speaker.calls).not.toContain('play');
+      await arrive();
+      expect(speaker.calls).toContain('play');
     });
 
     it('garde l’endroit de celle qu’on quitte', async () => {

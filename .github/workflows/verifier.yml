@@ -28,7 +28,8 @@ jobs:
 
   # Le moteur de Safari, pour ses règles de lecture du son. Ce n'est pas un iPhone.
   webkit:
-    runs-on: ubuntu-latest
+    # Le pilote de WebKit a changé de nom et de place dans la version suivante d'Ubuntu.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

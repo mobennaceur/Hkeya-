@@ -7,21 +7,33 @@ import { usePlayer } from '@/features/player/store';
 import { useDrafts } from '@/features/record/drafts';
 import { questionAt } from '@/features/stories/question';
 import { backend } from '@/services';
+import { AppError } from '@/services/errors';
 import { queryClient } from '@/services/query';
 import { recordings } from '@/services/recordings';
 
-import { openApp, speaker } from './app';
-import { advance, button, draft, eventually, fr, go, press, publish, router, type } from './helpers';
+import { mockAudioEngine, openApp, speaker } from './app';
+import { advance, button, draft, eventually, fr, go, hold, press, publish, radio, router, signedIn, startingWith, toastText, type } from './helpers'; // prettier-ignore
 
 jest.mock('@/services/audio/engine', () => jest.requireActual('./app').mockAudioEngine);
 
-/** Micro factice : il avance avec l'horloge simulée tant que personne ne le coupe. */
-const mockMic = { isRecording: false, durationMillis: 0, metering: -20, uri: null as string | null };
+/** Micro factice : il avance avec l'horloge simulée tant que personne ne le coupe. L'écran fermé, il n'existe plus. */
+const mockMic = {
+  isRecording: false,
+  durationMillis: 0,
+  metering: -20,
+  uri: null as string | null,
+  gone: false,
+  slow: 0,
+};
+const mockAlive = () => {
+  if (mockMic.gone) throw new Error('Unable to find the native shared object associated with given JavaScript object');
+};
 const mockRecorder = {
   get uri() {
+    mockAlive();
     return mockMic.uri;
   },
-  getStatus: () => ({ ...mockMic }),
+  getStatus: () => (mockAlive(), { ...mockMic }),
   prepareToRecordAsync: jest.fn(async () => {
     Object.assign(mockMic, { durationMillis: 0, uri: 'file:///cache/prise.m4a' });
   }),
@@ -33,6 +45,7 @@ const mockRecorder = {
   }),
   stop: jest.fn(async () => {
     Object.assign(mockMic, { isRecording: false, durationMillis: 0 });
+    if (mockMic.slow) await new Promise((resolve) => setTimeout(resolve, mockMic.slow));
   }),
 };
 jest.mock('expo-audio', () => ({
@@ -41,7 +54,15 @@ jest.mock('expo-audio', () => ({
   setAudioModeAsync: jest.fn(async () => undefined),
   useAudioPlayer: () => ({ play: () => undefined, pause: () => undefined, seekTo: async () => undefined }),
   useAudioPlayerStatus: () => ({ playing: false, didJustFinish: false, currentTime: 0 }),
-  useAudioRecorder: () => mockRecorder,
+  useAudioRecorder: () => {
+    jest.requireActual<typeof import('react')>('react').useEffect(() => {
+      mockMic.gone = false;
+      return () => {
+        mockMic.gone = true;
+      };
+    }, []);
+    return mockRecorder;
+  },
   getRecordingPermissionsAsync: jest.fn(),
   requestRecordingPermissionsAsync: jest.fn(),
 }));
@@ -60,7 +81,7 @@ const speak = async (seconds: number) => {
 const drafts = () => useDrafts.getState().drafts;
 
 beforeEach(() => {
-  Object.assign(mockMic, { isRecording: false, durationMillis: 0, uri: null });
+  Object.assign(mockMic, { isRecording: false, durationMillis: 0, uri: null, gone: false, slow: 0 });
   allow();
 });
 afterEach(() => {
@@ -133,6 +154,53 @@ describe('enregistrer', () => {
     expect(await screen.findByText(fr.record.leaveText)).toBeOnTheScreen();
     expect(app.getPathname()).toBe('/record');
     expect(mockMic.isRecording).toBe(false);
+  });
+
+  it('« Terminer », puis la croix pendant que la prise se range : elle attend dans les brouillons', async () => {
+    const app = await openApp('/profile');
+    await go('/record');
+    await press(button(fr.record.start));
+    await speak(30);
+    mockMic.slow = 400;
+    await press(button(fr.record.finish));
+    await press(button(fr.actions.close));
+    // Le micro s'arrête encore : fermer maintenant emporterait l'enregistreur, et la voix avec lui.
+    expect(app.getPathname()).toBe('/record');
+    await advance(1000);
+    expect(app.getPathname()).toBe('/profile');
+    expect(drafts()).toMatchObject([{ durationMs: 30_000 }]);
+    expect(toastText()).toBe(fr.publish.draftSaved);
+  });
+
+  it('un autre écran ouvert pendant le rangement n’est pas remplacé par la publication', async () => {
+    const app = await openApp('/profile');
+    await go('/record');
+    await press(button(fr.record.start));
+    await speak(5);
+    mockMic.slow = 400;
+    await press(button(fr.record.finish));
+    // Une notification touchée, un lien ouvert.
+    await go('/story/demo-elyssa');
+    await advance(1000);
+    expect(app.getPathname()).toBe('/story/demo-elyssa');
+    expect(drafts()).toHaveLength(1);
+    expect(toastText()).toBe(fr.publish.draftSaved);
+  });
+
+  it('un rangement raté s’explique, l’écran reste, et la prise suivante mène bien à la publication', async () => {
+    const app = await openApp('/profile');
+    await go('/record');
+    await press(button(fr.record.start));
+    await speak(5);
+    await press(button(fr.actions.close));
+    jest.mocked(recordings.keep).mockRejectedValueOnce(new Error('plus de place'));
+    await press(button(fr.record.leaveKeep));
+    expect(await screen.findByText(fr.record.failed)).toBeOnTheScreen();
+    expect(app.getPathname()).toBe('/record');
+    await press(button(fr.record.start));
+    await speak(5);
+    await press(button(fr.record.finish));
+    await waitFor(() => expect(app.getPathname()).toMatch(/^\/publish\//));
   });
 
   it('une prise de moins de trois secondes se quitte sans question', async () => {
@@ -249,6 +317,78 @@ describe('publier', () => {
     expect(await screen.findByText(fr.publish.published)).toBeOnTheScreen();
     expect(app.getPathname()).toBe('/');
     expect(drafts()).toEqual([]);
+  });
+
+  it('un envoi refusé après avoir quitté l’écran se dit, et le brouillon reste', async () => {
+    const app = await openApp('/', { member: true });
+    await signedIn();
+    await draft({ title: 'Partie sans moi', theme: 'bhar' });
+    const server = hold(backend.stories, 'publish');
+    await go('/publish/prise-1');
+    await press(screen.findByRole('checkbox', { name: fr.publish.consent }));
+    await press(button(fr.publish.submitPublic));
+    await press(button(fr.actions.close));
+    await waitFor(() => expect(app.getPathname()).toBe('/'));
+    // Ni « brouillon gardé », ni silence : l'histoire est en route.
+    expect(toastText()).toBe(fr.publish.sending);
+    await advance(8000);
+    await server.refuse(new AppError('dailyLimit'));
+    expect(toastText()).toBe(fr.errors.dailyLimit);
+    expect(drafts()).toHaveLength(1);
+  });
+
+  it('un brouillon en route ne se reprend ni ne s’efface depuis le profil', async () => {
+    const app = await openApp('/profile', { member: true });
+    await signedIn();
+    await draft({ title: 'Je change d’avis', theme: 'bhar' });
+    const server = hold(backend.stories, 'publish');
+    await go('/publish/prise-1');
+    await press(screen.findByRole('checkbox', { name: fr.publish.consent }));
+    await press(button(fr.publish.submitPublic));
+    await press(button(fr.actions.close));
+    await waitFor(() => expect(app.getPathname()).toBe('/profile'));
+    expect(await button(startingWith(`${fr.publish.sending}, Je change`))).toBeDisabled();
+    expect(screen.queryByRole('button', { name: startingWith(fr.record.draftDelete) })).toBeNull();
+    await server.accept();
+    expect(await screen.findByRole('link', { name: startingWith('Je change d’avis') })).toBeOnTheScreen();
+    expect(drafts()).toEqual([]);
+  });
+
+  it('réponse perdue, puis « moi uniquement » : l’histoire déjà arrivée ne reste pas publique', async () => {
+    const app = await openApp('/', { member: true });
+    await signedIn();
+    await draft({ title: 'Secret de famille', theme: 'dhikra' });
+    await go('/publish/prise-1');
+    await press(screen.findByRole('checkbox', { name: fr.publish.consent }));
+    const { publish: send } = backend.stories;
+    jest.spyOn(backend.stories, 'publish').mockImplementationOnce(async (input) => {
+      await send(input);
+      throw new AppError('network');
+    });
+    await press(button(fr.publish.submitPublic));
+    expect(await screen.findByText(fr.publish.draftKept)).toBeOnTheScreen();
+    await press(radio(startingWith(fr.publish.whoPrivate)));
+    await press(button(fr.publish.submitPrivate));
+    await waitFor(() => expect(app.getPathname()).toMatch(/^\/story\//));
+    expect(await backend.stories.mine()).toMatchObject([{ title: 'Secret de famille', visibility: 'private' }]);
+  });
+
+  it('réécouter sa prise n’efface pas la panne d’une histoire : « Écouter » la recharge vraiment', async () => {
+    await openApp('/', { member: true });
+    await draft({ title: 'Ma prise', theme: 'bhar' });
+    await go('/story/demo-elyssa');
+    const audio = jest.spyOn(backend.stories, 'audio').mockRejectedValueOnce(new AppError('network'));
+    await press(button(fr.story.play));
+    await eventually(() => expect(usePlayer.getState().status).toBe('error'));
+    audio.mockRestore();
+    await go('/publish/prise-1');
+    await eventually(async () => expect(await button(fr.publish.listen)).toBeEnabled());
+    await press(button(fr.publish.listen));
+    expect(usePlayer.getState().status).toBe('error');
+    await press(button(fr.actions.close));
+    mockAudioEngine.audioEngine.load.mockClear();
+    await press(screen.findAllByRole('button', { name: fr.story.play }).then((all) => all[0]!));
+    await eventually(() => expect(mockAudioEngine.audioEngine.load).toHaveBeenCalled());
   });
 
   it('ce qui s’écrit se garde au fil de la frappe, même si l’on part aussitôt', async () => {

@@ -12,6 +12,8 @@ import { makeStyles } from '@/design-system/theme';
 import { PaintingTile, Tile } from '@/design-system/tile/Tile';
 import type { MotifName } from '@/design-system/tile/motifs.ts';
 import { GROUT, MAX_WIDTH, motion, space } from '@/design-system/tokens';
+import { InstallButton } from '@/features/install/components/InstallCard';
+import { useInstall } from '@/features/install/install';
 import { usePreferences } from '@/features/preferences/store';
 import { useThird } from '@/features/stories/components/TileBand';
 import { LOCALE_CODES, LOCALES, useI18n } from '@/i18n';
@@ -22,6 +24,8 @@ const STEPS = 3;
 const STROKES = 5;
 /** Marque, trois langues et bouton : ce qui doit tenir sous les carreaux. */
 const CHOICE_HEIGHT = 384;
+/** Dans un navigateur, une ligne de plus propose d'installer l'application. */
+const INSTALL_HEIGHT = 52;
 
 /** Mur d'ouverture : neuf motifs, neuf envies de raconter. */
 const WALL: readonly (readonly [MotifName, number])[] = [
@@ -50,10 +54,20 @@ function ChooseLanguage({ onNext }: { onNext: () => void }) {
   const { height } = useWindowDimensions();
   const reduced = useReducedMotion();
   const set = usePreferences((s) => s.set);
+  const needed = CHOICE_HEIGHT + (useInstall() ? INSTALL_HEIGHT : 0);
   // Une à trois rangées selon la hauteur, sans jamais repousser le choix de langue hors de l'écran.
-  const rows = [3, 2].find((n) => height - insets.top - n * third > CHOICE_HEIGHT) ?? 1;
+  const rows = [3, 2].find((n) => height - insets.top - n * third > needed) ?? 1;
   return (
-    <Frame step={0} footer={<Button wide title={t.actions.continue} onPress={onNext} />} bleed>
+    <Frame
+      step={0}
+      bleed
+      footer={
+        <View style={styles.choices}>
+          <Button wide title={t.actions.continue} onPress={onNext} />
+          <InstallButton />
+        </View>
+      }
+    >
       <View style={[styles.wall, { paddingTop: insets.top }]} aria-hidden>
         {WALL.slice(0, rows * 3).map(([motif, seed], i) => (
           <Animated.View

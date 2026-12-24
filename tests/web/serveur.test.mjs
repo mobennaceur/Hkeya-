@@ -75,7 +75,7 @@ describe('application branchée sur Supabase', { skip: !connected && 'à lancer 
     await karim.page.getByText('1 carreau posé').waitFor();
 
     await leila.open('/notifications');
-    await leila.page.getByText(/Karim.* te remercie pour « .*Le café de Bab Souika/).waitFor();
+    await leila.page.getByText(/Karim.* te remercie pour «\s.*Le café de Bab Souika/).waitFor();
     await leila.page.getByText(/Karim.* suit ta porte/).waitFor();
     await leila.open('/settings');
     await leila.page.getByText('Serveur joignable').waitFor();

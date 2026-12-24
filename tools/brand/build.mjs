@@ -26,7 +26,7 @@ const svg = (w, h, body) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
 
 function png(name, size, markup, transparent = true) {
-  const html = join(temp, `${name}.html`);
+  const html = join(temp, `${name.replace('/', '-')}.html`);
   writeFileSync(
     html,
     `<style>*{margin:0}body{width:${size}px;height:${size}px;overflow:hidden}svg{display:block}</style>${markup}`,
@@ -43,6 +43,11 @@ const full = (bg, size) =>
     `<rect width="1024" height="1024" fill="${bg}"/>${mark((1024 - size) / 2, (1024 - size) / 2 - 6, size, p.offWhite, p.terracotta)}`,
   );
 png('icon', 1024, full(p.blue, 640), false);
+// Version web installée : iOS arrondit lui-même l'icône, Android recadre celle qui est dite « pleine ».
+mkdirSync(join(out, 'web'), { recursive: true });
+const small = (markup, size) => markup.replace('width="1024" height="1024"', `width="${size}" height="${size}"`);
+for (const size of [180, 192, 512]) png(`web/icone-${size}`, size, small(full(p.blue, 640), size), false);
+png('web/icone-512-pleine', 512, small(full(p.blue, 520), 512), false);
 // Android recadre l'icône : le symbole tient dans le cercle central de 66 %.
 png('adaptive-foreground', 1024, svg(1024, 1024, mark(292, 286, 440, p.offWhite, p.terracotta)));
 const cutout = `<path fill-rule="evenodd" d="${MARK.bubble}${MARK.door}" fill="#fff"/>`;

@@ -1,0 +1,66 @@
+name: Version installable
+
+# Publie la version que l'on installe depuis Safari ou Chrome, à l'adresse https://<compte>.github.io/<dépôt>/.
+# À faire une seule fois, par le propriétaire du dépôt : Settings > Pages > Source > GitHub Actions.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  fabriquer:
+    runs-on: ubuntu-latest
+    env:
+      HKEYA_BASE_URL: /${{ github.event.repository.name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run export:pages
+        env:
+          # Vides, l'application s'ouvre en démonstration et le dit à l'écran.
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      # Ces essais s'appuient sur les histoires de démonstration.
+      - if: vars.EXPO_PUBLIC_SUPABASE_URL == ''
+        run: npm run test:pages
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: dist-pages, include-hidden-files: true }
+
+  publier:
+    needs: fabriquer
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.envoi.outputs.page_url || steps.encore.outputs.page_url }}
+    steps:
+      - name: Le dépôt est-il prêt à publier ?
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" > /dev/null 2>&1; then
+            echo "pret=oui" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning title=Publication en attente::Ouvrir Settings > Pages, choisir « GitHub Actions » sous Source, puis relancer ce travail."
+          fi
+      - id: envoi
+        if: steps.pages.outputs.pret
+        uses: actions/deploy-pages@v5
+        continue-on-error: true # le service ne trouve pas toujours l'envoi du premier coup
+      - if: steps.envoi.outcome == 'failure'
+        run: sleep 45
+      - id: encore
+        if: steps.envoi.outcome == 'failure'
+        uses: actions/deploy-pages@v5

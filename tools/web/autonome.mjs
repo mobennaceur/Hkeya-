@@ -5,17 +5,13 @@
  *
  *   npm run export:web && npm run export:demo
  */
-import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, extname, join, relative } from 'node:path';
+
+import { PHONE_CSS, PHONE_JS, walk } from './page.mjs';
 
 const FROM = process.argv[2] ?? 'dist';
 const TO = process.argv[3] ?? 'dist-demo';
-const WIDE = '(min-width: 700px) and (min-height: 560px)';
-
-const walk = (dir) =>
-  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)],
-  );
 
 rmSync(TO, { recursive: true, force: true });
 
@@ -48,7 +44,7 @@ for (const [url, place] of places) {
   else cpSync(join(FROM, url), target);
 }
 
-/** Avant tout script : l'adresse de base, un historique qui garde la route pour lui, et un écran de téléphone sur ordinateur. */
+/** Avant tout script : l'adresse de base, et un historique qui garde la route pour lui. */
 const BOOT = `(function () {
   var route = (history.state && history.state.route) || '/';
   self.__hkeya = {
@@ -76,20 +72,6 @@ const BOOT = `(function () {
       clear: function () { kept.clear(); },
     } });
   }
-
-  // Le corps de la page prend la taille d'un téléphone : l'application doit lire cette taille, pas celle de la fenêtre.
-  var real = self.visualViewport;
-  var wide = matchMedia('${WIDE}');
-  Object.defineProperty(self, 'visualViewport', {
-    get: function () {
-      if (!wide.matches) return real;
-      return {
-        width: document.body.clientWidth, height: document.body.clientHeight, scale: 1,
-        addEventListener: function (type, f) { addEventListener(type, f); },
-        removeEventListener: function (type, f) { removeEventListener(type, f); },
-      };
-    },
-  });
 })();`;
 
 const page = readFileSync(join(FROM, 'index.html'), 'utf8');
@@ -110,14 +92,10 @@ writeFileSync(
 html, body { height: 100%; margin: 0; }
 body { overflow: hidden; background: #F8F5EF; }
 #root { display: flex; height: 100%; flex: 1; }
-@media ${WIDE} {
-  html { display: grid; place-items: center; overflow: hidden; background: #E8D9C3; }
-  /* « transform » fait du corps le repère des éléments fixes : feuilles et messages restent dans le téléphone. */
-  body { width: 402px; height: min(874px, 100vh - 56px); border-radius: 40px; transform: translate(0);
-    box-shadow: 0 0 0 10px #252525, 0 24px 48px -16px rgb(37 37 37 / .45); }
-}
+${PHONE_CSS}
 </style>
-<script>${BOOT}</script>
+<script>${BOOT}
+${PHONE_JS}</script>
 ${scripts.map((s) => `<script src="${s}" defer></script>`).join('\n')}
 </head>
 <body><div id="root"></div></body>

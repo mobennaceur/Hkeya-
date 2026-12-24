@@ -6,6 +6,7 @@ import { Mark } from '@/design-system/brand/Logo';
 import { useColors } from '@/design-system/theme';
 import { space } from '@/design-system/tokens';
 import { useUnreadCount } from '@/features/inbox/queries';
+import { InstallCard } from '@/features/install/components/InstallCard';
 import { useWall } from '@/features/library/progress';
 import { useMe } from '@/features/people/queries';
 import { usePreferences } from '@/features/preferences/store';
@@ -56,6 +57,7 @@ function Home() {
           <Banner icon="offline">{t.errors.offlineBanner}</Banner>
         </View>
       ) : null}
+      <InstallCard style={styles.notice} />
 
       {story ? (
         <Featured story={story} others={others.slice(0, 2)} label={evening ? t.home.tonight : t.home.today} />

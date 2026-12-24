@@ -35,5 +35,7 @@ module.exports = ({ config }) => {
     if (missing.length)
       throw new Error(`Construction de production sans serveur : renseigner ${missing.join(' et ')}.`);
   }
-  return config;
+  // Version web posée dans un sous-dossier, comme https://<compte>.github.io/<dépôt>/.
+  const baseUrl = process.env.HKEYA_BASE_URL;
+  return baseUrl ? { ...config, experiments: { ...config.experiments, baseUrl } } : config;
 };

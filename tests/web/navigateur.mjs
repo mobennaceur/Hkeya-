@@ -16,9 +16,33 @@ const TYPES = {
   '.png': 'image/png',
   '.ico': 'image/x-icon',
   '.json': 'application/json',
+  '.webmanifest': 'application/manifest+json',
 };
 
-/** Serveur de fichiers minimal, avec lecture par morceaux : le navigateur en a besoin pour avancer dans un MP3. */
+/** Envoie un fichier, entier ou par morceaux : le navigateur en a besoin pour avancer dans un MP3. */
+function send(req, res, file, status = 200) {
+  const { size } = statSync(file);
+  const range = /bytes=(\d+)-(\d*)/.exec(req.headers.range ?? '');
+  const start = range ? Number(range[1]) : 0;
+  const end = range?.[2] ? Number(range[2]) : size - 1;
+  res.writeHead(range ? 206 : status, {
+    'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
+    'content-length': end - start + 1,
+    'accept-ranges': 'bytes',
+    ...(range ? { 'content-range': `bytes ${start}-${end}/${size}` } : {}),
+  });
+  createReadStream(file, { start, end }).pipe(res);
+}
+const listen = async (server) => {
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  return `http://127.0.0.1:${server.address().port}`;
+};
+const stop = (server) => {
+  server.close();
+  server.closeAllConnections();
+};
+
+/** Serveur de fichiers minimal : toute adresse inconnue ouvre l'application. */
 export async function serveDist() {
   if (!existsSync(join(DIST, 'index.html')))
     throw new Error('Version web absente : lancer d’abord « npm run export:web ».');
@@ -26,20 +50,28 @@ export async function serveDist() {
     const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
     let file = join(DIST, path);
     if (!file.startsWith(DIST) || !existsSync(file) || statSync(file).isDirectory()) file = join(DIST, 'index.html');
-    const { size } = statSync(file);
-    const range = /bytes=(\d+)-(\d*)/.exec(req.headers.range ?? '');
-    const start = range ? Number(range[1]) : 0;
-    const end = range?.[2] ? Number(range[2]) : size - 1;
-    res.writeHead(range ? 206 : 200, {
-      'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
-      'content-length': end - start + 1,
-      'accept-ranges': 'bytes',
-      ...(range ? { 'content-range': `bytes ${start}-${end}/${size}` } : {}),
-    });
-    createReadStream(file, { start, end }).pipe(res);
+    send(req, res, file);
   });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  return { url: `http://127.0.0.1:${server.address().port}`, close: () => server.close() };
+  return { url: await listen(server), close: () => stop(server) };
+}
+
+/** Comme GitHub Pages : un sous-dossier, et une page 404 pour toute adresse qui n'est pas un fichier. `alter` change ce qui part. */
+export async function servePages(base = process.env.HKEYA_BASE_URL ?? '/Hkeya-') {
+  const dir = fileURLToPath(new URL('../../dist-pages/', import.meta.url));
+  if (!existsSync(join(dir, 'sw.js')))
+    throw new Error('Version installable absente : lancer d’abord « npm run export:pages ».');
+  const altered = new Map();
+  const server = createServer((req, res) => {
+    const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (path === base) return res.writeHead(301, { location: `${base}/` }).end();
+    const name = normalize(path.slice(base.length + 1) || 'index.html');
+    if (altered.has(name)) return res.writeHead(200, { 'content-type': TYPES[extname(name)] }).end(altered.get(name));
+    const file = join(dir, name);
+    const found =
+      path.startsWith(`${base}/`) && file.startsWith(dir) && existsSync(file) && !statSync(file).isDirectory();
+    send(req, res, found ? file : join(dir, '404.html'), found ? 200 : 404);
+  });
+  return { url: `${await listen(server)}${base}`, dir, altered, close: () => stop(server) };
 }
 
 /** Chrome réel : lui seul lit le MP3 et l'AAC. Son micro est remplacé par un bip continu. */

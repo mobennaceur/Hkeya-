@@ -84,6 +84,14 @@ export const icons = {
       'M6 11.5v6.9a1.6 1.6 0 0 0 1.6 1.6h8.8a1.6 1.6 0 0 0 1.6-1.6v-6.9',
     ],
   },
+  /** Poser une page sur l'écran d'accueil, tel que le menu du téléphone le dessine. */
+  addHome: {
+    stroke: [
+      'M6.6 3.8h10.8a2.8 2.8 0 0 1 2.8 2.8v10.8a2.8 2.8 0 0 1-2.8 2.8H6.6a2.8 2.8 0 0 1-2.8-2.8V6.6a2.8 2.8 0 0 1 2.8-2.8Z',
+      'M12 8.3v7.4',
+      'M8.3 12h7.4',
+    ],
+  },
   more: {
     fill: [
       'M5.6 13.7a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4Z',

@@ -22,6 +22,8 @@ interface Preferences {
   listenLangs: readonly Lang[];
   playbackRate: number;
   autoNext: boolean;
+  /** La proposition d'installer la version web a été écartée. Elle reste dans les paramètres. */
+  installLater: boolean;
   /** Derniers choix du formulaire de publication, proposés la fois suivante. */
   lastPublish: { lang?: Lang; region?: string | null };
 }
@@ -41,6 +43,7 @@ const defaults = (): Preferences => ({
   listenLangs: LANGS,
   playbackRate: 1,
   autoNext: false,
+  installLater: false,
   lastPublish: {},
 });
 

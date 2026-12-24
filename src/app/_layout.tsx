@@ -14,6 +14,7 @@ import { useReducedMotion } from '@/design-system/motion';
 import { ThemeProvider } from '@/design-system/theme';
 import { watchSession } from '@/features/auth/session';
 import { player } from '@/features/player/store';
+import { liftSplash, paintBrowser, watchUpdates } from '@/features/install/install';
 import { usePreferences } from '@/features/preferences/store';
 import { useScheme } from '@/features/preferences/useScheme';
 import { explainRefusals } from '@/features/refusals';
@@ -63,11 +64,13 @@ export default function RootLayout() {
   const reduced = useReducedMotion();
 
   useEffect(() => {
-    if (ready) SplashScreen.hide();
+    if (!ready) return;
+    SplashScreen.hide();
+    liftSplash();
   }, [ready]);
 
   useEffect(() => {
-    const stops = [connectQueryToDevice(), player.connect(audioEngine), explainRefusals()];
+    const stops = [connectQueryToDevice(), player.connect(audioEngine), explainRefusals(), watchUpdates()];
     return () => stops.forEach((stop) => stop());
   }, []);
 
@@ -76,8 +79,8 @@ export default function RootLayout() {
     if (Platform.OS === 'web') {
       document.documentElement.lang = tag;
       document.documentElement.dir = direction;
-      document.body.style.backgroundColor = colors.background;
     }
+    paintBrowser(colors.background);
   }, [colors, direction, tag]);
 
   if (!ready) return null;

@@ -20,10 +20,10 @@ jobs:
     uses: ./.github/workflows/ios-simulateur.yml
     permissions: { contents: write }
     with: { machine: macos-26 }
-  # Les machines récentes manquent parfois : une plus ancienne refait alors le travail, plus lentement.
+  # Les machines Apple Silicon manquent parfois : une machine Intel refait alors le travail, plus lentement.
   secours:
     needs: simulateur
     if: ${{ !cancelled() && needs.simulateur.result != 'success' }}
     uses: ./.github/workflows/ios-simulateur.yml
     permissions: { contents: write }
-    with: { machine: macos-15-intel }
+    with: { machine: macos-26-intel }

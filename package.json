@@ -73,7 +73,9 @@
     "launch": "node tools/launch/build.mjs",
     "export:web": "expo export --platform web --output-dir dist",
     "export:demo": "node tools/web/autonome.mjs",
+    "export:pages": "HKEYA_BASE_URL=${HKEYA_BASE_URL:-/Hkeya-} expo export --platform web --output-dir dist-pages --clear && node tools/web/installable.mjs dist-pages",
     "test:web": "node --test --test-reporter=spec tests/web/ecrans.test.mjs tests/web/parcours.test.mjs",
+    "test:pages": "node --test --test-reporter=spec tests/web/installable.test.mjs",
     "test:webkit": "xvfb-run -a node --test --test-reporter=spec tests/web/webkit.test.mjs",
     "test:server": "node tools/web/serveur.mjs"
   },

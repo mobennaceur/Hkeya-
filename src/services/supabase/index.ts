@@ -55,9 +55,10 @@ export function createSupabaseBackend(
     );
   }
 
-  /** Adresses de retour des e-mails. À déclarer dans Supabase > Authentication > URL Configuration. */
-  const confirmUrl = Linking.createURL('auth/callback');
-  const recoveryUrl = Linking.createURL('auth/recovery');
+  /** Adresses de retour des e-mails. À déclarer dans Supabase > Authentication > URL Configuration. La version web peut vivre dans un sous-dossier. */
+  const folder = Platform.OS === 'web' ? `${process.env.EXPO_BASE_URL ?? ''}/` : '';
+  const confirmUrl = Linking.createURL(`${folder}auth/callback`);
+  const recoveryUrl = Linking.createURL(`${folder}auth/recovery`);
 
   const currentSession = async (): Promise<Session | null> => {
     const { data, error } = await supabase.auth.getSession();

@@ -385,6 +385,23 @@ export const fr = {
     review: (title: string) => `« ${own(title)} » est en cours de vérification après des signalements`,
   },
 
+  /** Version web ouverte dans un navigateur. Les mots passés en argument sont ceux du menu du téléphone, dans sa langue. */
+  install: {
+    title: 'Installer HKEYA',
+    card: 'Installe HKEYA sur ton téléphone',
+    cardHint: 'En plein écran, et même sans réseau.',
+    how: 'Voir comment',
+    action: 'Installer',
+    later: 'Plus tard',
+    stepDots: (share: string) => `Touche les trois points à côté de l’adresse, puis « ${share} ».`,
+    stepShare: (share: string) => `Touche « ${share} », le carré avec une flèche.`,
+    stepAdd: (home: string, add: string) => `Fais monter la liste, choisis « ${home} », puis « ${add} ».`,
+    stepOpen: 'Ouvre HKEYA depuis son icône.',
+    before:
+      'Fais-le avant de raconter : une fois installée, HKEYA a sa propre mémoire. Ce que tu gardes ici n’y passe pas.',
+    done: 'HKEYA est installée. Ouvre-la depuis son icône.',
+  },
+
   settings: {
     title: 'Paramètres',
     language: 'Langue de l’application',

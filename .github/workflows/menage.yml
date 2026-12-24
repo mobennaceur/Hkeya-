@@ -1,0 +1,22 @@
+name: Ménage quotidien
+
+# Efface les enregistrements que plus aucune histoire n'utilise. Ne fait rien tant que le projet Supabase n'est pas déclaré.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+jobs:
+  enregistrements:
+    if: vars.EXPO_PUBLIC_SUPABASE_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: node tools/backend/clean.mjs
+        env:
+          SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+          # Clé secrète : dans les secrets du dépôt, jamais dans une variable EXPO_PUBLIC_.
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

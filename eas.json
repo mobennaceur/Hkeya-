@@ -1,0 +1,12 @@
+{
+  "cli": { "version": ">= 16.0.0", "appVersionSource": "remote" },
+  "build": {
+    "preview": { "environment": "preview", "distribution": "internal", "android": { "buildType": "apk" } },
+    "production": {
+      "environment": "production",
+      "autoIncrement": true,
+      "env": { "HKEYA_RELEASE": "1", "EXPO_PUBLIC_DATA_SOURCE": "supabase" }
+    }
+  },
+  "submit": { "production": {} }
+}

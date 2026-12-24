@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "حكاية",
+    "NSMicrophoneUsageDescription": "يستعمل تطبيق «حكاية» الميكروفون لتسجيل القصص التي ترويها."
+  },
+  "android": { "app_name": "حكاية" }
+}

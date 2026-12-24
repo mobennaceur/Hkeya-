@@ -1,0 +1,29 @@
+name: Application iPhone
+
+# Compile l'application et l'ouvre sur un iPhone simulé. Aucun compte Apple nécessaire. L'installer sur un vrai iPhone
+# depuis l'App Store ou TestFlight demande un compte Apple Developer : voir docs/05-mise-en-production.md.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulateur:
+    uses: ./.github/workflows/ios-simulateur.yml
+    permissions: { contents: write }
+    with: { machine: macos-26 }
+  # Les machines récentes manquent parfois : une plus ancienne refait alors le travail, plus lentement.
+  secours:
+    needs: simulateur
+    if: ${{ !cancelled() && needs.simulateur.result != 'success' }}
+    uses: ./.github/workflows/ios-simulateur.yml
+    permissions: { contents: write }
+    with: { machine: macos-15-intel }

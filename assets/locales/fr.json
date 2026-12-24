@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "HKEYA",
+    "NSMicrophoneUsageDescription": "HKEYA utilise le micro pour enregistrer les histoires que tu racontes."
+  },
+  "android": { "app_name": "HKEYA" }
+}

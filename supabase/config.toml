@@ -1,0 +1,26 @@
+# Développement local : `npx supabase start` (Docker requis).
+project_id = "hkeya"
+
+[api]
+schemas = ["public"]
+max_rows = 200
+
+[db]
+major_version = 17
+
+[auth]
+site_url = "hkeya://auth/callback"
+additional_redirect_urls = [
+  "hkeya://auth/callback",
+  "hkeya://auth/recovery",
+  "http://localhost:8081/auth/callback",
+  "http://localhost:8081/auth/recovery",
+]
+minimum_password_length = 8
+password_requirements = "letters_digits"
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+# Changer de mot de passe demande une connexion récente : un téléphone oublié déverrouillé ne suffit pas à voler le compte.
+secure_password_change = true

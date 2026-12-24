@@ -1,0 +1,79 @@
+{
+  "expo": {
+    "name": "HKEYA",
+    "slug": "hkeya",
+    "version": "1.0.0",
+    "scheme": "hkeya",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "primaryColor": "#287FA5",
+    "backgroundColor": "#F8F5EF",
+    "icon": "./assets/brand/icon.png",
+    "locales": {
+      "fr": "./assets/locales/fr.json",
+      "ar": "./assets/locales/ar.json"
+    },
+    "ios": {
+      "bundleIdentifier": "app.hkeya.mobile",
+      "supportsTablet": false,
+      "config": { "usesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "app.hkeya.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#287FA5",
+        "foregroundImage": "./assets/brand/adaptive-foreground.png",
+        "monochromeImage": "./assets/brand/adaptive-monochrome.png"
+      },
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/brand/favicon.png",
+      "name": "HKEYA",
+      "themeColor": "#173D52",
+      "backgroundColor": "#F8F5EF"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#287FA5",
+          "image": "./assets/brand/splash.png",
+          "imageWidth": 148
+        }
+      ],
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/HkeyaKufi-SemiBold.ttf",
+            "./assets/fonts/ReadexPro-Regular.ttf",
+            "./assets/fonts/ReadexPro-Medium.ttf",
+            "./assets/fonts/ReadexPro-SemiBold.ttf"
+          ]
+        }
+      ],
+      ["expo-localization", { "supportedLocales": ["fr", "ar"], "supportsRTL": true }],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "HKEYA utilise le micro pour enregistrer les histoires que tu racontes.",
+          "enableBackgroundPlayback": true,
+          "enableBackgroundRecording": false
+        }
+      ],
+      ["expo-secure-store", { "faceIDPermission": false }]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

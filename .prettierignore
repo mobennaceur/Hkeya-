@@ -1,0 +1,13 @@
+node_modules
+.expo
+dist
+ios
+android
+package-lock.json
+src/services/demo/stories.generated.json
+src/services/supabase/database.types.ts
+tools/demo-voices/stories.source.json
+AGENTS.md
+coverage
+dist-serveur
+dist-demo

@@ -1,0 +1,49 @@
+name: Application Android
+
+# Fabrique le fichier APK à installer sur un téléphone, sans compte Expo, et le pose sur la page « Releases » du dépôt.
+# Il est signé avec une clé d'essai : bon pour essayer et mettre à jour, refusé par Google Play.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write # pour poser l'APK dans « Releases »
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - name: Compiler
+        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64 --console=plain
+        working-directory: android
+        env:
+          # Vides, l'application s'ouvre en démonstration et le dit à l'écran.
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      - run: mv android/app/build/outputs/apk/release/app-release.apk HKEYA.apk && ls -l HKEYA.apk
+      - uses: actions/upload-artifact@v7
+        with: { name: hkeya-apk, path: HKEYA.apk }
+      - name: Poser l'APK dans « Releases »
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view android >/dev/null 2>&1 || gh release create android --title "HKEYA pour Android" --notes "APK de la dernière version, signé avec une clé d'essai." --prerelease
+          gh release upload android HKEYA.apk --clobber
+          gh release edit android --notes "APK construit le $(date -u '+%d/%m/%Y à %H:%M') UTC à partir de ${GITHUB_SHA::7}, signé avec une clé d'essai. Ouvrir HKEYA.apk depuis un téléphone Android, puis accepter l'installation."

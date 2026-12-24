@@ -1,0 +1,765 @@
+[
+ {
+  "id": "demo-elyssa",
+  "teller": "demo-dar",
+  "lang": "fr",
+  "theme": "ousoura",
+  "region": "tunis",
+  "place": "Byrsa, Carthage",
+  "title": "La peau de bœuf",
+  "summary": "Une princesse, un couteau, une colline. La légende de la fondation de Carthage.",
+  "daysAgo": 0,
+  "durationMs": 65830,
+  "segments": [
+   {
+    "s": 350,
+    "e": 6440,
+    "t": "On raconte qu’une princesse arriva un jour sur cette côte, avec quelques navires et presque plus rien."
+   },
+   {
+    "s": 7060,
+    "e": 13360,
+    "t": "Elle s’appelait Élyssa. Elle venait de Tyr, de l’autre côté de la mer, et elle fuyait son propre frère."
+   },
+   {
+    "s": 13980,
+    "e": 18870,
+    "t": "Elle demanda au chef du pays un peu de terre, pour reposer ses compagnons."
+   },
+   {
+    "s": 19490,
+    "e": 20910,
+    "t": "Combien ? demanda-t-il."
+   },
+   {
+    "s": 21530,
+    "e": 24870,
+    "t": "Pas plus, dit-elle, que ce que peut couvrir une peau de bœuf."
+   },
+   {
+    "s": 25490,
+    "e": 30630,
+    "t": "Le chef sourit. Une peau de bœuf, c’est à peine de quoi s’asseoir. Il accepta."
+   },
+   {
+    "s": 31250,
+    "e": 34960,
+    "t": "Alors Élyssa s’installa pour la nuit, et elle prit un couteau."
+   },
+   {
+    "s": 35580,
+    "e": 41060,
+    "t": "Elle découpa la peau en lanières, fines comme des cheveux, et elle les noua bout à bout."
+   },
+   {
+    "s": 41680,
+    "e": 45280,
+    "t": "Au matin, le fil de cuir faisait le tour d’une colline entière."
+   },
+   {
+    "s": 45900,
+    "e": 49450,
+    "t": "Le chef avait donné sa parole. La colline était à elle."
+   },
+   {
+    "s": 50070,
+    "e": 55570,
+    "t": "On l’appela Byrsa, et autour d’elle grandit une ville. Tu connais son nom : Carthage."
+   },
+   {
+    "s": 56190,
+    "e": 64930,
+    "t": "Les historiens discutent encore de ce qui est vrai. Mais si l’on te dit un jour que tu demandes trop peu, souviens-toi de la peau de bœuf."
+   }
+  ]
+ },
+ {
+  "id": "demo-sissi",
+  "teller": "demo-mongia",
+  "lang": "tn",
+  "theme": "khrafa",
+  "region": "kef",
+  "place": "الكاف",
+  "title": "أمي سيسي والقطوس",
+  "summary": "خرافة قديمة: قطوس شرب الحليب، وذيلو قعد رهن.",
+  "daysAgo": 2,
+  "durationMs": 71460,
+  "segments": [
+   {
+    "s": 350,
+    "e": 5020,
+    "t": "كان يا ما كان، على أمي سيسي، تكنس في دارها كل صباح."
+   },
+   {
+    "s": 5640,
+    "e": 10670,
+    "t": "نهار، وهي تكنس، لقات دورو. قالت: آش باش نشري بيه؟"
+   },
+   {
+    "s": 11290,
+    "e": 16020,
+    "t": "شرات شوية حليب، حطّاتو في صحفة، وخرجت تجيب الخبز."
+   },
+   {
+    "s": 16640,
+    "e": 21890,
+    "t": "جا القطوس، شرب الحليب الكل، وما خلّى كان الصحفة تلمع."
+   },
+   {
+    "s": 22510,
+    "e": 28760,
+    "t": "رجعت أمي سيسي، خذاتلو ذيلو، وقالت: جيب الحليب، نرجّعلك ذيلك."
+   },
+   {
+    "s": 29380,
+    "e": 35960,
+    "t": "مشى القطوس للمعزة. قال: يا معزة، أعطيني حليب. قالت: جيبلي حشيش."
+   },
+   {
+    "s": 36580,
+    "e": 41930,
+    "t": "مشى للأرض. قال: يا أرض، أعطيني حشيش. قالت: جيبلي ماء."
+   },
+   {
+    "s": 42550,
+    "e": 49400,
+    "t": "مشى للعين. قال: يا عين، أعطيني ماء. قالت: جيب صغار الحومة يغنّولي."
+   },
+   {
+    "s": 50020,
+    "e": 54670,
+    "t": "جاو الصغار، وغنّاو الكل. ضحكت العين، وجرى الماء."
+   },
+   {
+    "s": 55290,
+    "e": 60290,
+    "t": "الأرض شربت، والحشيش طلع، والمعزة كلات، والحليب صبّ."
+   },
+   {
+    "s": 60910,
+    "e": 65710,
+    "t": "رجع القطوس يجري، عطى الحليب لأمي سيسي، وعطاتو ذيلو."
+   },
+   {
+    "s": 66330,
+    "e": 70560,
+    "t": "وحكايتنا دخلت الغابة، والعام الجاي تجينا صابة."
+   }
+  ]
+ },
+ {
+  "id": "demo-jasmin",
+  "teller": "demo-selma",
+  "lang": "fr",
+  "theme": "dhikra",
+  "region": "tunis",
+  "place": "La Marsa",
+  "title": "Le dernier machmoum",
+  "summary": "Mon grand-père vendait du jasmin, et il en gardait toujours un.",
+  "daysAgo": 3,
+  "durationMs": 59700,
+  "segments": [
+   {
+    "s": 350,
+    "e": 5500,
+    "t": "Mon grand-père vendait du jasmin. Pas des fleurs en pot, non : des machmoums."
+   },
+   {
+    "s": 6120,
+    "e": 12490,
+    "t": "Il s’asseyait en fin d’après-midi, avec un panier de boutons encore fermés, du fil, et des brins d’alfa secs."
+   },
+   {
+    "s": 13110,
+    "e": 19090,
+    "t": "Un bouton, un tour de fil. Un bouton, un tour de fil. Ses doigts parlaient tout seuls."
+   },
+   {
+    "s": 19710,
+    "e": 26010,
+    "t": "Le secret, disait-il, c’est de cueillir avant que la fleur s’ouvre. Elle doit s’ouvrir sur l’oreille de quelqu’un."
+   },
+   {
+    "s": 26630,
+    "e": 34490,
+    "t": "Le soir, on descendait vers la corniche, et il ne criait jamais. Il disait juste : le parfum sait marcher."
+   },
+   {
+    "s": 35110,
+    "e": 39820,
+    "t": "Il en gardait toujours un, le dernier. Je croyais qu’il ne l’avait pas vendu."
+   },
+   {
+    "s": 40440,
+    "e": 48230,
+    "t": "Un soir, je l’ai suivi. Il est rentré, il a posé le machmoum sur l’oreiller de ma grand-mère, et il a éteint la lumière."
+   },
+   {
+    "s": 48850,
+    "e": 53810,
+    "t": "Elle dormait déjà. Quarante ans de jasmin, et elle ne lui en a jamais parlé."
+   },
+   {
+    "s": 54430,
+    "e": 56350,
+    "t": "Après lui, c’est elle qui m’a appris le nœud."
+   },
+   {
+    "s": 56970,
+    "e": 58800,
+    "t": "Elle savait le faire depuis le début."
+   }
+  ]
+ },
+ {
+  "id": "demo-jha",
+  "teller": "demo-youssef",
+  "lang": "tn",
+  "theme": "dohk",
+  "region": "kebili",
+  "place": "قبلّي",
+  "title": "مسمار جحا",
+  "summary": "باع الدار الكل، كان مسمار واحد.",
+  "daysAgo": 5,
+  "durationMs": 56510,
+  "segments": [
+   {
+    "s": 350,
+    "e": 4190,
+    "t": "جحا حبّ يبيع دارو، أما ما حبّش يخرج منها."
+   },
+   {
+    "s": 4810,
+    "e": 8080,
+    "t": "جاه الشاري، عجبتو الدار، وعجبو السوم."
+   },
+   {
+    "s": 8700,
+    "e": 15670,
+    "t": "قاللو جحا: نبيعلك الدار الكل، كان مسمار في الحيط. المسمار يقعد متاعي."
+   },
+   {
+    "s": 16290,
+    "e": 22680,
+    "t": "ضحك الراجل. قال: مسمار؟ خوذ ميات مسمار. واتّفقو، وكتبو العقد."
+   },
+   {
+    "s": 23300,
+    "e": 28770,
+    "t": "غدوة من ذاك، يدقّ الباب. جحا! جاي يطلّ على المسمار."
+   },
+   {
+    "s": 29390,
+    "e": 32420,
+    "t": "علّق عليه برنوسو، وقعد يشرب في التاي."
+   },
+   {
+    "s": 33040,
+    "e": 37940,
+    "t": "نهار آخر، جا علّق شاشيتو. ونهار آخر، قفّة البصل."
+   },
+   {
+    "s": 38560,
+    "e": 45030,
+    "t": "وكل مرّة يجي وقت الفطور بالضبط. وين تعلّق المسمار، يتعلّق جحا."
+   },
+   {
+    "s": 45650,
+    "e": 50380,
+    "t": "آخرتها، الراجل خرج من الدار، وخلّى المفتاح في الباب."
+   },
+   {
+    "s": 51000,
+    "e": 55610,
+    "t": "قعد جحا وحدو، شاف للمسمار، وقاللو: يعيشك يا شريكي."
+   }
+  ]
+ },
+ {
+  "id": "demo-radio78",
+  "teller": "demo-hedi",
+  "lang": "fr",
+  "theme": "koura",
+  "region": "sousse",
+  "place": "Sousse",
+  "title": "La radio sur le toit",
+  "summary": "2 juin 1978. La télévision est en panne, et l’Argentine est plus près depuis le toit.",
+  "daysAgo": 6,
+  "durationMs": 60300,
+  "segments": [
+   {
+    "s": 350,
+    "e": 6190,
+    "t": "Le 2 juin 1978, chez nous, la télévision était en panne."
+   },
+   {
+    "s": 6810,
+    "e": 12750,
+    "t": "Mon oncle a monté la radio sur le toit, parce que là-haut, disait-il, l’Argentine est plus près."
+   },
+   {
+    "s": 13370,
+    "e": 18610,
+    "t": "Toute la rue est montée derrière lui, avec des chaises, des coussins, une pastèque."
+   },
+   {
+    "s": 19230,
+    "e": 25190,
+    "t": "À la mi-temps, le Mexique menait un à zéro. Personne ne parlait. On entendait les chats."
+   },
+   {
+    "s": 25810,
+    "e": 30800,
+    "t": "Puis on a égalisé. Mon oncle a lâché son verre, et il ne l’a jamais ramassé."
+   },
+   {
+    "s": 31420,
+    "e": 36040,
+    "t": "Deuxième but. Quelqu’un a embrassé l’épicier, à qui tout le monde devait de l’argent."
+   },
+   {
+    "s": 36660,
+    "e": 42870,
+    "t": "Troisième but, et là, je te jure, les toits se sont mis à se répondre, d’une rue à l’autre, jusqu’à la mer."
+   },
+   {
+    "s": 43490,
+    "e": 49250,
+    "t": "Trois à un. C’était la première fois qu’une équipe africaine gagnait un match de Coupe du monde."
+   },
+   {
+    "s": 49870,
+    "e": 52890,
+    "t": "Moi, j’avais sept ans, et je n’ai pas vu une seule image."
+   },
+   {
+    "s": 53510,
+    "e": 59400,
+    "t": "Aujourd’hui, j’ai retrouvé les images. Elles sont belles. Mais sur le toit, c’était mieux."
+   }
+  ]
+ },
+ {
+  "id": "demo-charfia",
+  "teller": "demo-salah",
+  "lang": "ar",
+  "theme": "bhar",
+  "region": "sfax",
+  "place": "قرقنة",
+  "title": "بستانٌ في البحر",
+  "summary": "في قرقنة، نغرس السعف في الماء، وننتظر السمك.",
+  "daysAgo": 8,
+  "durationMs": 67420,
+  "segments": [
+   {
+    "s": 350,
+    "e": 6520,
+    "t": "في جزر قرقنة، عندنا حقولٌ لا يراها المسافر، لأنّها في البحر."
+   },
+   {
+    "s": 7140,
+    "e": 16060,
+    "t": "كان أبي يأخذ سعف النخيل، ويغرسه في الماء الضحل، صفًّا بعد صفّ، كمن يزرع بستانًا."
+   },
+   {
+    "s": 16680,
+    "e": 25020,
+    "t": "نسمّيها الشرفيّة. ممرٌّ طويل من السعف، ينتهي إلى غرفةٍ صغيرة، ينتظر فيها السمك."
+   },
+   {
+    "s": 25640,
+    "e": 30900,
+    "t": "سألته مرّة: لماذا لا نطارد السمك بالمركب مثل الآخرين؟"
+   },
+   {
+    "s": 31520,
+    "e": 41650,
+    "t": "قال: السمك يمشي مع المدّ، ونحن نفتح له الباب. من يركض وراء البحر يتعب، ومن يفهمه يشبع."
+   },
+   {
+    "s": 42270,
+    "e": 46820,
+    "t": "وفي الصيف، كنّا نرفع السعف، ونترك البحر يرتاح."
+   },
+   {
+    "s": 47440,
+    "e": 55080,
+    "t": "في سنة 2020، كُتب اسم الشرفيّة في قائمة اليونسكو للتراث الإنسانيّ."
+   },
+   {
+    "s": 55700,
+    "e": 59410,
+    "t": "ضحك أبي وقال: البحر كان يعرفها قبلهم."
+   },
+   {
+    "s": 60030,
+    "e": 66520,
+    "t": "اليوم، أنا الذي أغرس السعف. وابني يسألني: لماذا لا نطارد السمك؟"
+   }
+  ]
+ },
+ {
+  "id": "demo-harissa",
+  "teller": "demo-selma",
+  "lang": "fr",
+  "theme": "koujina",
+  "region": "nabeul",
+  "place": "Nabeul",
+  "title": "Une poignée, c’est combien ?",
+  "summary": "J’ai pesé la harissa de ma tante au gramme près. Il manquait quelque chose.",
+  "daysAgo": 9,
+  "durationMs": 57540,
+  "segments": [
+   {
+    "s": 350,
+    "e": 6860,
+    "t": "J’ai voulu écrire la recette de la harissa de ma tante Néjia. Une vraie recette, avec des grammes."
+   },
+   {
+    "s": 7480,
+    "e": 11520,
+    "t": "Elle a mis les piments séchés à tremper, et j’ai demandé : combien ?"
+   },
+   {
+    "s": 12140,
+    "e": 18520,
+    "t": "Une poignée. La main de qui ? ai-je dit. Elle a regardé la sienne, comme si la question était bête."
+   },
+   {
+    "s": 19140,
+    "e": 24210,
+    "t": "Combien d’ail ? Ce qu’il faut. Et le carvi ? Jusqu’à ce que la cuisine sente chez nous."
+   },
+   {
+    "s": 24830,
+    "e": 30140,
+    "t": "J’ai posé mon stylo. J’ai pesé sa poignée en cachette : quarante-deux grammes."
+   },
+   {
+    "s": 30760,
+    "e": 33890,
+    "t": "J’ai tout noté, tout pesé, et je suis rentrée chez moi."
+   },
+   {
+    "s": 34510,
+    "e": 39850,
+    "t": "J’ai refait la recette trois fois. Exacte, au gramme près. Elle n’avait pas le goût."
+   },
+   {
+    "s": 40470,
+    "e": 46820,
+    "t": "Au téléphone, ma tante a ri. Tu as pesé les piments, mais tu n’as rien raconté pendant que ça trempait."
+   },
+   {
+    "s": 47440,
+    "e": 54790,
+    "t": "Alors j’ai recommencé, le téléphone posé à côté du pilon, et elle m’a parlé de son mariage, de la pluie, de la voisine."
+   },
+   {
+    "s": 55410,
+    "e": 56640,
+    "t": "Cette fois, c’était elle."
+   }
+  ]
+ },
+ {
+  "id": "demo-cassette",
+  "teller": "demo-nour",
+  "lang": "ar",
+  "theme": "ghorba",
+  "region": "abroad",
+  "place": "مرسيليا",
+  "title": "شريطٌ من مرسيليا",
+  "summary": "كان جدّي لا يحبّ الكتابة، فكان يبعث لنا صوته.",
+  "daysAgo": 11,
+  "durationMs": 75430,
+  "segments": [
+   {
+    "s": 350,
+    "e": 5810,
+    "t": "قبل الهاتف المحمول، كان جدّي يبعث لنا صوته في شريط."
+   },
+   {
+    "s": 6430,
+    "e": 15340,
+    "t": "كان يعمل في ميناء مرسيليا، ولا يحبّ الكتابة. كان يقول: الرسالة لا تسعل ولا تضحك."
+   },
+   {
+    "s": 15960,
+    "e": 22800,
+    "t": "فاشترى مسجّلةً صغيرة، وكان يحكي لها في الليل، كأنّنا جالسون أمامه."
+   },
+   {
+    "s": 23420,
+    "e": 31430,
+    "t": "يصل الشريط إلى قابس بعد أسبوعين. تجتمع العائلة، ويسكت الجميع، حتّى الأطفال."
+   },
+   {
+    "s": 32050,
+    "e": 38360,
+    "t": "كان يبدأ دائمًا بالجملة نفسها: أنا بخير، فلا تبكي يا فاطمة."
+   },
+   {
+    "s": 38980,
+    "e": 42610,
+    "t": "وكانت جدّتي تبكي قبل أن يُكمل الجملة."
+   },
+   {
+    "s": 43230,
+    "e": 53010,
+    "t": "وفي آخر الشريط، كان يترك دقيقةً من الصمت. نسمع فيها البحر، والنوارس، وصفّارة باخرة."
+   },
+   {
+    "s": 53630,
+    "e": 59030,
+    "t": "كان يقول: هذه الدقيقة لكم، ضعوا فيها ما تريدون."
+   },
+   {
+    "s": 59650,
+    "e": 65690,
+    "t": "اليوم أعيش أنا أيضًا في مرسيليا. وجدتُ الأشرطة في علبة حلوى."
+   },
+   {
+    "s": 66310,
+    "e": 74530,
+    "t": "سمعتُ تلك الدقيقة، وفهمت. فقلتُ له، بعد أربعين سنة: نحن بخير يا جدّي."
+   }
+  ]
+ },
+ {
+  "id": "demo-aziza",
+  "teller": "demo-dar",
+  "lang": "ar",
+  "theme": "ousoura",
+  "region": "tunis",
+  "place": "تونس العتيقة",
+  "title": "زهورٌ كلَّ يوم",
+  "summary": "أميرةٌ وهبت كلّ ما تملك، وطلبت شيئًا واحدًا.",
+  "daysAgo": 13,
+  "durationMs": 63360,
+  "segments": [
+   {
+    "s": 350,
+    "e": 9560,
+    "t": "في قلب مدينة تونس العتيقة، في زقاقٍ ضيّق، قبرٌ أوصت صاحبته بألّا تغيب عنه الزهور."
+   },
+   {
+    "s": 10180,
+    "e": 17000,
+    "t": "اسمها عزيزة عثمانة. عاشت في القرن السابع عشر، وكانت حفيدة عثمان داي."
+   },
+   {
+    "s": 17620,
+    "e": 22590,
+    "t": "كانت تملك أراضي واسعة، وبيوتًا، وزيتونًا لا يُعدّ."
+   },
+   {
+    "s": 23210,
+    "e": 28380,
+    "t": "وفي آخر عمرها، أعتقت عبيدها، ووهبت ما تملك للناس."
+   },
+   {
+    "s": 29000,
+    "e": 39990,
+    "t": "وقفٌ للمستشفى. ووقفٌ لفداء الأسرى. ووقفٌ لجهاز البنات الفقيرات، كي لا تدخل عروسٌ بيتها بيدين فارغتين."
+   },
+   {
+    "s": 40610,
+    "e": 46770,
+    "t": "ثمّ طلبت شيئًا واحدًا لنفسها: زهورًا على قبرها، كلّ يوم."
+   },
+   {
+    "s": 47390,
+    "e": 54270,
+    "t": "ماتت سنة 1669. ومرّت القرون، وتغيّر كلّ شيء."
+   },
+   {
+    "s": 54890,
+    "e": 62460,
+    "t": "لكنّ مستشفًى في تونس ما زال يحمل اسمها. وما زال الناس يتركون لها الزهور."
+   }
+  ]
+ },
+ {
+  "id": "demo-houma",
+  "teller": "demo-hedi",
+  "lang": "tn",
+  "theme": "houma",
+  "region": "tunis",
+  "place": "باب سويقة",
+  "title": "كرسي عم الطاهر",
+  "summary": "قدّام قهوة الحومة، فمّا كرسي ما يقعد عليه حد.",
+  "daysAgo": 15,
+  "durationMs": 60380,
+  "segments": [
+   {
+    "s": 350,
+    "e": 5670,
+    "t": "في حومتنا، قدّام القهوة، فمّا كرسي ما يقعد عليه حد."
+   },
+   {
+    "s": 6290,
+    "e": 14250,
+    "t": "كرسي عم الطاهر. كل عشيّة، نفس البلاصة، نفس القهوة: كابوسان، ونص سكرة."
+   },
+   {
+    "s": 14870,
+    "e": 21140,
+    "t": "كان يعرف الحومة الكل. شكون خدم، شكون عرّس، شكون متغشّش مع خوه."
+   },
+   {
+    "s": 21760,
+    "e": 29110,
+    "t": "كي تضيع مفاتيحك، تلقاهم عندو. كي يضيع ولدك، تلقاه بحذاه، ياكل في القلوب."
+   },
+   {
+    "s": 29730,
+    "e": 34270,
+    "t": "نهار، الكرسي قعد فارغ. ونهار آخر. وفهمنا."
+   },
+   {
+    "s": 34890,
+    "e": 41060,
+    "t": "مول القهوة ما نحّاش الكرسي. كل عشيّة، يحط عليه كابوسان، ونص سكرة."
+   },
+   {
+    "s": 41680,
+    "e": 43670,
+    "t": "قلنا: خسارة، القهوة تبرد."
+   },
+   {
+    "s": 44290,
+    "e": 51270,
+    "t": "قال: ما تبردش. ديما فمّا واحد تاعب، يقعد دقيقة، يشربها، ويحكي."
+   },
+   {
+    "s": 51890,
+    "e": 57160,
+    "t": "وهكّا، ولّات بلاصة عم الطاهر بلاصة اللي عندو ما يقول."
+   },
+   {
+    "s": 57780,
+    "e": 59480,
+    "t": "البارح، قعدت فيها أنا."
+   }
+  ]
+ },
+ {
+  "id": "demo-lotos",
+  "teller": "demo-dar",
+  "lang": "fr",
+  "theme": "bhar",
+  "region": "medenine",
+  "place": "Djerba",
+  "title": "L’île où l’on oublie",
+  "summary": "Ulysse, une fleur, et le bac du soir pour le continent.",
+  "daysAgo": 18,
+  "durationMs": 49730,
+  "segments": [
+   {
+    "s": 350,
+    "e": 5610,
+    "t": "Dans l’Odyssée, Ulysse aborde un pays où l’on mange une fleur. On l’appelle le lotos."
+   },
+   {
+    "s": 6230,
+    "e": 13330,
+    "t": "Ceux qui en goûtent n’ont plus envie de rentrer. Ils ne sont pas prisonniers. Ils ont oublié qu’ils partaient."
+   },
+   {
+    "s": 13950,
+    "e": 20240,
+    "t": "Homère ne dit pas où se trouve ce pays. Mais depuis l’Antiquité, beaucoup le reconnaissent à Djerba."
+   },
+   {
+    "s": 20860,
+    "e": 27280,
+    "t": "Ulysse, lui, a ramené ses hommes de force, en larmes, et il les a attachés sous les bancs du navire."
+   },
+   {
+    "s": 27900,
+    "e": 31720,
+    "t": "À Djerba, on sourit quand un voyageur demande à voir la fleur."
+   },
+   {
+    "s": 32340,
+    "e": 38410,
+    "t": "On lui montre un olivier couché par le vent, une maison blanche, un vieux qui tresse une corde."
+   },
+   {
+    "s": 39030,
+    "e": 41170,
+    "t": "On lui sert un thé. Puis un autre."
+   },
+   {
+    "s": 41790,
+    "e": 45040,
+    "t": "Et quand il regarde enfin l’heure, le bac du soir est parti."
+   },
+   {
+    "s": 45660,
+    "e": 48830,
+    "t": "Alors on lui dit : tu vois bien. Tu l’as trouvée."
+   }
+  ]
+ },
+ {
+  "id": "demo-oasis",
+  "teller": "demo-youssef",
+  "lang": "ar",
+  "theme": "khrafa",
+  "region": "kebili",
+  "place": "نفزاوة",
+  "title": "نخلة الغريب",
+  "summary": "حكاية رجلٍ غرس نواةً لن يأكل من تمرها.",
+  "daysAgo": 21,
+  "durationMs": 61030,
+  "segments": [
+   {
+    "s": 350,
+    "e": 6280,
+    "t": "في واحات نفزاوة، يُقال إنّ النخلة تعرف صاحبها من وقع خطاه."
+   },
+   {
+    "s": 6900,
+    "e": 11650,
+    "t": "جاء يومًا رجلٌ غريب، عطشان، فطلب ماءً من أهل الواحة."
+   },
+   {
+    "s": 12270,
+    "e": 18960,
+    "t": "سقوه، وأطعموه تمرًا، ولم يسألوه عن اسمه إلّا في اليوم الثالث."
+   },
+   {
+    "s": 19580,
+    "e": 26860,
+    "t": "فلمّا أراد الرحيل، لم يجد ما يهديه لهم. فغرس نواة تمرةٍ قرب الساقية."
+   },
+   {
+    "s": 27480,
+    "e": 34230,
+    "t": "ضحك الأطفال: هذه لن تُثمر قبل سنين! قال: أعرف. لهذا غرستُها."
+   },
+   {
+    "s": 34850,
+    "e": 40940,
+    "t": "رحل الرجل، ونسيه الناس. وكبرت النخلة، مائلةً قليلًا نحو الطريق."
+   },
+   {
+    "s": 41560,
+    "e": 48660,
+    "t": "وفي كلّ خريف، كان تمرها أحلى من غيره، وكان أوّل عرجونٍ منه للعابرين."
+   },
+   {
+    "s": 49280,
+    "e": 52810,
+    "t": "سأل طفلٌ جدّته: لماذا تميل هذه النخلة؟"
+   },
+   {
+    "s": 53430,
+    "e": 60130,
+    "t": "قالت: تنتظر صاحبها. والكريم يا ولدي لا يعود ليأخذ، يعود ليطمئنّ."
+   }
+  ]
+ }
+]

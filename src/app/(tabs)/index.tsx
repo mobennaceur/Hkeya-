@@ -107,7 +107,7 @@ function HomeHeader() {
     <View style={styles.header}>
       <Mark size={34} />
       <View style={styles.greeting}>
-        <Text variant="item" numberOfLines={1}>
+        <Text variant="item" numberOfLines={2}>
           {t.home.hello(greeting(hour), me.data ? callName(me.data.name) : null)}
         </Text>
         <DemoMark />
@@ -130,6 +130,7 @@ const styles = StyleSheet.create({
     paddingStart: space.xl,
     paddingEnd: space.sm,
     minHeight: 60,
+    paddingVertical: space.xs,
   },
   greeting: { flex: 1 },
   notice: { paddingHorizontal: space.xl, paddingBottom: space.md },

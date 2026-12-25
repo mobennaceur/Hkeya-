@@ -64,15 +64,17 @@ const overflowing = () => {
   ];
 };
 
-/** Sous les onglets, la liste descend jusqu'à la barre : une bande vide entre les deux la couperait en l'air. */
+/** Une liste descend jusqu'à la barre des onglets, ou jusqu'au bord de sa feuille : une bande vide la couperait en l'air. */
 const hanging = () => {
+  const sheet = [...document.querySelectorAll('[role=dialog]')].at(-1);
   const bar = document.querySelector('[role=tablist]')?.getBoundingClientRect();
-  const lists = [...document.querySelectorAll('#root *')].filter(
-    (el) => el.clientHeight > 100 && /auto|scroll/.test(getComputedStyle(el).overflowY),
+  const floor = sheet ? sheet.getBoundingClientRect().bottom : bar?.width ? bar.top : null;
+  const lists = [...(sheet ?? document.querySelector('#root')).querySelectorAll('*')].filter(
+    (el) => el.clientHeight > 60 && /auto|scroll/.test(getComputedStyle(el).overflowY),
   );
-  if (!bar?.width || !lists.length) return [];
-  const gap = Math.round(bar.top - Math.max(...lists.map((el) => el.getBoundingClientRect().bottom)));
-  return Math.abs(gap) > 1 ? [`${gap} points vides entre la liste et la barre du bas`] : [];
+  if (floor === null || !lists.length) return [];
+  const gap = Math.round(floor - Math.max(...lists.map((el) => el.getBoundingClientRect().bottom)));
+  return Math.abs(gap) > 1 ? [`${gap} points vides sous la liste`] : [];
 };
 
 let server, browser;
@@ -242,7 +244,7 @@ describe('écrans qui se méritent, avec audit axe', () => {
     await open('/story/demo-harissa');
     await button(page, 'Autres actions').click();
     await button(page, 'Signaler cette histoire').click();
-    await page.getByRole('dialog', { name: 'Que se passe-t-il ?' }).waitFor();
+    await page.getByRole('dialog', { name: 'Quel est le problème ?' }).waitFor();
     problems.push(...(await look(phone, 'signalement')));
     await page.keyboard.press('Escape');
     await page.getByRole('dialog').first().waitFor({ state: 'detached' });

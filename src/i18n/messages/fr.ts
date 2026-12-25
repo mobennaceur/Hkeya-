@@ -466,7 +466,7 @@ export const fr = {
     report: 'Signaler',
     reportStory: 'Signaler cette histoire',
     reportTeller: 'Signaler cette personne',
-    reportTitle: 'Que se passe-t-il ?',
+    reportTitle: 'Quel est le problème ?',
     reasons: {
       hate: 'Haine, menace ou violence',
       privacy: 'On y parle de quelqu’un sans son accord',

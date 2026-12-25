@@ -117,7 +117,7 @@ export function Sheet({ visible, title, content, onClose, children }: PropsWithC
             aria-modal
             aria-label={title}
             accessibilityViewIsModal
-            style={[styles.panel, { maxHeight: height * 0.86, paddingBottom: insets.bottom + space.lg }, panel]}
+            style={[styles.panel, { maxHeight: height * 0.86 }, panel]}
           >
             <View style={styles.head}>
               <Text variant="heading" accessibilityRole="header" content={content} style={styles.title}>
@@ -125,7 +125,12 @@ export function Sheet({ visible, title, content, onClose, children }: PropsWithC
               </Text>
               <IconButton icon="close" label={t.actions.close} onPress={onClose} />
             </View>
-            <ScrollView key={title} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
+            {/* La marge du bas est dans la liste : une longue liste descend jusqu'au bord au lieu de s'arrêter en l'air. */}
+            <ScrollView
+              key={title}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + space.xxl }]}
+            >
               {children}
             </ScrollView>
           </Animated.View>
@@ -158,5 +163,5 @@ const useStyles = makeStyles((c) => ({
     paddingTop: space.md,
   },
   title: { flex: 1 },
-  body: { paddingHorizontal: space.xxl, paddingTop: space.sm, paddingBottom: space.sm, gap: space.md },
+  body: { paddingHorizontal: space.xxl, paddingTop: space.sm, gap: space.md },
 }));

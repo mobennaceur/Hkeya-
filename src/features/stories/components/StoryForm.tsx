@@ -3,7 +3,7 @@ import { type ReactNode } from 'react';
 import { Controller, useForm, type UseFormReturn, useWatch } from 'react-hook-form';
 import { View } from 'react-native';
 
-import { Banner, Chip, Options, SelectField, Text, TextField, Touchable } from '@/design-system/components';
+import { Banner, Chip, FieldError, Options, SelectField, Text, TextField, Touchable } from '@/design-system/components';
 import { makeStyles } from '@/design-system/theme';
 import { Tile } from '@/design-system/tile/Tile';
 import { radius, space } from '@/design-system/tokens';
@@ -66,11 +66,7 @@ export function StoryForm({ form, children }: { form: StoryFormApi; children?: R
           <View style={styles.group}>
             <Text variant="label">{p.themeLabel}</Text>
             <ThemePicker value={field.value} onChange={field.onChange} label={p.themeLabel} />
-            {fieldState.error ? (
-              <Text variant="small" color="danger" accessibilityLiveRegion="polite">
-                {fieldState.error.message}
-              </Text>
-            ) : null}
+            <FieldError>{fieldState.error?.message}</FieldError>
           </View>
         )}
       />
@@ -172,7 +168,7 @@ export function StoryForm({ form, children }: { form: StoryFormApi; children?: R
           control={control}
           name="consent"
           render={({ field, fieldState }) => (
-            <View>
+            <View style={styles.group}>
               <Options
                 multiple
                 label={p.consent}
@@ -180,11 +176,7 @@ export function StoryForm({ form, children }: { form: StoryFormApi; children?: R
                 selected={field.value ? ['consent'] : []}
                 onSelect={() => field.onChange(!field.value)}
               />
-              {fieldState.error ? (
-                <Text variant="small" color="danger" accessibilityLiveRegion="polite" style={styles.error}>
-                  {fieldState.error.message}
-                </Text>
-              ) : null}
+              <FieldError>{fieldState.error?.message}</FieldError>
             </View>
           )}
         />
@@ -245,5 +237,4 @@ const useStyles = makeStyles((c) => ({
     borderColor: c.control,
   },
   themeOn: { backgroundColor: c.primary, borderColor: c.primary },
-  error: { paddingTop: space.sm },
 }));

@@ -9,6 +9,7 @@ import type { IconName } from '../icons/paths';
 import { makeStyles, useColors } from '../theme';
 import { fonts, radius, space, TEXT_SCALES } from '../tokens';
 
+import { FieldError } from './FieldError';
 import { Text } from './Text';
 
 interface TextFieldProps extends Omit<TextInputProps, 'style' | 'placeholder'> {
@@ -100,12 +101,7 @@ export function TextField({
         {trailing}
       </View>
       {error ? (
-        <View style={styles.message} accessibilityLiveRegion="polite">
-          <Icon name="alert" size={16} color={colors.danger} />
-          <Text variant="small" color="danger" style={styles.messageText}>
-            {error}
-          </Text>
-        </View>
+        <FieldError>{error}</FieldError>
       ) : hint ? (
         <Text variant="small" color="textSoft">
           {hint}
@@ -137,6 +133,4 @@ const useStyles = makeStyles((c) => ({
   invalid: { borderColor: c.danger },
   input: { flex: 1, minWidth: 0, paddingVertical: space.md, fontFamily: fonts.regular, color: c.text },
   inputTall: { minHeight: 88, textAlignVertical: 'top', paddingVertical: space.xs },
-  message: { flexDirection: 'row', gap: space.xs + 2, alignItems: 'flex-start' },
-  messageText: { flex: 1 },
 }));

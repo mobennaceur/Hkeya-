@@ -1,6 +1,7 @@
 export { Button, type ButtonKind } from './Button';
 export { Chip } from './Chip';
 export { Confirm, ConfirmBody } from './Confirm';
+export { FieldError } from './FieldError';
 export { IconButton } from './IconButton';
 export { Plate } from './Plate';
 export { type Option, Options, Row, Section, SwitchRow } from './Rows';

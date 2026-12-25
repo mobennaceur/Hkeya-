@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react-native';
-import { StyleSheet, type TextStyle } from 'react-native';
+import { I18nManager, Platform, StyleSheet, type TextStyle } from 'react-native';
 
+import { SwitchRow } from '@/design-system/components/Rows';
 import { Text } from '@/design-system/components/Text';
 import { usePreferences } from '@/features/preferences/store';
 
@@ -47,5 +48,25 @@ describe('texte', () => {
     expect(Number(styleOf(ARABIC).lineHeight)).toBeGreaterThan(Number(styleOf(FRENCH).lineHeight));
     expect(screen.getByText(ARABIC).props.accessibilityLanguage).toMatch(/^ar/);
     expect(screen.getByText(FRENCH).props.accessibilityLanguage).toMatch(/^fr/);
+  });
+});
+
+describe('interrupteur', () => {
+  const flipped = () =>
+    JSON.stringify(StyleSheet.flatten(screen.getByLabelText('Suite').props.style) ?? {}).includes('-1');
+  const phone = (isRTL: boolean) => Object.defineProperty(I18nManager, 'isRTL', { value: isRTL, configurable: true });
+  afterEach(() => phone(false));
+
+  // Android suit déjà le sens de l'écran ; iOS suit celui du téléphone.
+  it.each([
+    ['ar', false, Platform.OS === 'ios'],
+    ['fr', false, false],
+    ['fr', true, Platform.OS === 'ios'],
+    ['ar', true, false],
+  ] as const)('application en %s, téléphone en arabe : %s, retourné : %s', async (locale, arabicPhone, expected) => {
+    phone(arabicPhone);
+    usePreferences.getState().set({ locale });
+    await render(<SwitchRow title="Suite" value onChange={() => undefined} />);
+    expect(flipped()).toBe(expected);
   });
 });

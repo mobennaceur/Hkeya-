@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { Platform, Switch, View } from 'react-native';
+import { I18nManager, Platform, Switch, View } from 'react-native';
 
 import { useI18n } from '@/i18n';
 
@@ -73,12 +73,17 @@ export function SwitchRow({
   onChange: (value: boolean) => void;
 }) {
   const colors = useColors();
+  const { isRTL } = useI18n();
+  // iOS dessine l'interrupteur dans le sens de la langue du téléphone. Un visiteur qui lit l'arabe sur un téléphone en français
+  // verrait « éteint » là où il attend « allumé » : on le retourne quand les deux sens diffèrent.
+  const mirrored = Platform.OS === 'ios' && isRTL !== I18nManager.isRTL;
   return (
     <Row
       title={title}
       hint={hint}
       trailing={
         <Switch
+          style={mirrored ? { transform: [{ scaleX: -1 }] } : undefined}
           accessibilityLabel={title}
           value={value}
           onValueChange={onChange}

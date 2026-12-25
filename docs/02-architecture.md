@@ -74,6 +74,7 @@ La même application s'installe depuis un navigateur, sans magasin. `npm run exp
 - Un lecteur audio demande le son par morceaux. Le service worker répond par morceaux lui aussi : Safari refuse sinon de lire. Un son dont rien n'est venu en six secondes est demandé d'un bloc.
 - Une nouvelle version se télécharge en silence et prend la place de l'ancienne quand on quitte l'application des yeux, jamais pendant une écoute ou un enregistrement. Le nom d'un fichier porte l'empreinte de son contenu : ce qui n'a pas changé n'est pas téléchargé de nouveau. La page porte le nom de sa version : si l'hébergeur rend encore celle d'avant, la nouvelle version attend.
 - Safari ne sait pas proposer l'installation. `src/features/install` montre alors les gestes à faire, avec les mots des menus du téléphone. Android et les ordinateurs ont un vrai bouton.
+- Expo Router laisse les zones sûres à zéro dans un navigateur. `BrowserInsets.web.tsx` rend celle du bas à la version ouverte depuis son icône, pour que les onglets restent au-dessus du trait d'accueil de l'iPhone.
 
 ## Langues et sens de lecture
 

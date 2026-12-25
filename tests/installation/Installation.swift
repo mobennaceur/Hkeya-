@@ -190,10 +190,17 @@ final class Installation: XCTestCase {
       }
       if icon.exists && icon.isHittable {
         icon.tap()
-        return true
+        return web.wait(for: .runningForeground, timeout: 40)
       }
     }
     return false
+  }
+  /// Revient à l'écran d'accueil, laisse au téléphone le temps de ranger, puis ferme HKEYA comme il le ferait pour libérer de la mémoire.
+  func close() {
+    XCUIDevice.shared.press(.home)
+    rest(6)
+    web.terminate()
+    rest(2)
   }
   /// L'autorisation du micro se demande une ou deux fois, par le téléphone puis par la page.
   func allowMicrophone() {
@@ -217,12 +224,16 @@ final class Installation: XCTestCase {
     XCTAssertTrue(tap(web, button(web, "Ouvrir le lecteur"), 30), "le lecteur ne vient pas")
     let position = web.webViews.sliders["Position dans l’histoire"].firstMatch
     XCTAssertTrue(position.waitForExistence(timeout: 20), "pas de curseur")
-    let before = position.value as? String ?? ""
+    func seconds() -> Int { Int((position.value as? String ?? "").prefix { $0.isNumber }) ?? 0 }
+    // Une machine chargée met parfois plusieurs secondes à ouvrir sa sortie audio.
+    let (first, asked) = (seconds(), Date())
+    let starts = within(60) { seconds() > first }
+    let delay = Int(Date().timeIntervalSince(asked))
     rest(6)
-    let after = position.value as? String ?? ""
+    let last = seconds()
     shot("lecteur-\(tag)")
-    say("\(tag) : le curseur passe de « \(before) » à « \(after) »")
-    XCTAssertNotEqual(before, after, "le son n'avance pas")
+    say("\(tag) : le son part en \(delay) s et passe de \(first) à \(last) s")
+    XCTAssertTrue(starts && last >= first + 4, "le son n'avance pas")
     tap(web, button(web, "Mettre en pause"), 5)
     tap(web, button(web, "Fermer"), 10)
   }
@@ -268,20 +279,20 @@ final class Installation: XCTestCase {
     }
 
     // Fermée puis rouverte, elle retrouve la personne. Ses paramètres disent quand les voix s'écoutent sans réseau.
-    web.terminate()
-    XCTAssertTrue(openIcon(), "l'icône a disparu")
+    close()
+    XCTAssertTrue(openIcon(), "l'icône ne rouvre pas HKEYA")
     XCTAssertTrue(tap(web, tab("Profil"), 60), "elle ne se rouvre pas sur l'accueil : \(texts(web))")
     XCTAssertTrue(tap(web, button(web, "Paramètres"), 30), "pas de paramètres")
     let ready = web.webViews.staticTexts["Prête"].firstMatch.waitForExistence(timeout: 180)
     shot("parametres")
     XCTAssertTrue(ready, "les voix ne sont pas toutes gardées : \(texts(web))")
     if ready { say("les voix s'écoutent sans réseau, disent les paramètres") }
+    close()
   }
 
   /// La même version, le serveur arrêté : elle s'ouvre depuis son icône, se souvient de la personne, et la voix se lit.
   func testSansReseau() throws {
     continueAfterFailure = true
-    web.terminate()
     XCTAssertTrue(openIcon(), "pas d'icône HKEYA")
     let opened = button(web, "Écouter").waitForExistence(timeout: 60)
     shot("sans-reseau")

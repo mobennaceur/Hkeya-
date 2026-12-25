@@ -2,14 +2,13 @@
 # Installe HKEYA depuis Safari sur un iPhone simulé en suivant les étapes que la page affiche, puis s'en sert depuis son icône,
 # serveur arrêté compris. Relit enfin les étapes sur un téléphone réglé dans d'autres langues. Demande un Mac avec Xcode.
 #   npm run export:pages && tests/installation/lancer.sh construit/installation fr ar
-# La page vient en https, comme sur GitHub Pages : l'iPhone simulé reçoit un certificat fait pour l'essai. SCHEME=http pour s'en passer.
+# La page vient en https, comme sur GitHub Pages : l'iPhone simulé reçoit un certificat fait pour l'essai.
 set -eo pipefail
 mkdir -p "$1/captures"
 OUT=$(cd "$1" && pwd)
 shift
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
-SCHEME=${SCHEME:-https}
-ADDRESS=$SCHEME://localhost:4680/Hkeya-/
+ADDRESS=https://localhost:4680/Hkeya-/
 result=0
 
 PHONE=$(xcrun simctl list devices available -j | node -pe '
@@ -20,23 +19,19 @@ PHONE=$(xcrun simctl list devices available -j | node -pe '
 xcrun simctl boot "$PHONE" 2> /dev/null || true
 xcrun simctl bootstatus "$PHONE" -b | tail -1
 
-TLS=()
-if [ "$SCHEME" = https ]; then
-  mkdir -p "$OUT/tls"
-  (
-    cd "$OUT/tls"
-    printf '[req]\ndistinguished_name=nom\nx509_extensions=v3\nprompt=no\n[nom]\nCN=HKEYA essai\n[v3]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign\nsubjectKeyIdentifier=hash\n' > racine.cnf
-    printf 'basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:localhost\n' > page.cnf
-    openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 90 -config racine.cnf -keyout racine-cle.pem -out racine.pem
-    openssl req -newkey rsa:2048 -nodes -sha256 -subj /CN=localhost -keyout cle.pem -out demande.pem
-    openssl x509 -req -in demande.pem -CA racine.pem -CAkey racine-cle.pem -CAcreateserial -sha256 -days 90 -extfile page.cnf -out certificat.pem
-  ) > "$OUT/tls.log" 2>&1
-  xcrun simctl keychain "$PHONE" add-root-cert "$OUT/tls/racine.pem"
-  TLS=("$OUT/tls/cle.pem" "$OUT/tls/certificat.pem")
-fi
+mkdir -p "$OUT/tls"
+(
+  cd "$OUT/tls"
+  printf '[req]\ndistinguished_name=nom\nx509_extensions=v3\nprompt=no\n[nom]\nCN=HKEYA essai\n[v3]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign\nsubjectKeyIdentifier=hash\n' > racine.cnf
+  printf 'basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:localhost\n' > page.cnf
+  openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 90 -config racine.cnf -keyout racine-cle.pem -out racine.pem
+  openssl req -newkey rsa:2048 -nodes -sha256 -subj /CN=localhost -keyout cle.pem -out demande.pem
+  openssl x509 -req -in demande.pem -CA racine.pem -CAkey racine-cle.pem -CAcreateserial -sha256 -days 90 -extfile page.cnf -out certificat.pem
+) > "$OUT/tls.log" 2>&1
+xcrun simctl keychain "$PHONE" add-root-cert "$OUT/tls/racine.pem"
 
 serve() {
-  node "$HERE/tests/web/servir.mjs" 4680 "${TLS[@]}" >> "$OUT/captures/serveur.txt" 2>&1 &
+  node "$HERE/tests/web/servir.mjs" 4680 "$OUT/tls/cle.pem" "$OUT/tls/certificat.pem" >> "$OUT/captures/serveur.txt" 2>&1 &
   SERVER=$!
   for _ in $(seq 40); do
     if curl -fsSk "$ADDRESS" > /dev/null 2>&1; then return; fi
@@ -49,7 +44,7 @@ serve() {
 # play <langue> <essai>
 play() {
   local code name
-  # Une machine chargée ne lance pas toujours l'essai du premier coup.
+  # Une machine chargée ne lance pas toujours l'essai du premier coup, ou perd le fil pendant qu'elle dessine l'écran.
   for try in 1 2; do
     name="$1-$2-$try"
     code=0
@@ -57,7 +52,8 @@ play() {
       -project "$HERE/tests/installation/Installation.xcodeproj" -scheme Installation -destination "id=$PHONE" \
       -derivedDataPath "$OUT/xcode" -resultBundlePath "$OUT/$name.xcresult" \
       -only-testing:"InstallationTests/Installation/$2" CODE_SIGN_IDENTITY=- > "$OUT/$name.log" 2>&1 || code=$?
-    if grep -qE "Test Case.*(passed|failed)" "$OUT/$name.log"; then break; fi
+    if grep -q "Test Case.*passed" "$OUT/$name.log"; then break; fi
+    if grep -q "Test Case.*failed" "$OUT/$name.log" && ! grep -q "main thread busy" "$OUT/$name.log"; then break; fi
     grep -iE "error|timed out" "$OUT/$name.log" | tail -4 | cut -c1-300 || true
   done
   [ "$code" = 0 ] || result=$code
@@ -79,6 +75,9 @@ play en testInstaller
 kill "$SERVER"
 echo "serveur arrêté" >> "$OUT/captures/serveur.txt"
 play en testSansReseau
+# Ce que Safari dit de la réserve : installée, inscrite, relue.
+xcrun simctl spawn "$PHONE" log show --last 25m --info --style compact --predicate 'subsystem == "com.apple.WebKit" AND category IN {"ServiceWorker", "Storage"}' 2> /dev/null |
+  grep -E "didFinishInstall|didFinishActivation|[rR]egistrations|DidNotHandle|failed|Failure" | cut -c1-260 | tail -400 > "$OUT/captures/webkit.txt" || true
 serve
 for language in "$@"; do
   xcrun simctl spawn "$PHONE" defaults write -g AppleLanguages -array "$language"

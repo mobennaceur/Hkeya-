@@ -50,7 +50,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # Près d'une heure de compilation sur une machine Intel : on ne la refait que si l'application a changé.
-      - uses: actions/cache@v6
+      - uses: actions/cache/restore@v6
         id: deja
         with:
           path: HKEYA.app.tgz
@@ -76,6 +76,10 @@ jobs:
           # Vides, l'application s'ouvre en démonstration et le dit à l'écran.
           EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
           EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      # Gardée avant les essais : un essai raté ne doit pas coûter une nouvelle compilation.
+      - if: steps.deja.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with: { path: HKEYA.app.tgz, key: '${{ steps.deja.outputs.cache-primary-key }}' }
       - name: Ouvrir, écouter, raconter
         run: tar xzf HKEYA.app.tgz && tools/mobile/essai-ios.sh HKEYA.app construit/captures
       - name: Garder les captures dans la branche « captures-iphone »

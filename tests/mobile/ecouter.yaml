@@ -44,3 +44,10 @@ name: Écouter
 - tapOn: 'العربيّة'
 - waitForAnimationToEnd
 - takeScreenshot: 08-parametres-ar
+- tapOn: 'رجوع'
+- tapOn: 'استكشاف'
+- extendedWaitUntil: { visible: 'خرافات.*|حكايات.*|قصص.*', timeout: 10000 }
+- takeScreenshot: 09-explorer-ar
+- tapOn: 'الرئيسيّة'
+- waitForAnimationToEnd
+- takeScreenshot: 10-accueil-ar

@@ -10,7 +10,7 @@ export const setRecordingMode = async () => undefined;
 const SILENCE =
   'data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
 
-/** Délai au bout duquel un son dont rien n'est venu, pas même la durée, se demande autrement. */
+/** Un son qui n'a pas commencé et dont rien n'arrive pendant ce délai se demande autrement. */
 const SILENT_MS = 6000;
 
 /** Metro transforme un fichier embarqué en adresse ; un enregistrement arrive déjà sous cette forme. */
@@ -31,6 +31,8 @@ function createWebEngine(): AudioEngine {
   let whole: AbortController | null = null;
   let patience: ReturnType<typeof setTimeout> | undefined;
   let wanted = false;
+  /** Ce son a commencé. Ensuite, un réseau lent se patiente : le navigateur reprend de lui-même. */
+  let heard = false;
 
   const tell = (change: Partial<EngineStatus> = {}) => {
     if (!audio || !current) return;
@@ -50,14 +52,23 @@ function createWebEngine(): AudioEngine {
     wanted = true;
     // Seul un refus du navigateur se signale ici : une pause arrivée avant le son n'est pas une panne,
     // et un son illisible déclenche déjà l'événement « error ».
-    audio?.play().catch((e: Error) => e.name === 'NotAllowedError' && tell({ playing: false, error: e.name }));
-    clearTimeout(patience);
-    // Un iPhone attend parfois sans fin, sans rien signaler.
-    if (audio?.readyState === 0) patience = setTimeout(() => wanted && void loadWhole(), SILENT_MS);
+    audio?.play().catch((e: Error) => {
+      if (e.name !== 'NotAllowedError') return;
+      wanted = false;
+      settle();
+      tell({ playing: false, error: e.name });
+    });
+    wait();
   };
 
-  /** Le son arrive : plus rien à demander autrement. */
-  const arrived = () => {
+  /** Safari attend parfois un son sans fin, et sans rien signaler. */
+  const wait = () => {
+    clearTimeout(patience);
+    if (wanted && !heard && !whole) patience = setTimeout(() => void loadWhole(), SILENT_MS);
+  };
+
+  /** Plus rien à demander autrement. */
+  const settle = () => {
     clearTimeout(patience);
     whole?.abort();
     whole = null;
@@ -67,7 +78,7 @@ function createWebEngine(): AudioEngine {
   const loadWhole = async () => {
     const source = current;
     if (!audio || !source) return;
-    arrived();
+    settle();
     const asked = (whole = new AbortController());
     try {
       if (source.startsWith('blob:')) throw new Error('unreadable');
@@ -75,6 +86,7 @@ function createWebEngine(): AudioEngine {
       if (!response.ok) throw new Error(String(response.status));
       const blob = await response.blob();
       if (asked.signal.aborted) return;
+      whole = null;
       const at = audio.currentTime;
       current = copy = audio.src = URL.createObjectURL(blob);
       audio.currentTime = at;
@@ -91,16 +103,22 @@ function createWebEngine(): AudioEngine {
     for (const event of ['playing', 'pause', 'waiting', 'timeupdate', 'seeked']) {
       audio.addEventListener(event, () => tell());
     }
-    audio.addEventListener('loadedmetadata', arrived);
+    audio.addEventListener('progress', wait);
+    audio.addEventListener('playing', () => {
+      if (!current) return;
+      heard = true;
+      settle();
+    });
     audio.addEventListener('ended', () => tell({ playing: false, finished: true }));
     audio.addEventListener('error', () => void loadWhole());
     return audio;
   };
 
   const forget = () => {
-    arrived();
+    settle();
     if (copy) URL.revokeObjectURL(copy);
     current = copy = null;
+    heard = false;
   };
 
   const seek = (seconds: number) => {

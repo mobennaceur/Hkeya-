@@ -38,8 +38,8 @@ jobs:
   safari:
     strategy:
       fail-fast: false
-      # Les Apple Silicon sont plus rapides, mais souvent toutes prises. Safari étouffe macos-26-intel.
-      matrix: { machine: [macos-15-intel, macos-26] }
+      # Deux versions d'iOS. Les machines macos-26 sont souvent toutes prises, et Safari étouffe sur une machine Intel.
+      matrix: { machine: [macos-15, macos-26] }
     runs-on: ${{ matrix.machine }}
     continue-on-error: ${{ matrix.machine == 'macos-26' }}
     timeout-minutes: 90

@@ -154,6 +154,8 @@ it('la version installable s’ouvre, se lit et se parcourt une fois le serveur 
   } finally {
     pages.close();
   }
+  // Page vide entre les deux : l'accueil de tout à l'heure ne doit pas passer pour le nouveau.
+  await visit('about:blank');
   await visit(`${pages.url}/`);
   await see('Écouter');
   await hear();

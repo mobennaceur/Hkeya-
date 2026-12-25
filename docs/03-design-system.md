@@ -35,7 +35,7 @@ Les autres teintes sont des dérivés, assombris pour le texte ou éclaircis pou
 
 Le contour d'une commande (champ, case, pastille) emploie `control`, à 3 pour 1 au moins sur son fond. Un simple filet entre deux blocs emploie `line`, plus discret.
 
-Trois thèmes : clair (par défaut), nuit, lecteur. Les tests mesurent vingt-et-un couples de texte et neuf couples graphiques dans chacun.
+Trois thèmes : clair (par défaut), nuit, lecteur. Les tests mesurent vingt-et-un couples de texte et huit couples graphiques dans chacun.
 
 ## Typographie
 

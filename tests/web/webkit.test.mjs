@@ -3,14 +3,14 @@
  * Ce n'est pas Safari lui-même, ni un iPhone.
  *
  *   sudo apt install webkit2gtk-driver gstreamer1.0-libav gstreamer1.0-plugins-good xvfb
- *   npm run export:web && npm run test:webkit
+ *   npm run export:web && npm run export:pages && npm run test:webkit
  */
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { after, before, it } from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
 
-import { serveDist } from './navigateur.mjs';
+import { serveDist, servePages } from './navigateur.mjs';
 
 const PORT = 4567;
 const BROWSER = process.env.MINIBROWSER ?? '/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser';
@@ -29,7 +29,14 @@ async function call(method, path, body) {
 }
 const run = (script, ...args) =>
   call('POST', `${session}/execute/sync`, { script: `return (${script}).apply(null, arguments)`, args });
-const open = (path) => call('POST', `${session}/url`, { url: server.url + path });
+const visit = (url) => call('POST', `${session}/url`, { url });
+const open = (path) => visit(server.url + path);
+/** Accès au haut-parleur, pour mesurer la lecture et sauter à la fin sans toucher l'écran. */
+const hear = () =>
+  run(
+    `() => { const Real = window.Audio; window.sounds = []; window.Audio = function (s) { const a = new Real(s); sounds.push(a); return a; }; }`,
+  );
+const sounding = () => run(`() => sounds.some((a) => a.currentTime > 1 && !a.paused)`);
 
 /** Commandes visibles, hors des écrans recouverts. */
 const FIND = `(name) => [...document.querySelectorAll('[role=button],[role=tab],[role=radio],[role=link]')]
@@ -84,12 +91,9 @@ it('lit une histoire, puis la suivante, sans nouveau geste', async () => {
   await preferences({ autoNext: true });
   await open('/');
   await see('Écouter');
-  // Accès au haut-parleur, pour sauter à la fin sans toucher l'écran.
-  await run(
-    `() => { const Real = window.Audio; window.sounds = []; window.Audio = function (s) { const a = new Real(s); sounds.push(a); return a; }; }`,
-  );
+  await hear();
   await press('Écouter');
-  await until('le son avance', () => run(`() => sounds.some((a) => a.currentTime > 1 && !a.paused)`));
+  await until('le son avance', sounding);
   const first = await title();
   // Le navigateur oublie un geste au bout de quelques secondes.
   await wait(6000);
@@ -136,4 +140,25 @@ it('se lit de droite à gauche en arabe, sans rien qui dépasse', async () => {
     assert.deepEqual(over, [], path);
     assert.ok(rtl, path);
   }
+});
+
+it('la version installable s’ouvre, se lit et se parcourt une fois le serveur arrêté', async () => {
+  const pages = await servePages();
+  try {
+    await visit(`${pages.url}/`);
+    await until('tout est gardé', () => run(`() => !!navigator.serviceWorker?.controller`), 30);
+    await press('Continuer');
+    await press('Passer');
+    await press('Commencer à écouter');
+    await see('Raconter');
+  } finally {
+    pages.close();
+  }
+  await visit(`${pages.url}/`);
+  await see('Écouter');
+  await hear();
+  await press('Écouter');
+  await until('le son avance', sounding);
+  await run(`() => { const a = sounds.at(-1); a.currentTime = a.duration - 5; }`);
+  await until('la fin de l’histoire', () => run(`() => sounds.at(-1).currentTime > sounds.at(-1).duration - 4`));
 });

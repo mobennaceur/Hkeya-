@@ -4,6 +4,8 @@ Application iOS et Android pour écouter et raconter des histoires tunisiennes, 
 
 Chaque histoire a son carreau de céramique, qui se peint pendant l'écoute et se pose sur « Mon mur » à la fin. Chaque personne a sa porte cloutée. Chaque lieu a sa plaque de rue.
 
+![Accueil, lecteur, enregistreur et recherche, photographiés sur un Android simulé](docs/apercu.jpg)
+
 ## L'installer sur un téléphone
 
 - **iPhone, sans App Store.** Ouvre https://mobennaceur.github.io/Hkeya-/ dans Safari et touche « Installer HKEYA ». L'application montre les gestes à faire, avec les mots de ton téléphone. Elle s'ouvre ensuite depuis son icône, et ses douze histoires s'écoutent sans réseau.
@@ -64,17 +66,17 @@ Il affiche l'adresse et la clé à recopier dans `.env`.
 
 ## Vérifier
 
-| Commande                                     | Ce qu'elle vérifie                                                                                  |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `npm run typecheck`                          | Types stricts                                                                                       |
-| `npm run lint`                               | Règles de code, dont l'interdiction des couleurs en dur et des positions gauche et droite           |
-| `npm test`                                   | Tests unitaires et parcours d'écrans, avec les modules iOS puis Android                             |
-| `npm run test:backend`                       | Attaques contre les règles d'accès, puis contrat complet de l'adaptateur Supabase                   |
-| `npm run export:web && npm run test:web`     | Tous les écrans en trois langues, audit d'accessibilité, écoute et enregistrement réels dans Chrome |
-| `npm run test:webkit`                        | Écoute, enchaînement et lecture de droite à gauche dans le moteur de Safari (Linux, WebKitGTK)      |
-| `npm run test:server`                        | Une histoire entre deux personnes, application branchée sur le Supabase local                       |
-| `npm run export:pages && npm run test:pages` | La version installable : installation, écoute sans réseau, mise à jour                              |
-| `npm run check`                              | Les quatre premières lignes d'un coup, avec le format                                               |
+| Commande                                     | Ce qu'elle vérifie                                                                                                               |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run typecheck`                          | Types stricts                                                                                                                    |
+| `npm run lint`                               | Règles de code, dont l'interdiction des couleurs en dur et des positions gauche et droite                                        |
+| `npm test`                                   | Tests unitaires et parcours d'écrans, avec les modules iOS puis Android                                                          |
+| `npm run test:backend`                       | Attaques contre les règles d'accès, puis contrat complet de l'adaptateur Supabase                                                |
+| `npm run export:web && npm run test:web`     | Tous les écrans en trois langues, audit d'accessibilité, écoute et enregistrement réels dans Chrome                              |
+| `npm run test:webkit`                        | Écoute, enchaînement, lecture de droite à gauche et version installable sans réseau, dans le moteur de Safari (Linux, WebKitGTK) |
+| `npm run test:server`                        | Une histoire entre deux personnes, application branchée sur le Supabase local                                                    |
+| `npm run export:pages && npm run test:pages` | La version installable : installation, écoute sans réseau, mise à jour                                                           |
+| `npm run check`                              | Les quatre premières lignes d'un coup, avec le format                                                                            |
 
 Les essais dans le navigateur demandent Google Chrome. S'il n'est pas à l'endroit habituel, indique son chemin dans la variable `CHROME`.
 

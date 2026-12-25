@@ -244,6 +244,7 @@ it('en arabe, la page est vraiment retournée, et le temps va toujours de gauche
   const phone = await device(browser, server.url, { locale: 'ar' });
   const { page, open } = phone;
   const middle = async (locator) => {
+    await locator.waitFor();
     const box = await locator.boundingBox();
     return box.x + box.width / 2;
   };

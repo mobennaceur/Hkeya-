@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { type LayoutChangeEvent, Platform, ScrollView, type ScrollViewInstance, StyleSheet, View } from 'react-native';
+import { type LayoutChangeEvent, Platform, ScrollView, type ScrollViewInstance, View } from 'react-native';
 
 import { Text, Touchable } from '@/design-system/components';
 import { useReducedMotion } from '@/design-system/motion';
+import { makeStyles } from '@/design-system/theme';
 import { space } from '@/design-system/tokens';
 import type { Segment } from '@/lib/domain';
 
@@ -23,6 +24,7 @@ export function SyncedText({
   positionMs: number;
   onSeek: (ms: number) => void;
 }) {
+  const styles = useStyles();
   const active = activeIndex(segments, positionMs);
   const reduced = useReducedMotion();
   const scroll = useRef<ScrollViewInstance>(null);
@@ -84,9 +86,10 @@ export function SyncedText({
 const spokenNow = (on: boolean): object =>
   Platform.OS === 'web' ? { 'aria-current': on } : { accessibilityState: { selected: on } };
 
-const styles = StyleSheet.create({
-  frame: { flex: 1 },
+const useStyles = makeStyles((c) => ({
+  // Même filet qu'au-dessus des commandes : le texte qui défile passe sous un bord, il n'est pas coupé dans le vide.
+  frame: { flex: 1, borderTopWidth: 1, borderTopColor: c.line },
   content: { paddingHorizontal: space.xxl, paddingTop: space.sm, paddingBottom: space.huge },
   line: { paddingVertical: space.sm },
   dim: { opacity: 0.8 },
-});
+}));

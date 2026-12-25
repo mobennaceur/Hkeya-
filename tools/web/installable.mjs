@@ -77,7 +77,9 @@ const html = `<!doctype html>
 html, body { height: 100%; margin: 0; }
 body { overflow: hidden; overscroll-behavior: none; background: ${palette.blue}; -webkit-tap-highlight-color: transparent; }
 #root { display: flex; height: 100%; flex: 1; }
-#splash { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: ${palette.blue}; border-radius: inherit; transition: opacity 200ms; }
+#splash { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: ${palette.blue}; border-radius: inherit; transition: opacity 200ms;
+  /* Un appui donné pendant qu'il s'efface va à l'écran qui apparaît dessous. */
+  pointer-events: none; }
 ${PHONE_CSS}
 </style>
 <script>

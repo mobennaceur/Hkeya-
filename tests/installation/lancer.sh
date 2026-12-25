@@ -2,12 +2,14 @@
 # Installe HKEYA depuis Safari sur un iPhone simulé en suivant les étapes que la page affiche, puis s'en sert depuis son icône,
 # serveur arrêté compris. Relit enfin les étapes sur un téléphone réglé dans d'autres langues. Demande un Mac avec Xcode.
 #   npm run export:pages && tests/installation/lancer.sh construit/installation fr ar
+# La page vient en https, comme sur GitHub Pages : l'iPhone simulé reçoit un certificat fait pour l'essai. SCHEME=http pour s'en passer.
 set -eo pipefail
 mkdir -p "$1/captures"
 OUT=$(cd "$1" && pwd)
 shift
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
-ADDRESS=${PAGE:-http://localhost:4680/Hkeya-/}
+SCHEME=${SCHEME:-https}
+ADDRESS=$SCHEME://localhost:4680/Hkeya-/
 result=0
 
 PHONE=$(xcrun simctl list devices available -j | node -pe '
@@ -18,14 +20,29 @@ PHONE=$(xcrun simctl list devices available -j | node -pe '
 xcrun simctl boot "$PHONE" 2> /dev/null || true
 xcrun simctl bootstatus "$PHONE" -b | tail -1
 
+TLS=()
+if [ "$SCHEME" = https ]; then
+  mkdir -p "$OUT/tls"
+  (
+    cd "$OUT/tls"
+    printf '[req]\ndistinguished_name=nom\nx509_extensions=v3\nprompt=no\n[nom]\nCN=HKEYA essai\n[v3]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign\nsubjectKeyIdentifier=hash\n' > racine.cnf
+    printf 'basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:localhost\n' > page.cnf
+    openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 90 -config racine.cnf -keyout racine-cle.pem -out racine.pem
+    openssl req -newkey rsa:2048 -nodes -sha256 -subj /CN=localhost -keyout cle.pem -out demande.pem
+    openssl x509 -req -in demande.pem -CA racine.pem -CAkey racine-cle.pem -CAcreateserial -sha256 -days 90 -extfile page.cnf -out certificat.pem
+  ) > "$OUT/tls.log" 2>&1
+  xcrun simctl keychain "$PHONE" add-root-cert "$OUT/tls/racine.pem"
+  TLS=("$OUT/tls/cle.pem" "$OUT/tls/certificat.pem")
+fi
+
 serve() {
-  node "$HERE/tests/web/servir.mjs" 4680 > "$OUT/serveur.txt" 2>&1 &
+  node "$HERE/tests/web/servir.mjs" 4680 "${TLS[@]}" >> "$OUT/captures/serveur.txt" 2>&1 &
   SERVER=$!
   for _ in $(seq 40); do
-    if curl -fsS http://localhost:4680/Hkeya-/ > /dev/null 2>&1; then return; fi
+    if curl -fsSk "$ADDRESS" > /dev/null 2>&1; then return; fi
     sleep 0.5
   done
-  cat "$OUT/serveur.txt"
+  cat "$OUT/captures/serveur.txt"
   exit 1
 }
 
@@ -60,6 +77,7 @@ play() {
 serve
 play en testInstaller
 kill "$SERVER"
+echo "serveur arrêté" >> "$OUT/captures/serveur.txt"
 play en testSansReseau
 serve
 for language in "$@"; do

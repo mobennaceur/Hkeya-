@@ -56,6 +56,10 @@ final class Installation: XCTestCase {
   func button(_ app: XCUIApplication, _ start: String) -> XCUIElement {
     app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch
   }
+  /// Un onglet de la barre du bas.
+  func tab(_ name: String) -> XCUIElement {
+    web.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", name)).firstMatch
+  }
   func texts(_ app: XCUIApplication) -> String {
     String(app.webViews.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: " | ").prefix(600))
   }
@@ -247,9 +251,7 @@ final class Installation: XCTestCase {
     shot("accueil")
     listen("en ligne")
 
-    // La porte du milieu, dans la barre du bas.
-    let tell = web.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Raconter")).firstMatch
-    tap(web, tell)
+    tap(web, tab("Raconter"))
     XCTAssertTrue(tap(web, button(web, "Commencer l’enregistrement"), 30), "pas de porte pour enregistrer : \(texts(web))")
     allowMicrophone()
     if button(web, "Terminer").waitForExistence(timeout: 20) {
@@ -264,6 +266,16 @@ final class Installation: XCTestCase {
       shot("micro")
       say("le micro ne s'ouvre pas sur ce téléphone simulé : \(texts(web))")
     }
+
+    // Fermée puis rouverte, elle retrouve la personne. Ses paramètres disent quand les voix s'écoutent sans réseau.
+    web.terminate()
+    XCTAssertTrue(openIcon(), "l'icône a disparu")
+    XCTAssertTrue(tap(web, tab("Profil"), 60), "elle ne se rouvre pas sur l'accueil : \(texts(web))")
+    XCTAssertTrue(tap(web, button(web, "Paramètres"), 30), "pas de paramètres")
+    let ready = web.webViews.staticTexts["Prête"].firstMatch.waitForExistence(timeout: 180)
+    shot("parametres")
+    XCTAssertTrue(ready, "les voix ne sont pas toutes gardées : \(texts(web))")
+    if ready { say("les voix s'écoutent sans réseau, disent les paramètres") }
   }
 
   /// La même version, le serveur arrêté : elle s'ouvre depuis son icône, se souvient de la personne, et la voix se lit.
@@ -271,9 +283,16 @@ final class Installation: XCTestCase {
     continueAfterFailure = true
     web.terminate()
     XCTAssertTrue(openIcon(), "pas d'icône HKEYA")
-    XCTAssertTrue(button(web, "Écouter").waitForExistence(timeout: 60), "elle ne s'ouvre pas sans réseau : \(texts(web))")
+    let opened = button(web, "Écouter").waitForExistence(timeout: 60)
     shot("sans-reseau")
-    listen("sans réseau")
+    if opened { return listen("sans réseau") }
+    XCTFail("elle ne s'ouvre pas sans réseau : \(texts(web))")
+    // Pour situer la panne : Safari garde sa propre copie de la page.
+    safari.launch()
+    safari.open(URL(string: page)!)
+    let kept = button(safari, "Installer HKEYA").waitForExistence(timeout: 60)
+    shot("sans-reseau-safari")
+    say("dans Safari, sans réseau : \(kept ? "elle s'ouvre" : texts(safari))")
   }
 
   /// Les mots de la feuille, comparés aux menus du même téléphone dans une autre langue.

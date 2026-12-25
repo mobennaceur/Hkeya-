@@ -45,10 +45,10 @@ final class Installation: XCTestCase {
   }
   /// Appuie au milieu d'un élément dès qu'il est à l'écran.
   @discardableResult func tap(_ app: XCUIApplication, _ element: XCUIElement, _ seconds: Double = 20) -> Bool {
-    let screen = app.frame
     var spot: CGPoint?
     _ = within(seconds) {
-      guard let frame = place(element), screen.contains(CGPoint(x: frame.midX, y: frame.midY)) else { return false }
+      // Le cadre se relit à chaque regard : pendant qu'une application s'ouvre, le sien n'est pas encore celui de l'écran.
+      guard let frame = place(element), app.frame.contains(CGPoint(x: frame.midX, y: frame.midY)) else { return false }
       spot = CGPoint(x: frame.midX, y: frame.midY)
       return true
     }

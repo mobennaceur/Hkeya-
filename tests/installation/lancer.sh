@@ -53,7 +53,7 @@ play() {
       -derivedDataPath "$OUT/xcode" -resultBundlePath "$OUT/$name.xcresult" \
       -only-testing:"InstallationTests/Installation/$2" CODE_SIGN_IDENTITY=- > "$OUT/$name.log" 2>&1 || code=$?
     if grep -q "Test Case.*passed" "$OUT/$name.log"; then break; fi
-    if grep -q "Test Case.*failed" "$OUT/$name.log" && ! grep -q "main thread busy" "$OUT/$name.log"; then break; fi
+    if grep -q "Test Case.*failed" "$OUT/$name.log" && ! grep -qE "main thread busy|Timed out while" "$OUT/$name.log"; then break; fi
     grep -iE "error|timed out" "$OUT/$name.log" | tail -4 | cut -c1-300 || true
   done
   [ "$code" = 0 ] || result=$code

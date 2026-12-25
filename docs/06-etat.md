@@ -24,24 +24,24 @@
 
 ## Critères d'acceptation du brief
 
-| Critère                    | État        | Ce qui le montre, ou ce qui manque                                                                                                                                 |
-| -------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Identité visuelle          | Tenu        | Jetons centralisés, catalogue des composants dans l'application                                                                                                    |
-| Design tounsi              | À confirmer | Carreaux, portes et plaques sont reconnaissables ; aucun utilisateur tunisien ne l'a encore dit                                                                    |
-| Navigation                 | Tenu        | Parcours automatiques, liens directs et retour compris                                                                                                             |
-| Interfaces                 | Tenu        | Vingt-et-un écrans, avec leurs états vides, d'attente et d'erreur                                                                                                  |
-| Interactions               | Tenu        | Chaque commande agit ; essais au doigt, au clavier et par lecteur d'écran simulé                                                                                   |
-| Formulaires                | Tenu        | Validés dans l'application, puis par la base                                                                                                                       |
-| Backend                    | Tenu        | Démonstration signalée à l'écran ; Supabase écrit et essayé sur un serveur local                                                                                   |
-| Authentification           | En partie   | Tout fonctionne en local ; l'envoi réel d'un e-mail n'a pas été essayé                                                                                             |
-| Multilingue                | En partie   | Trois langues complètes ; l'arabe et le derja attendent une relecture humaine                                                                                      |
-| Lecture de droite à gauche | Tenu        | Contrôlée dans deux moteurs de navigateur et sur un Android simulé                                                                                                 |
-| iOS                        | En partie   | Application native compilée et ouverte sur un iPhone 17 Pro simulé sous iOS 26.5. Le parcours complet n'y a pas encore été joué, et aucun vrai iPhone n'a servi    |
-| Android                    | En partie   | Application native construite ; écoute, enregistrement, compte et publication joués sur un téléphone simulé sous Android 14 ; jamais essayée sur un vrai téléphone |
-| Performance                | En partie   | Listes, cache et requêtes contrôlés ; démarrage et fluidité jamais mesurés sur un vrai téléphone                                                                   |
-| Sécurité                   | Tenu        | Essais d'intrusion contre la base et le stockage, à rejouer sur le vrai projet                                                                                     |
-| Documentation              | Tenu        | Ce dossier                                                                                                                                                         |
-| Code                       | Tenu        | Types stricts, règles automatiques, tests dont la sensibilité est mesurée                                                                                          |
+| Critère                    | État        | Ce qui le montre, ou ce qui manque                                                                                                                                                |
+| -------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identité visuelle          | Tenu        | Jetons centralisés, catalogue des composants dans l'application                                                                                                                   |
+| Design tounsi              | À confirmer | Carreaux, portes et plaques sont reconnaissables ; aucun utilisateur tunisien ne l'a encore dit                                                                                   |
+| Navigation                 | Tenu        | Parcours automatiques, liens directs et retour compris                                                                                                                            |
+| Interfaces                 | Tenu        | Vingt-et-un écrans, avec leurs états vides, d'attente et d'erreur                                                                                                                 |
+| Interactions               | Tenu        | Chaque commande agit ; essais au doigt, au clavier et par lecteur d'écran simulé                                                                                                  |
+| Formulaires                | Tenu        | Validés dans l'application, puis par la base                                                                                                                                      |
+| Backend                    | Tenu        | Démonstration signalée à l'écran ; Supabase écrit et essayé sur un serveur local                                                                                                  |
+| Authentification           | En partie   | Tout fonctionne en local ; l'envoi réel d'un e-mail n'a pas été essayé                                                                                                            |
+| Multilingue                | En partie   | Trois langues complètes ; l'arabe et le derja attendent une relecture humaine                                                                                                     |
+| Lecture de droite à gauche | Tenu        | Contrôlée dans deux moteurs de navigateur, sur un Android et sur un iPhone simulés                                                                                                |
+| iOS                        | En partie   | Application native compilée ; écoute, passage en arabe, enregistrement, compte et publication joués sur un iPhone 17 Pro simulé sous iOS 26.5 ; jamais essayée sur un vrai iPhone |
+| Android                    | En partie   | Application native construite ; les mêmes parcours joués sur un téléphone simulé sous Android 14 ; jamais essayée sur un vrai téléphone                                           |
+| Performance                | En partie   | Listes, cache et requêtes contrôlés ; démarrage et fluidité jamais mesurés sur un vrai téléphone                                                                                  |
+| Sécurité                   | Tenu        | Essais d'intrusion contre la base et le stockage, à rejouer sur le vrai projet                                                                                                    |
+| Documentation              | Tenu        | Ce dossier                                                                                                                                                                        |
+| Code                       | Tenu        | Types stricts, règles automatiques, tests dont la sensibilité est mesurée                                                                                                         |
 
 ## Réel ou simulé
 
@@ -56,21 +56,22 @@
 
 ## Ce qui a été vérifié
 
-Exécuté le 24 décembre 2026, sous Linux avec Node 22, puis à chaque envoi sur les machines de GitHub :
+Exécuté les 24 et 25 décembre 2026, sous Linux avec Node 22, puis à chaque envoi sur les machines de GitHub :
 
-| Contrôle                                                                                                   | Résultat                                |
-| ---------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| Types, règles de code, format                                                                              | Aucune erreur, aucun avertissement      |
-| Tests Jest, avec les modules iOS puis Android et le compilateur React                                      | 634 réussis sur 634, 317 par plateforme |
-| Défauts introduits exprès dans le code, pour juger ces tests                                               | 92 introduits, 92 attrapés              |
-| Intrusions contre la base et le stockage, sur un vrai moteur Postgres local                                | 41 essais sur 41, attaques repoussées   |
-| Contrat du backend, joué sur l'adaptateur Supabase à travers un serveur HTTP                               | 30 réussis sur 30                       |
-| Application dans Chrome : tous les écrans, audit axe-core WCAG 2.2 AA, parcours, clavier, micro simulé     | 20 réussis sur 20                       |
-| Application dans le moteur de Safari (WebKitGTK, sous Linux)                                               | 6 réussis sur 6                         |
-| Deux personnes à travers le backend local : l'une raconte, l'autre écoute et remercie                      | 1 réussi sur 1                          |
-| Version installable : installation, sous-dossier, écoute sans réseau, mise à jour, mots des menus          | 11 réussis sur 11                       |
-| Application Android sur un téléphone simulé : écouter, passer en arabe, raconter, créer un compte, publier | 2 parcours réussis sur 2                |
-| Application iPhone sur un téléphone simulé                                                                 | Compilée et ouverte, parcours à jouer   |
+| Contrôle                                                                                                                                                                                | Résultat                                    |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Types, règles de code, format                                                                                                                                                           | Aucune erreur, aucun avertissement          |
+| Tests Jest, avec les modules iOS puis Android et le compilateur React                                                                                                                   | 644 réussis sur 644, 322 par plateforme     |
+| Défauts introduits exprès dans le code, pour juger ces tests                                                                                                                            | 92 introduits, 92 attrapés                  |
+| Intrusions contre la base et le stockage, sur un vrai moteur Postgres local                                                                                                             | 41 essais sur 41, attaques repoussées       |
+| Contrat du backend, joué sur l'adaptateur Supabase à travers un serveur HTTP                                                                                                            | 30 réussis sur 30                           |
+| Application dans Chrome : tous les écrans, audit axe-core WCAG 2.2 AA, parcours, clavier, micro simulé                                                                                  | 21 réussis sur 21                           |
+| Application dans le moteur de Safari (WebKitGTK, sous Linux)                                                                                                                            | 6 réussis sur 6                             |
+| Deux personnes à travers le backend local : l'une raconte, l'autre écoute et remercie                                                                                                   | 1 réussi sur 1                              |
+| Version installable : installation, sous-dossier, écoute sans réseau, mise à jour, mots des menus                                                                                       | 13 réussis sur 13                           |
+| Application Android sur un téléphone simulé : écouter, passer en arabe, raconter, créer un compte, publier                                                                              | 2 parcours réussis sur 2                    |
+| Application iPhone sur un téléphone simulé : les mêmes parcours                                                                                                                         | 2 parcours réussis sur 2                    |
+| Version installable posée depuis Safari sur un iPhone simulé : gestes affichés en anglais, en français et en arabe, ouverture par l'icône, enregistrement, écoute avec puis sans réseau | Réussi ; six ouvertures sans réseau sur six |
 
 Les écrans passent en français, en arabe et en derja, de 320 à 820 points de large. Un écran de droite à gauche est contrôlé par la position réelle de ses éléments, pas seulement par sa langue.
 
@@ -100,7 +101,6 @@ Une seconde relecture a porté sur les enchaînements : réponse tardive, dépar
 ## Ce qui n'a pas pu l'être
 
 - **Aucun vrai téléphone.** L'application n'a tourné que sur des téléphones simulés. Restent à constater sur un appareil : lecture écran verrouillé, interruption par un appel, retours tactiles, VoiceOver et TalkBack, démarrage et fluidité.
-- **L'installation depuis Safari.** Les gestes affichés sont ceux de l'iPhone, et la version installée s'ouvre sans réseau dans le moteur de Safari. Elle n'a pas encore été posée sur l'écran d'accueil d'un iPhone, simulé ou réel.
 - **Aucun projet Supabase hébergé.** Les essais portent sur un serveur local compatible, et les requêtes de la base sur un vrai PostgreSQL 16. L'envoi réel d'e-mails reste à essayer.
 - **Les voix d'exemple n'ont pas été écoutées.** Elles sont fabriquées par un modèle qui lit l'arabe standard. Leur derja est approximatif.
 - **L'arabe et le derja n'ont pas été relus** par une personne dont c'est la langue.
@@ -128,3 +128,4 @@ Une seconde relecture a porté sur les enchaînements : réponse tardive, dépar
 - `npm audit` signale quatre paquets de tiers, relevés le 25 décembre 2026 : `minimatch` et `glob` ne servent qu'à construire et à tester ; `css-what` et `domutils` viennent avec `react-native-svg`, qui ne les emploie que pour lire un fichier SVG contenant du CSS. L'application n'en lit aucun. npm n'en propose pas de correctif compatible avec Expo SDK 58.
 - Dans un navigateur, un enregistrement prend le format que celui-ci sait écrire. Un autre navigateur peut ne pas savoir le relire.
 - La version installée depuis Safari garde ses comptes, ses prises et son mur dans le navigateur du téléphone. Effacer les données de Safari ou retirer l'icône les efface aussi, tant qu'aucun serveur n'est branché.
+- Après une première visite très courte, un iPhone peut redemander le réseau à la deuxième ouverture de la version installée. Les paramètres disent quand elle s'ouvre et s'écoute sans réseau.

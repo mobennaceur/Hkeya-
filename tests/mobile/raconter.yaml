@@ -23,7 +23,8 @@ name: Raconter
 - extendedWaitUntil: { visible: 'Titre', timeout: 20000 }
 - tapOn: 'Titre'
 - inputText: 'Le cafe de Bab Souika'
-- hideKeyboard
+# La touche d'envoi referme le clavier.
+- pressKey: Enter
 - scrollUntilVisible: { element: 'Le quartier', direction: DOWN }
 - tapOn: 'Le quartier'
 - takeScreenshot: 13-publier

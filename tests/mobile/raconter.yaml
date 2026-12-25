@@ -38,7 +38,8 @@ name: Raconter
 - inputText: 'leila@exemple.tn'
 - tapOn: 'Mot de passe'
 - inputText: 'couscous1'
-- hideKeyboard
-- tapOn: 'Créer mon compte'
+# La touche d'envoi du clavier suffit. Sinon, le bouton.
+- pressKey: Enter
+- tapOn: { text: 'Créer mon compte', optional: true }
 - extendedWaitUntil: { visible: 'Le cafe de Bab Souika', timeout: 30000 }
 - takeScreenshot: 15-parue

@@ -41,6 +41,8 @@ Tous corrigés, regroupés par sujet.
 
 Corrigés : focus perdu après la fermeture d'une feuille, message caché derrière le lecteur sur iPhone, contours de commandes trop pâles, commandes serrées à 320 points de large, deux boutons sans effet dans le catalogue de développement, vitesse de lecture oubliée après un appel.
 
+Vus ensuite sur les téléphones simulés, et corrigés : en arabe, un interrupteur éteint semblait allumé sur un iPhone réglé dans une autre langue ; sur Android, après un passage à l'arabe, la rangée de filtres restait à son autre bout ; un lecteur d'écran disait deux fois le nom d'un champ.
+
 ## Ce qui reste ouvert, en connaissance de cause
 
 - Une adresse d'écoute déjà donnée sert encore jusqu'à une heure après le retrait d'une histoire, sauf si son fichier est effacé.

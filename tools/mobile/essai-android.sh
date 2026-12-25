@@ -22,5 +22,7 @@ else
   exit 1
 fi
 
-"$HERE/tools/mobile/parcours.sh" "$OUT"
+result=0
+"$HERE/tools/mobile/parcours.sh" "$OUT" || result=$?
 adb logcat -d -s AndroidRuntime:E ReactNativeJS:E | tail -80 > "$OUT/journal.txt"
+exit $result

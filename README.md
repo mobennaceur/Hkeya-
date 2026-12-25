@@ -12,7 +12,7 @@ Chaque histoire a son carreau de céramique, qui se peint pendant l'écoute et s
 - **Android.** Ouvre [HKEYA.apk](https://github.com/mobennaceur/Hkeya-/releases/download/android/HKEYA.apk) depuis le téléphone et accepte l'installation. C'est l'application native, signée avec une clé d'essai. L'adresse ci-dessus marche aussi, dans Chrome.
 - **Ordinateur.** La même adresse, dans Chrome ou Edge.
 
-L'adresse web répond une fois la publication autorisée dans le dépôt : Settings, Pages, puis « GitHub Actions » sous Source. C'est à faire une seule fois.
+L'adresse web répond une fois la publication autorisée dans le dépôt, une seule fois : Settings, Pages, puis « GitHub Actions » sous Source. Il reste à relancer « Version installable » dans l'onglet Actions, avec « Run workflow ».
 
 **À savoir avant de commencer**
 

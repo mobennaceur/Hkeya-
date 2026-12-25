@@ -1,33 +1,16 @@
-name: Installation depuis Safari
+name: Essai avant envoi
 
 # Ouvre la version installable dans Safari sur un iPhone simulé, la pose sur l'écran d'accueil en suivant les étapes que la page
 # affiche, puis s'en sert depuis son icône, avec et sans réseau.
 on:
   push:
-    branches: [main]
-    paths-ignore:
-      [
-        '**.md',
-        'assets/launch/**',
-        'tests/unit/**',
-        'tests/screens/**',
-        'tests/backend/**',
-        'tests/web/**',
-        'supabase/**',
-        'tools/backend/**',
-        'tests/mobile/**',
-        'tools/mobile/**',
-        '.github/workflows/android.yml',
-        '.github/workflows/ios.yml',
-        '.github/workflows/verifier.yml',
-      ]
-  workflow_dispatch:
+    branches: [essai-son]
 
 permissions:
   contents: read
 
 concurrency:
-  group: installation-${{ github.ref }}
+  group: essai-son
   cancel-in-progress: true
 
 defaults:
@@ -39,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       # Deux versions d'iOS. Les machines macos-26 sont souvent toutes prises, et Safari étouffe sur une machine Intel.
-      matrix: { machine: [macos-15, macos-26] }
+      matrix: { machine: [macos-15] }
     runs-on: ${{ matrix.machine }}
     continue-on-error: ${{ matrix.machine == 'macos-26' }}
     timeout-minutes: 90
@@ -55,13 +38,13 @@ jobs:
       - run: npm ci
       - run: npm run export:pages
       - run: tests/installation/lancer.sh construit/installation fr ar
-      - name: Garder les captures dans la branche « captures-installation »
+      - name: Garder les captures dans la branche « captures-essai »
         if: always()
         run: |
           cd construit/installation/captures 2>/dev/null || exit 0
           for f in *.png; do [ -e "$f" ] && sips -Z 1000 "$f" >/dev/null; done
-          git init -q -b captures-installation && git add -- *.png *.txt && git -c user.name=construction -c user.email=construction@users.noreply.github.com commit -q -m "Captures de l'installation, ${{ github.sha }}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" captures-installation
+          git init -q -b captures-essai && git add -- *.png *.txt && git -c user.name=construction -c user.email=construction@users.noreply.github.com commit -q -m "Captures de l'installation, ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" captures-essai
       - uses: actions/upload-artifact@v7
         if: always()
         with:

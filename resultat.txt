@@ -1,0 +1,16 @@
+HKEYA mots affichés : Share, Add to Home Screen, Add
+HKEYA ouverte depuis son icône, cadre (0.0, 0.0, 402.0, 874.0), écran (0.0, 0.0, 402.0, 874.0)
+HKEYA en ligne : le son part en 0 s et passe de 1 à 8 s
+HKEYA une prise de voix est gardée
+Installation.swift:293: error: -[InstallationTests.Installation testInstaller] : XCTAssertTrue failed - elle ne se rouvre pas sur l'accueil : Sbah el khir | Démonstration | La hkeya du jour | Une poignée, c’est combien ? | Selma | Nabeul | 0:58 | Reprendre | Une poignée, c’est combien ? | Dernières histoires | La peau de bœuf | أمي سيسي والقطوس | Le dernier machmoum | مسمار جحا | La question de la semaine | Où étais-tu le soir du match ? | Selma | Nabeul | Il reste 0:49 | Dar HKEYA | Tunis | 1:06 | خالتي منجية | Le Kef | 1:11 | Selma | Tunis | 1:00 | يوسف | Kébili | 0:57
+Installation.swift:294: error: -[InstallationTests.Installation testInstaller] : XCTAssertTrue failed - pas de paramètres
+HKEYA ouverture 2 : écoute sans réseau pas encore prête
+HKEYA ouverture 3 : écoute sans réseau prête
+Test Case '-[InstallationTests.Installation testInstaller]' failed (369.995 seconds).
+HKEYA sans réseau, ouverture 1 : réussie
+HKEYA sans réseau : le son part en 0 s et passe de 10 à 17 s
+Test Case '-[InstallationTests.Installation testSansReseau]' passed (24.889 seconds).
+HKEYA mots affichés : Partager, Sur l’écran d’accueil, Ajouter
+Test Case '-[InstallationTests.Installation testMots]' passed (95.269 seconds).
+HKEYA mots affichés : مشاركة, إضافة إلى الصفحة الرئيسية, إضافة
+Test Case '-[InstallationTests.Installation testMots]' passed (89.924 seconds).

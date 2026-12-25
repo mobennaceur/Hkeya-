@@ -1,0 +1,7 @@
+2026-12-25 08:03:05.513 Df com.apple.WebKit.Networking[7264:653e] [com.apple.WebKit:ServiceWorker] 0x10e11c140 - SWServer::didFinishInstall: Finished install for service worker 24, success is 1
+2026-12-25 08:03:05.531 Df com.apple.WebKit.Networking[7264:6dce] [com.apple.WebKit:ServiceWorker] SWRegistrationDatabase::updateRegistrations added/updated 1 registrations and removed 0 registrations
+2026-12-25 08:03:05.552 Df com.apple.WebKit.Networking[7264:653e] [com.apple.WebKit:ServiceWorker] 0x10e11c140 - SWServer::didFinishActivation: Finished activation for service worker 24
+2026-12-25 08:04:11.897 Df com.apple.WebKit.Networking[10699:8873] [com.apple.WebKit:ServiceWorker] No path to store the service worker registrations
+2026-12-25 08:04:36.556 Df com.apple.WebKit.Networking[10699:8873] [com.apple.WebKit:ServiceWorker] 0x11012c140 - SWServer::didFinishInstall: Finished install for service worker 27, success is 1
+2026-12-25 08:04:36.566 Df com.apple.WebKit.Networking[10699:887d] [com.apple.WebKit:ServiceWorker] SWRegistrationDatabase::updateRegistrations added/updated 1 registrations and removed 0 registrations
+2026-12-25 08:04:36.609 Df com.apple.WebKit.Networking[10699:8873] [com.apple.WebKit:ServiceWorker] 0x11012c140 - SWServer::didFinishActivation: Finished activation for service worker 27

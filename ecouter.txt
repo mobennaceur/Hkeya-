@@ -1,0 +1,51 @@
+Running on test
+ > Flow Écouter
+Launch app "app.hkeya.mobile" with clear state... COMPLETED
+Assert that "Français" is visible... COMPLETED
+Take screenshot 01-langue... COMPLETED
+Tap on "Français"... COMPLETED
+Tap on "Continuer"... COMPLETED
+Assert that "Passer" is visible... COMPLETED
+Repeat 5 times...
+  Tap on point (50%,45%)... COMPLETED
+Repeat 5 times... COMPLETED
+Assert that "Continuer" is visible... COMPLETED
+Take screenshot 02-carreau... COMPLETED
+Tap on "Continuer"... COMPLETED
+Assert that "Commencer à écouter" is visible... COMPLETED
+Take screenshot 03-ta-voix... COMPLETED
+Tap on "Commencer à écouter"... COMPLETED
+Assert that "Écouter" is visible... COMPLETED
+Take screenshot 04-accueil... COMPLETED
+Tap on "Écouter", Index: 0... COMPLETED
+Assert that "Ouvrir le lecteur.*" is visible... COMPLETED
+Tap on "Ouvrir le lecteur.*"... COMPLETED
+Assert that "0:0[6-9]|0:1[0-9]" is visible... COMPLETED
+Take screenshot 05-lecteur... COMPLETED
+Tap on "Fermer"... COMPLETED
+Tap on "Explorer"... COMPLETED
+Assert that "Contes.*" is visible... COMPLETED
+Take screenshot 06-explorer... COMPLETED
+Tap on "Mon mur"... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 07-mur... COMPLETED
+Tap on "Profil"... COMPLETED
+Tap on "Paramètres"... COMPLETED
+Assert that "Langue.*" is visible... COMPLETED
+Tap on "Langue.*"... COMPLETED
+Tap on "العربيّة"... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 08-parametres-ar... COMPLETED
+Tap on "رجوع"... COMPLETED
+Tap on "استكشاف"... COMPLETED
+Assert that "خرافات.*|حكايات.*|قصص.*" is visible... COMPLETED
+Take screenshot 09-explorer-ar... COMPLETED
+Tap on "الموضوع"... COMPLETED
+Assert that "كلّ المواضيع" is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 09-filtre-ar... COMPLETED
+Tap on "كلّ المواضيع"... COMPLETED
+Wait for animation to end... COMPLETED
+Tap on "الرئيسيّة"... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 10-accueil-ar... COMPLETED

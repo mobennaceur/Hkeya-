@@ -1,0 +1,43 @@
+Running on test
+ > Flow Raconter
+Launch app "app.hkeya.mobile" with clear state... COMPLETED
+Assert that "Français" is visible... COMPLETED
+Tap on "Français"... COMPLETED
+Tap on "Continuer"... COMPLETED
+Tap on "Passer"... COMPLETED
+Tap on "Raconter la mienne"... COMPLETED
+Assert that "Commencer l’enregistrement" is visible... COMPLETED
+Take screenshot 11-raconte... COMPLETED
+Tap on "Commencer l’enregistrement"... COMPLETED
+Tap on (Optional) "Allow|OK|Autoriser|While using the app"... WARNED
+
+
+ Warning: Element not found: Text matching regex: Allow|OK|Autoriser|While using the app
+Assert that "0:0[6-9]|0:[1-5][0-9]|([6-9]|[1-5][0-9]) secondes" is visible... COMPLETED
+Take screenshot 12-on-t-ecoute... COMPLETED
+Tap on "Terminer"... COMPLETED
+Assert that "Titre" is visible... COMPLETED
+Tap on "Titre"... COMPLETED
+Input text Le cafe de Bab Souika... COMPLETED
+Press Enter key... COMPLETED
+Scrolling DOWN until "Le quartier" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on "Le quartier"... COMPLETED
+Take screenshot 13-publier... COMPLETED
+Scrolling DOWN until ".*accord.*" is visible with speed 40, visibility percentage 100%, timeout 30000 ms, with centering disabled... COMPLETED
+Tap on ".*accord.*"... COMPLETED
+Tap on "Publier"... COMPLETED
+Assert that "Créer mon compte" is visible... COMPLETED
+Take screenshot 14-compte... COMPLETED
+Tap on "Ton nom sur HKEYA"... COMPLETED
+Input text Leila... COMPLETED
+Tap on "Adresse e-mail"... COMPLETED
+Input text leila@exemple.tn... COMPLETED
+Tap on "Mot de passe"... COMPLETED
+Input text couscous1... COMPLETED
+Press Enter key... COMPLETED
+Tap on (Optional) "Créer mon compte"... WARNED
+
+
+ Warning: Element not found: Text matching regex: Créer mon compte
+Assert that "Le cafe de Bab Souika" is visible... COMPLETED
+Take screenshot 15-parue... COMPLETED

@@ -363,7 +363,7 @@ export const ar: Messages = {
     confirmTitle: 'تفقّد بريدك',
     confirmText: (email) => `أُرسل رابط تأكيد إلى ${email}. افتحه لتفعيل حسابك.`,
     linkExpired: 'لم يعد هذا الرابط صالحًا. اطلب رابطًا جديدًا.',
-    demoNote: 'عرض تجريبيّ: يُنشأ هذا الحساب على هذا الجهاز فقط.',
+    demoNote: 'عرض تجريبيّ: تبقى الحسابات على هذا الجهاز فقط.',
     welcome: (name) => `أهلًا، ${own(name)}`,
     signedOut: 'تمّ تسجيل الخروج',
     why: {

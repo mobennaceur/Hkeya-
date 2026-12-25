@@ -80,10 +80,11 @@ describe('demander un compte', () => {
     const app = await openApp('/auth/sign-in', { member: true });
     await act(async () => backend.auth.signOut());
     await press(button(fr.auth.forgot));
-    await type(fr.auth.email, MEMBER.email);
-    await press(button(fr.auth.resetSend));
     expect(await screen.findByText(fr.auth.resetDemo)).toBeOnTheScreen();
+    expect(screen.queryByText(fr.auth.resetText)).toBeNull();
+    await type(fr.auth.email, MEMBER.email);
     await press(button(fr.auth.newPassword));
+    await waitFor(() => expect(app.getPathname()).toBe('/auth/new-password'));
     await type(fr.auth.newPassword, 'lablabi22');
     await press(button(fr.auth.newPasswordSave));
     await waitFor(() => expect(app.getPathname()).toBe('/profile'));
@@ -102,8 +103,8 @@ describe('un détour par la messagerie ou par un nouveau mot de passe', () => {
     await waitFor(() => expect(app.getPathname()).toBe('/auth/sign-in'));
     await press(button(fr.auth.forgot));
     await type(fr.auth.email, MEMBER.email);
-    await press(button(fr.auth.resetSend));
     await press(button(fr.auth.newPassword));
+    await waitFor(() => expect(app.getPathname()).toBe('/auth/new-password'));
     await type(fr.auth.newPassword, 'lablabi22');
     await press(button(fr.auth.newPasswordSave));
     await waitFor(() => expect(app.getPathname()).toBe('/story/demo-elyssa'));

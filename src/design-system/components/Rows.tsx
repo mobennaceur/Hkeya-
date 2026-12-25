@@ -63,6 +63,9 @@ export function Row({ title, hint, value, icon, color = 'text', onPress, trailin
   );
 }
 
+/** L'interrupteur d'Android porte sa propre marge : sans ce rappel, il resterait en retrait des cases à cocher. */
+const FLUSH = Platform.OS === 'android' && { marginEnd: -space.sm };
+
 export function SwitchRow({
   title,
   hint,
@@ -86,7 +89,7 @@ export function SwitchRow({
       titleSpoken
       trailing={
         <Switch
-          style={mirrored ? { transform: [{ scaleX: -1 }] } : undefined}
+          style={[mirrored && { transform: [{ scaleX: -1 }] }, FLUSH]}
           accessibilityLabel={title}
           value={value}
           onValueChange={onChange}

@@ -15,6 +15,7 @@ import { ThemeProvider, useColors } from '@/design-system/theme';
 import { playerColors } from '@/design-system/tokens';
 import { watchSession } from '@/features/auth/session';
 import { player } from '@/features/player/store';
+import { BrowserInsets } from '@/features/install/components/BrowserInsets';
 import { liftSplash, paintBrowser, watchUpdates } from '@/features/install/install';
 import { usePreferences } from '@/features/preferences/store';
 import { useScheme } from '@/features/preferences/useScheme';
@@ -90,33 +91,35 @@ export default function RootLayout() {
         <SessionWatcher />
         <ThemeProvider colors={colors}>
           <BrowserBar />
-          <LocaleProvider direction={direction}>
-            <View {...directionProps(direction)} style={{ flex: 1, direction, backgroundColor: colors.background }}>
-              <Stack
-                screenOptions={{
-                  headerShown: false,
-                  // Réglée écran par écran : sur iOS, un écran présenté par-dessus décide seul de sa barre d'état.
-                  statusBarStyle: colors.scheme === 'night' ? 'light' : 'dark',
-                  contentStyle: { backgroundColor: colors.background, direction },
-                  animation: reduced ? 'fade' : 'default',
-                }}
-              >
-                <Stack.Screen name="(tabs)" />
-                <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: 'fade' }} />
-                <Stack.Screen
-                  name="player"
-                  options={{
-                    presentation: 'fullScreenModal',
-                    animation: reduced ? 'fade' : 'slide_from_bottom',
-                    statusBarStyle: 'light',
+          <BrowserInsets>
+            <LocaleProvider direction={direction}>
+              <View {...directionProps(direction)} style={{ flex: 1, direction, backgroundColor: colors.background }}>
+                <Stack
+                  screenOptions={{
+                    headerShown: false,
+                    // Réglée écran par écran : sur iOS, un écran présenté par-dessus décide seul de sa barre d'état.
+                    statusBarStyle: colors.scheme === 'night' ? 'light' : 'dark',
+                    contentStyle: { backgroundColor: colors.background, direction },
+                    animation: reduced ? 'fade' : 'default',
                   }}
-                />
-                {/* Une page ordinaire qui monte du bas. En fenêtre modale, iOS refuserait de l'ouvrir pendant qu'une feuille se referme. */}
-                <Stack.Screen name="record" options={{ animation: reduced ? 'fade' : 'slide_from_bottom' }} />
-              </Stack>
-              <ToastHost />
-            </View>
-          </LocaleProvider>
+                >
+                  <Stack.Screen name="(tabs)" />
+                  <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: 'fade' }} />
+                  <Stack.Screen
+                    name="player"
+                    options={{
+                      presentation: 'fullScreenModal',
+                      animation: reduced ? 'fade' : 'slide_from_bottom',
+                      statusBarStyle: 'light',
+                    }}
+                  />
+                  {/* Une page ordinaire qui monte du bas. En fenêtre modale, iOS refuserait de l'ouvrir pendant qu'une feuille se referme. */}
+                  <Stack.Screen name="record" options={{ animation: reduced ? 'fade' : 'slide_from_bottom' }} />
+                </Stack>
+                <ToastHost />
+              </View>
+            </LocaleProvider>
+          </BrowserInsets>
         </ThemeProvider>
       </PersistQueryClientProvider>
     </GestureHandlerRootView>

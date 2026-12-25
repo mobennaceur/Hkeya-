@@ -12,10 +12,12 @@ interface AuthFrameProps {
   /** Pourquoi on arrive ici, quand c'est une action qui a demandé un compte. */
   why?: string;
   text?: string;
+  /** Ce que la démonstration fait autrement sur cet écran. */
+  demoNote?: string;
   children: ReactNode;
 }
 
-export function AuthFrame({ title, why, text, children }: AuthFrameProps) {
+export function AuthFrame({ title, why, text, demoNote, children }: AuthFrameProps) {
   const { t } = useI18n();
   return (
     <Screen header={<Header close />}>
@@ -31,7 +33,7 @@ export function AuthFrame({ title, why, text, children }: AuthFrameProps) {
         </View>
         {text ? <Text color="textSoft">{text}</Text> : null}
         {children}
-        {backend.kind === 'demo' ? <Banner>{t.auth.demoNote}</Banner> : null}
+        {backend.kind === 'demo' ? <Banner>{demoNote ?? t.auth.demoNote}</Banner> : null}
       </View>
     </Screen>
   );

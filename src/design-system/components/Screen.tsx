@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { type ComponentProps, type ReactNode, type Ref } from 'react';
+import { BottomTabBarHeightContext } from 'expo-router/js-tabs';
+import { type ComponentProps, type ReactNode, type Ref, use } from 'react';
 import { KeyboardAvoidingView, ScrollView, type ScrollViewInstance, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -68,7 +69,9 @@ export function Screen({
 }: ScreenProps) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
-  const padBottom = (footer ? 0 : insets.bottom) + space.xxl;
+  // Au-dessus des onglets, l'écran ne touche pas le bord du téléphone : c'est la barre qui respecte la zone sûre.
+  const onTabs = use(BottomTabBarHeightContext) !== undefined;
+  const padBottom = (footer || onTabs ? 0 : insets.bottom) + space.xxl;
   const body = <View style={[styles.column, !bleed && styles.gutter, !scroll && styles.fill]}>{children}</View>;
   return (
     <KeyboardAvoidingView style={[styles.screen, { paddingTop: insets.top }]} behavior="padding">

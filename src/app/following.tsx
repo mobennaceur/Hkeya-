@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 
 import { Button, EmptyState, ErrorState, Header, ListSkeleton, Screen } from '@/design-system/components';
 import { BlankDoor } from '@/design-system/door/Door';
+import { space } from '@/design-system/tokens';
 import { useIsMember } from '@/features/auth/session';
 import { useFollowing } from '@/features/people/queries';
 import { MiniPlayer } from '@/features/player/components/MiniPlayer';
@@ -16,7 +18,11 @@ export default function Following() {
   return (
     <Screen header={<Header title={t.profile.followingTitle} />} dock={<MiniPlayer />}>
       {people.data?.length ? (
-        people.data.map((person) => <TellerLine key={person.id} teller={person} />)
+        <View style={styles.list}>
+          {people.data.map((person) => (
+            <TellerLine key={person.id} teller={person} />
+          ))}
+        </View>
       ) : people.isError ? (
         <ErrorState error={people.error} onRetry={() => void people.refetch()} />
       ) : member && people.isPending ? (
@@ -33,3 +39,5 @@ export default function Following() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({ list: { gap: space.lg, paddingTop: space.sm } });

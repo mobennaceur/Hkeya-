@@ -329,7 +329,7 @@ export const tn: Messages = {
     confirmTitle: 'شوف إيميلك',
     confirmText: (email) => `بعثنا ليان لـ ${email}. حلّو باش حسابك يخدم.`,
     linkExpired: 'الليان هذا وفى وقتو. اطلب واحد جديد.',
-    demoNote: 'تجربة: الحساب هذا يتعمل في التليفون هذا برك.',
+    demoNote: 'تجربة: الحسابات تقعد في التليفون هذا برك.',
     welcome: (name) => `مرحبا بيك، ${own(name)}`,
     signedOut: 'خرجت من حسابك',
     why: {

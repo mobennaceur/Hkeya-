@@ -17,7 +17,7 @@ const MENUS: Record<string, { share: string; home: string; add: string }> = {
   en: { share: 'Share', home: 'Add to Home Screen', add: 'Add' },
 };
 
-const installed = () =>
+export const installed = () =>
   matchMedia('(display-mode: standalone)').matches || !!(navigator as { standalone?: boolean }).standalone;
 const isApple = () =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

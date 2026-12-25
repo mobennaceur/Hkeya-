@@ -307,6 +307,23 @@ describe('proposer l’installation', () => {
     await close();
   });
 
+  it('ouverte depuis son icône, laisse la place du trait d’accueil ; dans un onglet, n’ajoute rien', async () => {
+    const below = async (standalone) => {
+      const { context, page, close } = await phone({ viewport: { width: 402, height: 874 } });
+      const cdp = await context.newCDPSession(page);
+      await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 34, bottomMax: 34 } });
+      await page.addInitScript((on) => Object.defineProperty(navigator, 'standalone', { get: () => on }), standalone);
+      await page.goto(`${server.url}/`);
+      const tab = page.getByRole('tab', { name: 'Accueil' });
+      await tab.waitFor();
+      await page.waitForTimeout(300);
+      const { y, height } = await tab.boundingBox();
+      await close();
+      return Math.round(874 - y - height);
+    };
+    assert.deepEqual({ onglet: await below(false), icone: await below(true) }, { onglet: 4, icone: 34 });
+  });
+
   it('sur Android, laisse le navigateur poser sa question', async () => {
     const { page, close } = await phone();
     await page.goto(`${server.url}/`);

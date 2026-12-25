@@ -355,7 +355,7 @@ export const fr = {
     confirmText: (email: string) =>
       `Un lien de confirmation est parti vers ${email}. Ouvre-le pour activer ton compte.`,
     linkExpired: 'Ce lien n’est plus valable. Demandes-en un nouveau.',
-    demoNote: 'Démonstration : ce compte est créé sur cet appareil seulement.',
+    demoNote: 'Démonstration : les comptes restent sur cet appareil.',
     welcome: (name: string) => `Bienvenue, ${own(name)}`,
     signedOut: 'Déconnexion réussie',
     why: {

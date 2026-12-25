@@ -65,6 +65,7 @@ const html = `<!doctype html>
 <title>HKEYA</title>
 <meta name="description" content="HKEYA : écouter et raconter des histoires tunisiennes, en derja, en arabe et en français.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="version" content="__VERSION__">
 <meta name="theme-color" content="${palette.blue}">
 <link rel="manifest" href="${base}/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -94,9 +95,6 @@ ${scripts.map((src) => `<script src="${src}" defer></script>`).join('\n')}
 <body><div id="root"></div>${SPLASH}</body>
 </html>
 `;
-write('index.html', html);
-// GitHub Pages rend cette page-ci pour une adresse qu'il ne connaît pas, /story/… par exemple : c'est la même application.
-write('404.html', html);
 // Sans ce fichier, GitHub Pages ignorerait les dossiers qui commencent par un tiret bas.
 write('.nojekyll', '');
 
@@ -108,6 +106,9 @@ const files = walk(OUT)
 const hash = createHash('sha256').update(html);
 for (const file of files) hash.update(file).update(readFileSync(join(OUT, file)));
 const name = `hkeya-${version}-${hash.digest('hex').slice(0, 12)}`;
+write('index.html', html.replace('__VERSION__', name));
+// GitHub Pages rend cette page-ci pour une adresse qu'il ne connaît pas, /story/… par exemple : c'est la même application.
+write('404.html', html.replace('__VERSION__', name));
 // Écrites comme le navigateur les demandera : sinon « [id] » et « %5Bid%5D » passeraient pour deux fichiers différents.
 const list = ['./', ...files.map((file) => `.${new URL(file, 'https://hkeya.app/').pathname}`)];
 const isVoice = (file) => file.endsWith('.mp3');

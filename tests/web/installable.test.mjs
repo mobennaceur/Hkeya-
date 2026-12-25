@@ -65,6 +65,26 @@ const button = (page, name) => page.getByRole('button', { name, exact: typeof na
 /** Couleur de la bande derrière l'heure, sur un téléphone. */
 const band = (page) => page.locator('meta[name=theme-color]').getAttribute('content');
 
+/** Met en ligne une nouvelle version d'un fichier. */
+const release = (name) =>
+  server.altered.set(
+    name,
+    readFileSync(join(server.dir, name), 'utf8').replace(/hkeya-1\.\d+\.\d+-\w+/, 'hkeya-suivante'),
+  );
+/** Ce que devient la prochaine version reçue : « redundant » si elle est écartée, « activated » si elle prend la place. */
+const outcome = (page) =>
+  page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.ready;
+    const next =
+      registration.installing ??
+      (await new Promise((resolve) =>
+        registration.addEventListener('updatefound', () => resolve(registration.installing), { once: true }),
+      ));
+    while (!['redundant', 'activated'].includes(next.state))
+      await new Promise((resolve) => next.addEventListener('statechange', resolve, { once: true }));
+    return next.state;
+  });
+
 describe('version installable', () => {
   it('s’ouvre dans son sous-dossier, à la bonne adresse, et une adresse profonde se recharge', async () => {
     const { page, errors, close } = await phone();
@@ -175,16 +195,17 @@ describe('version installable', () => {
       }, state);
     await page.evaluate(() => (window.sameVisit = true));
     server.asked.length = 0;
-    server.altered.set(
-      'sw.js',
-      readFileSync(join(server.dir, 'sw.js'), 'utf8').replace(/hkeya-1\.\d+\.\d+-\w+/, 'hkeya-suivante'),
-    );
+    release('sw.js');
     const changed = page.evaluate(
       () => new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', () => resolve(true))),
     );
     await button(page, 'Écouter').first().click();
     await button(page, 'Mettre en pause').first().waitFor();
-    // De retour dans l'application : elle demande s'il y a du nouveau.
+    // De retour dans l'application, elle demande s'il y a du nouveau. L'hébergeur rend encore la page d'avant : rien ne change.
+    await look('visible');
+    assert.equal(await outcome(page), 'redundant');
+    assert.equal(await page.evaluate(() => caches.match('./', { cacheName: 'hkeya-suivante' })), undefined);
+    release('index.html');
     await look('visible');
     assert.ok(await changed);
     await look('hidden');

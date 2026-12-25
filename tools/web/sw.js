@@ -29,9 +29,21 @@ async function keep(files, each) {
   if (cut) throw cut.reason;
 }
 
+/** Juste après une mise en ligne, l'hébergeur peut encore rendre la page d'avant : elle chercherait des fichiers disparus. */
+async function samePage() {
+  const cache = await caches.open(KEPT);
+  if ((await (await cache.match(PAGE)).text()).includes(KEPT)) return;
+  await cache.delete(PAGE);
+  throw new Error('la page vient d’une autre version');
+}
+
 self.addEventListener('install', (event) => {
-  // Tout ou rien : une version à moitié reçue ne remplace pas celle qui marche.
-  event.waitUntil(keep(SHELL).then(() => self.skipWaiting()));
+  // Tout ou rien : une version à moitié reçue ne remplace pas celle qui marche. Le navigateur réessaiera.
+  event.waitUntil(
+    keep(SHELL)
+      .then(samePage)
+      .then(() => self.skipWaiting()),
+  );
 });
 
 async function takeOver() {
@@ -68,7 +80,8 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
   // Toute adresse de l'application ouvre la même page : c'est elle qui choisit l'écran.
-  if (request.mode === 'navigate') event.respondWith(caches.match(PAGE).then((page) => page ?? fetch(request)));
+  if (request.mode === 'navigate')
+    event.respondWith(caches.match(PAGE, { cacheName: KEPT }).then((page) => page ?? fetch(request)));
   else event.respondWith(answer(request));
 });
 

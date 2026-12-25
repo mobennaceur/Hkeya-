@@ -7,6 +7,13 @@ export type Install =
 
 export const useInstall = (): Install | null => null;
 
+/** Voix d'exemple déjà gardées par le navigateur, donc audibles sans réseau. Celles de l'application du téléphone le sont toujours. */
+export interface Offline {
+  readonly kept: number;
+  readonly all: number;
+}
+export const useOffline = (): Offline | null => null;
+
 /** La version web se met à jour toute seule ; l'application du téléphone passe par son magasin. */
 export const watchUpdates = (): (() => void) => () => undefined;
 

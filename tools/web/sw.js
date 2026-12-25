@@ -1,32 +1,67 @@
 /*
- * Garde toute l'application sur le téléphone, voix comprises : après une première visite, elle s'ouvre sans réseau.
+ * Garde l'application sur le téléphone : après une première visite, elle s'ouvre sans réseau. Les voix, dix fois plus lourdes
+ * qu'un écran, suivent une à une ; coupé en route, le téléchargement reprend à l'ouverture suivante.
  * Ce que la personne crée n'est pas ici, mais dans la base du navigateur, qu'une nouvelle version ne touche pas.
- * Écrit par tools/web/installable.mjs, qui remplit la version et la liste des fichiers.
+ * Écrit par tools/web/installable.mjs, qui remplit la version et les listes de fichiers.
  */
 const KEPT = '__VERSION__';
-const FILES = JSON.parse('__FILES__');
+const SHELL = JSON.parse('__SHELL__');
+const VOICES = JSON.parse('__VOICES__');
 const PAGE = './';
+/** Ce nom porte l'empreinte de son contenu : le même nom est toujours le même fichier. */
+const STAMPED = /[.-][0-9a-f]{32}\./;
+
+/** Range ce qui manque, quelques fichiers à la fois. Un fichier reçu avec la version d'avant se reprend sans le télécharger. */
+async function keep(files, each) {
+  const cache = await caches.open(KEPT);
+  const missing = [];
+  for (const file of files) if (!(await cache.match(file))) missing.push(file);
+  const work = async () => {
+    for (let file = missing.shift(); file; file = missing.shift()) {
+      const known = STAMPED.test(file) && (await caches.match(file));
+      if (known) await cache.put(file, known);
+      else await cache.add(new Request(file, { cache: 'reload' }));
+      await each?.();
+    }
+  };
+  const ends = await Promise.allSettled([work(), work(), work(), work()]);
+  const cut = ends.find((end) => end.status === 'rejected');
+  if (cut) throw cut.reason;
+}
 
 self.addEventListener('install', (event) => {
-  const fresh = FILES.map((file) => new Request(file, { cache: 'reload' }));
   // Tout ou rien : une version à moitié reçue ne remplace pas celle qui marche.
-  event.waitUntil(
-    caches
-      .open(KEPT)
-      .then((cache) => cache.addAll(fresh))
-      .then(() => self.skipWaiting()),
-  );
+  event.waitUntil(keep(SHELL).then(() => self.skipWaiting()));
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches
-      .keys()
-      .then((names) =>
-        Promise.all(names.filter((n) => n.startsWith('hkeya-') && n !== KEPT).map((n) => caches.delete(n))),
-      )
-      .then(() => self.clients.claim()),
-  );
+async function takeOver() {
+  const cache = await caches.open(KEPT);
+  // Les voix déjà reçues suivent la nouvelle version.
+  for (const file of VOICES) {
+    const known = await caches.match(file);
+    if (known && !(await cache.match(file))) await cache.put(file, known);
+  }
+  const names = await caches.keys();
+  await Promise.all(names.filter((n) => n.startsWith('hkeya-') && n !== KEPT).map((n) => caches.delete(n)));
+  await self.clients.claim();
+}
+self.addEventListener('activate', (event) => event.waitUntil(takeOver()));
+
+/** Dit aux pages ouvertes combien de voix s'écoutent sans réseau. */
+async function tell() {
+  const urls = new Set((await (await caches.open(KEPT)).keys()).map((request) => request.url));
+  const kept = VOICES.filter((file) => urls.has(new URL(file, self.location).href)).length;
+  const pages = await self.clients.matchAll({ includeUncontrolled: true });
+  pages.forEach((page) => page.postMessage({ voices: { kept, all: VOICES.length } }));
+}
+let keeping = null;
+// La page le demande à chaque ouverture, et quand le réseau revient.
+self.addEventListener('message', (event) => {
+  if (event.data !== 'voices') return;
+  keeping ??= keep(VOICES, tell)
+    .catch(() => undefined)
+    .finally(() => (keeping = null));
+  event.waitUntil(tell().then(() => keeping));
 });
 
 self.addEventListener('fetch', (event) => {

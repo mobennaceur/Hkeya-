@@ -400,6 +400,9 @@ export const fr = {
     before:
       'Fais-le avant de raconter : une fois installée, HKEYA a sa propre mémoire. Ce que tu gardes ici n’y passe pas.',
     done: 'HKEYA est installée. Ouvre-la depuis son icône.',
+    offline: 'Écoute sans réseau',
+    offlineReady: 'Prête',
+    offlineKept: (kept: number, all: number) => `${kept} voix sur ${all}`,
   },
 
   settings: {

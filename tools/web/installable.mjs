@@ -110,8 +110,15 @@ for (const file of files) hash.update(file).update(readFileSync(join(OUT, file))
 const name = `hkeya-${version}-${hash.digest('hex').slice(0, 12)}`;
 // Écrites comme le navigateur les demandera : sinon « [id] » et « %5Bid%5D » passeraient pour deux fichiers différents.
 const list = ['./', ...files.map((file) => `.${new URL(file, 'https://hkeya.app/').pathname}`)];
+const isVoice = (file) => file.endsWith('.mp3');
+const [voices, shell] = [list.filter(isVoice), list.filter((file) => !isVoice(file))];
 write(
   'sw.js',
-  readFileSync(root('tools/web/sw.js'), 'utf8').replace('__VERSION__', name).replace('__FILES__', JSON.stringify(list)),
+  readFileSync(root('tools/web/sw.js'), 'utf8')
+    .replace('__VERSION__', name)
+    .replace('__SHELL__', JSON.stringify(shell))
+    .replace('__VOICES__', JSON.stringify(voices)),
 );
-console.log(`${OUT} : ${name}, ${files.length + 1} fichiers gardés sur le téléphone, adresse ${base || '/'}`);
+console.log(
+  `${OUT} : ${name}, ${shell.length} fichiers et ${voices.length} voix gardés sur le téléphone, adresse ${base || '/'}`,
+);

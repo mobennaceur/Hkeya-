@@ -9,7 +9,7 @@ import { Wordmark } from '@/design-system/brand/Logo';
 import { space, type TextScale } from '@/design-system/tokens';
 import { useIsMember, useSession } from '@/features/auth/session';
 import { useInboxSettings, useSaveInboxSettings } from '@/features/inbox/queries';
-import { InstallRow } from '@/features/install/components/InstallCard';
+import { InstallRow, OfflineRow } from '@/features/install/components/InstallCard';
 import { type Appearance, usePreferences } from '@/features/preferences/store';
 import { useDrafts } from '@/features/record/drafts';
 import { resetDemo } from '@/features/settings/resetDemo';
@@ -101,6 +101,7 @@ function Listening() {
         options={LANGS.map((value) => ({ value, title: t.langs[value] }))}
       />
       <SwitchRow title={t.player.autoNext} value={autoNext} onChange={(on) => set({ autoNext: on })} />
+      <OfflineRow />
     </Section>
   );
 }

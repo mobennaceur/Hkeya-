@@ -1,7 +1,7 @@
 import { useIsRestoring } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { useFonts } from 'expo-font';
-import { type ErrorBoundaryProps, LocaleProvider, Stack } from 'expo-router';
+import { type ErrorBoundaryProps, LocaleProvider, Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, useState, useSyncExternalStore } from 'react';
@@ -11,7 +11,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Button, EmptyState, Screen, ToastHost } from '@/design-system/components';
 import { BlankDoor } from '@/design-system/door/Door';
 import { useReducedMotion } from '@/design-system/motion';
-import { ThemeProvider } from '@/design-system/theme';
+import { ThemeProvider, useColors } from '@/design-system/theme';
+import { playerColors } from '@/design-system/tokens';
 import { watchSession } from '@/features/auth/session';
 import { player } from '@/features/player/store';
 import { liftSplash, paintBrowser, watchUpdates } from '@/features/install/install';
@@ -80,7 +81,6 @@ export default function RootLayout() {
       document.documentElement.lang = tag;
       document.documentElement.dir = direction;
     }
-    paintBrowser(colors.background);
   }, [colors, direction, tag]);
 
   if (!ready) return null;
@@ -89,6 +89,7 @@ export default function RootLayout() {
       <PersistQueryClientProvider client={queryClient} persistOptions={PERSIST}>
         <SessionWatcher />
         <ThemeProvider colors={colors}>
+          <BrowserBar />
           <LocaleProvider direction={direction}>
             <View {...directionProps(direction)} style={{ flex: 1, direction, backgroundColor: colors.background }}>
               <Stack
@@ -120,6 +121,14 @@ export default function RootLayout() {
       </PersistQueryClientProvider>
     </GestureHandlerRootView>
   );
+}
+
+/** Dans un navigateur, la bande derrière l'heure prend la couleur de l'écran : bleue dans le lecteur, claire ou sombre ailleurs. */
+function BrowserBar() {
+  const colors = useColors();
+  const inPlayer = usePathname() === '/player';
+  useEffect(() => paintBrowser((inPlayer ? playerColors : colors).background), [colors, inPlayer]);
+  return null;
 }
 
 /** Attend que le cache du disque soit relu : une session finie doit pouvoir l'effacer, pas se faire doubler par lui. */

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 import { usePlayer } from '@/features/player/store';
 
-import type { Install } from './install';
+import type { Install, Offline } from './install';
 
 interface InstallPrompt extends Event {
   prompt(): Promise<{ outcome: 'accepted' | 'dismissed' }>;
@@ -64,6 +64,23 @@ const current = () => (cached === undefined ? (cached = read()) : cached);
 
 export const useInstall = (): Install | null => useSyncExternalStore(subscribe, current, () => null);
 
+let offline: Offline | null = null;
+const offlineReaders = new Set<() => void>();
+const told = ({ data }: MessageEvent<{ voices?: Offline } | null>) => {
+  if (!data?.voices) return;
+  offline = data.voices;
+  offlineReaders.forEach((notify) => notify());
+};
+export const useOffline = (): Offline | null =>
+  useSyncExternalStore(
+    (notify) => {
+      offlineReaders.add(notify);
+      return () => offlineReaders.delete(notify);
+    },
+    () => offline,
+    () => null,
+  );
+
 /** Écrans où recharger la page ne coûte rien à personne : ni saisie, ni prise de voix. */
 const CALM = /^\/?(explore|wall|profile|notifications|following|story\/[^/]+|teller\/[^/]+)?\/?$/;
 
@@ -76,6 +93,8 @@ export function watchUpdates(): () => void {
   if (!page.hkeyaInstallable || !worker) return () => undefined;
   const base = process.env.EXPO_BASE_URL ?? '';
   let waiting = false;
+  // À redire à chaque ouverture : le navigateur coupe un long téléchargement quand on change d'application.
+  const keepVoices = () => void worker.ready.then((registration) => registration.active?.postMessage('voices'));
   const arrived = () => {
     waiting = true;
   };
@@ -90,9 +109,16 @@ export function watchUpdates(): () => void {
   };
   // Sans version précédente, il n'y a rien à remplacer : la page vient du réseau, elle est à jour.
   if (worker.controller) worker.addEventListener('controllerchange', arrived);
+  worker.addEventListener('controllerchange', keepVoices);
+  worker.addEventListener('message', told);
+  addEventListener('online', keepVoices);
   document.addEventListener('visibilitychange', turned);
+  keepVoices();
   return () => {
     worker.removeEventListener('controllerchange', arrived);
+    worker.removeEventListener('controllerchange', keepVoices);
+    worker.removeEventListener('message', told);
+    removeEventListener('online', keepVoices);
     document.removeEventListener('visibilitychange', turned);
   };
 }

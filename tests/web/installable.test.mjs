@@ -4,11 +4,17 @@
  *   npm run export:pages && npm run test:pages
  */
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 
 import { launch, servePages } from './navigateur.mjs';
+
+/** Les voix, telles que le serveur d'essai les nomme. */
+const voiceFiles = (dir) =>
+  readdirSync(dir, { recursive: true })
+    .map(String)
+    .filter((name) => name.endsWith('.mp3'));
 
 const IPHONE =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1';
@@ -32,20 +38,32 @@ async function phone({ onboarded = true, ...options } = {}) {
       (value) => localStorage.getItem('hkeya.preferences') ?? localStorage.setItem('hkeya.preferences', value),
       PREFERENCES,
     );
+  // Voix gardées par la version la plus récente.
+  await context.addInitScript(() => {
+    window.voices = async () => {
+      const names = (await caches.keys()).filter((name) => name.startsWith('hkeya-'));
+      if (names.length !== 1) return 0;
+      return (await (await caches.open(names[0])).keys()).filter((r) => r.url.endsWith('.mp3')).length;
+    };
+  });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   return { context, page, errors, close: () => context.close() };
 }
-/** La première visite range toute l'application sur le téléphone. */
-const kept = (page) =>
-  page.evaluate(async () => {
+/** La première visite range toute l'application sur le téléphone, puis les voix une à une. */
+const kept = async (page) => {
+  await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller)
       await new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', resolve));
   });
+  await page.waitForFunction(async () => (await window.voices()) === 12);
+};
 const button = (page, name) => page.getByRole('button', { name, exact: typeof name === 'string' });
+/** Couleur de la bande derrière l'heure, sur un téléphone. */
+const band = (page) => page.locator('meta[name=theme-color]').getAttribute('content');
 
 describe('version installable', () => {
   it('s’ouvre dans son sous-dossier, à la bonne adresse, et une adresse profonde se recharge', async () => {
@@ -60,7 +78,7 @@ describe('version installable', () => {
     await page.getByRole('tab', { name: 'Explorer' }).click();
     await page.waitForURL(`${server.url}/explore`);
     assert.equal(await page.locator('#splash').count(), 0);
-    assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'), '#F8F5EF');
+    assert.equal(await band(page), '#F8F5EF');
     assert.deepEqual(errors, []);
     await close();
   });
@@ -97,6 +115,8 @@ describe('version installable', () => {
     await button(page, 'Écouter').first().click();
     await button(page, /^Ouvrir le lecteur/).click();
     const position = () => page.getByRole('slider').getAttribute('aria-valuenow').then(Number);
+    await page.getByRole('slider').waitFor();
+    assert.equal(await band(page), '#173D52');
     await page.waitForFunction(
       () => Number(document.querySelector('[role=slider]')?.getAttribute('aria-valuenow')) > 1200,
     );
@@ -107,6 +127,9 @@ describe('version installable', () => {
       () => Number(document.querySelector('[role=slider]')?.getAttribute('aria-valuenow')) > 31_000,
     );
     assert.ok((await position()) < 45_000);
+    await button(page, 'Fermer').click();
+    await page.waitForURL(`${server.url}/story/demo-harissa`);
+    assert.equal(await band(page), '#F8F5EF');
     assert.deepEqual(errors, []);
     await close();
   });
@@ -151,6 +174,7 @@ describe('version installable', () => {
         document.dispatchEvent(new Event('visibilitychange'));
       }, state);
     await page.evaluate(() => (window.sameVisit = true));
+    server.asked.length = 0;
     server.altered.set(
       'sw.js',
       readFileSync(join(server.dir, 'sw.js'), 'utf8').replace(/hkeya-1\.\d+\.\d+-\w+/, 'hkeya-suivante'),
@@ -171,7 +195,34 @@ describe('version installable', () => {
     await Promise.all([page.waitForEvent('load'), look('hidden')]);
     assert.equal(await page.evaluate(() => window.sameVisit), undefined);
     assert.deepEqual(await page.evaluate(() => caches.keys()), ['hkeya-suivante']);
+    // Ce qui n'a pas changé ne se télécharge pas une seconde fois : ni les voix, ni les écrans.
+    await kept(page);
+    assert.ok(server.asked.includes('sw.js') && server.asked.includes('index.html'));
+    assert.deepEqual(
+      server.asked.filter((name) => /[.-][0-9a-f]{32}\./.test(name)),
+      [],
+    );
     server.altered.clear();
+    await close();
+  });
+});
+
+describe('garder les voix', () => {
+  it('coupé en route, le téléchargement reprend à l’ouverture suivante, et les paramètres disent où il en est', async () => {
+    const lost = voiceFiles(server.dir).slice(0, 5);
+    // La coupure : cinq voix ne répondent plus.
+    lost.forEach((name) => server.altered.set(name, null));
+    const { page, close } = await phone();
+    await page.goto(`${server.url}/settings`);
+    const row = page.getByText('Écoute sans réseau');
+    await row.waitFor();
+    await page.waitForFunction(async () => (await window.voices()) > 0);
+    await page.getByText(/^\d+ voix sur 12$/).waitFor();
+    assert.equal(await page.getByText('Prête', { exact: true }).count(), 0);
+    server.altered.clear();
+    await page.reload();
+    await page.getByText('Prête', { exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => window.voices()), 12);
     await close();
   });
 });

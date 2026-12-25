@@ -407,6 +407,9 @@ export const ar: Messages = {
     stepOpen: 'افتح التطبيق من أيقونته.',
     before: 'ثبّته قبل أن تروي: للتطبيق المثبّت ذاكرة خاصّة به، وما تحفظه هنا لا ينتقل إليه.',
     done: 'ثُبّت التطبيق. افتحه من أيقونته.',
+    offline: 'الاستماع من دون شبكة',
+    offlineReady: 'جاهز',
+    offlineKept: (kept, all) => `${kept} من ${all}`,
   },
 
   settings: {

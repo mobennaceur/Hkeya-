@@ -1,6 +1,7 @@
 /** Outils des essais dans un vrai navigateur : sert la version web exportée et pilote le Chrome installé sur la machine. */
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { createServer as createSecureServer } from 'node:https';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -55,23 +56,31 @@ export async function serveDist() {
   return { url: await listen(server), close: () => stop(server) };
 }
 
-/** Comme GitHub Pages : un sous-dossier, et une page 404 pour toute adresse qui n'est pas un fichier. `alter` change ce qui part. */
-export async function servePages(base = process.env.HKEYA_BASE_URL ?? '/Hkeya-', port = 0) {
+/**
+ * Comme GitHub Pages : un sous-dossier, et une page 404 pour toute adresse qui n'est pas un fichier.
+ * `altered` change ce qui part, `asked` retient ce qui est demandé. `tls` : une clé et un certificat, pour répondre en https.
+ */
+export async function servePages(base = process.env.HKEYA_BASE_URL ?? '/Hkeya-', port = 0, tls = undefined) {
   const dir = fileURLToPath(new URL('../../dist-pages/', import.meta.url));
   if (!existsSync(join(dir, 'sw.js')))
     throw new Error('Version installable absente : lancer d’abord « npm run export:pages ».');
   const altered = new Map();
-  const server = createServer((req, res) => {
+  const asked = [];
+  const answer = (req, res) => {
     const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (path === base) return res.writeHead(301, { location: `${base}/` }).end();
     const name = normalize(path.slice(base.length + 1) || 'index.html');
+    asked.push(name);
+    // `null` : un fichier qui ne vient plus, comme sur un réseau coupé.
+    if (altered.has(name) && altered.get(name) === null) return req.socket.destroy();
     if (altered.has(name)) return res.writeHead(200, { 'content-type': TYPES[extname(name)] }).end(altered.get(name));
     const file = join(dir, name);
     const found =
       path.startsWith(`${base}/`) && file.startsWith(dir) && existsSync(file) && !statSync(file).isDirectory();
     send(req, res, found ? file : join(dir, '404.html'), found ? 200 : 404);
-  });
-  return { url: `${await listen(server, port)}${base}`, dir, altered, close: () => stop(server) };
+  };
+  const server = tls ? createSecureServer(tls, answer) : createServer(answer);
+  return { url: `${await listen(server, port)}${base}`, dir, altered, asked, server, close: () => stop(server) };
 }
 
 /** Chrome réel : lui seul lit le MP3 et l'AAC. Son micro est remplacé par un bip continu. */

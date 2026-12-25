@@ -146,11 +146,13 @@ it('la version installable s’ouvre, se lit et se parcourt une fois le serveur 
   const pages = await servePages();
   try {
     await visit(`${pages.url}/`);
-    await until('tout est gardé', () => run(`() => !!navigator.serviceWorker?.controller`), 30);
+    await until('l’application est gardée', () => run(`() => !!navigator.serviceWorker?.controller`), 30);
     await press('Continuer');
     await press('Passer');
     await press('Commencer à écouter');
     await see('Raconter');
+    await visit(`${pages.url}/settings`);
+    await until('les voix sont gardées', () => run(`() => document.body.innerText.includes('Prête')`), 30);
   } finally {
     pages.close();
   }

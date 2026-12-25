@@ -10,7 +10,7 @@ import { radius, space } from '@/design-system/tokens';
 import { usePreferences } from '@/features/preferences/store';
 import { useI18n } from '@/i18n';
 
-import { type Install, useInstall } from '../install';
+import { type Install, useInstall, useOffline } from '../install';
 
 /** Sur l'accueil de la version web, tant qu'elle s'ouvre dans un navigateur. */
 export function InstallCard({ style }: { style?: StyleProp<ViewStyle> }) {
@@ -70,6 +70,17 @@ export function InstallRow() {
     <InstallSheet install={install}>
       {(start) => <Row title={t.install.title} hint={t.install.cardHint} onPress={start} />}
     </InstallSheet>
+  );
+}
+
+/** Dit si l'on peut partir sans réseau. Rien dans l'application du téléphone, où les voix sont livrées avec elle. */
+export function OfflineRow() {
+  const { t } = useI18n();
+  const offline = useOffline();
+  if (!offline) return null;
+  const { kept, all } = offline;
+  return (
+    <Row title={t.install.offline} value={kept < all ? t.install.offlineKept(kept, all) : t.install.offlineReady} />
   );
 }
 

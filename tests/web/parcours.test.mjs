@@ -167,6 +167,29 @@ describe('parcours', () => {
     await close();
   });
 
+  it('un son qui ne vient pas par morceaux, refusé ou sans réponse, se demande d’un bloc', async () => {
+    for (const treat of [(route) => route.abort(), () => undefined]) {
+      const { page, open, close } = await device(browser, server.url);
+      let blocks = 0;
+      await page.route('**/*.mp3', (route) => {
+        if (route.request().headers().range) return treat(route);
+        blocks++;
+        return route.continue();
+      });
+      await open('/story/demo-harissa');
+      await button(page, 'Écouter').first().click();
+      await button(page, /^Ouvrir le lecteur/).click();
+      await page.waitForFunction(
+        () => Number(document.querySelector('[role=slider]')?.getAttribute('aria-valuenow')) > 1000,
+        undefined,
+        { timeout: 15_000 },
+      );
+      assert.equal(blocks, 1);
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
+      await close();
+    }
+  });
+
   it('reprend une histoire commencée depuis n’importe quelle liste', async () => {
     const { page, open, close } = await device(browser, server.url);
     await open('/story/demo-elyssa');

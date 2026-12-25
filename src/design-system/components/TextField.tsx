@@ -57,7 +57,10 @@ export function TextField({
     <View style={styles.wrap}>
       {labelHidden ? null : (
         <View style={styles.labelRow}>
-          <Text variant="label">{label}</Text>
+          {/* Le champ porte déjà ce nom : un lecteur d'écran ne doit pas l'entendre deux fois. */}
+          <Text variant="label" aria-hidden>
+            {label}
+          </Text>
           {counter ? (
             <Text variant="small" color="textFaint">
               {counter}

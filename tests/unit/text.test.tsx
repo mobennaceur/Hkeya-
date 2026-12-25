@@ -3,6 +3,7 @@ import { I18nManager, Platform, StyleSheet, type TextStyle } from 'react-native'
 
 import { SwitchRow } from '@/design-system/components/Rows';
 import { Text } from '@/design-system/components/Text';
+import { TextField } from '@/design-system/components/TextField';
 import { usePreferences } from '@/features/preferences/store';
 
 const styleOf = (text: string): TextStyle => StyleSheet.flatten(screen.getByText(text).props.style as TextStyle) ?? {};
@@ -69,4 +70,18 @@ describe('interrupteur', () => {
     await render(<SwitchRow title="Suite" value onChange={() => undefined} />);
     expect(flipped()).toBe(expected);
   });
+});
+
+it('un lecteur d’écran n’entend qu’une fois le nom d’un champ ou d’un interrupteur', async () => {
+  await render(
+    <>
+      <TextField label="Titre" value="" onChangeText={() => undefined} />
+      <SwitchRow title="Suite" value onChange={() => undefined} />
+    </>,
+  );
+  for (const name of ['Titre', 'Suite']) {
+    expect(screen.queryByText(name, { includeHiddenElements: false })).toBeNull();
+    expect(screen.getByText(name, { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.getByLabelText(name)).toBeOnTheScreen();
+  }
 });

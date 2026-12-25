@@ -20,10 +20,12 @@ interface RowProps {
   onPress?: () => void;
   /** Remplace le chevron ; `null` pour une action qui ne mène à aucun écran. */
   trailing?: ReactNode;
+  /** La commande de droite porte déjà le titre : un lecteur d'écran ne doit pas l'entendre deux fois. */
+  titleSpoken?: boolean;
 }
 
 /** Ligne de réglage ou de menu. Le chevron n'apparaît que si la ligne mène quelque part. */
-export function Row({ title, hint, value, icon, color = 'text', onPress, trailing }: RowProps) {
+export function Row({ title, hint, value, icon, color = 'text', onPress, trailing, titleSpoken }: RowProps) {
   const styles = useStyles();
   const colors = useColors();
   const { join } = useI18n();
@@ -31,7 +33,7 @@ export function Row({ title, hint, value, icon, color = 'text', onPress, trailin
     <>
       {icon ? <Icon name={icon} size={22} color={colors[color]} /> : null}
       <View style={styles.words}>
-        <Text variant="label" color={color}>
+        <Text variant="label" color={color} aria-hidden={titleSpoken}>
           {title}
         </Text>
         {hint ? (
@@ -81,6 +83,7 @@ export function SwitchRow({
     <Row
       title={title}
       hint={hint}
+      titleSpoken
       trailing={
         <Switch
           style={mirrored ? { transform: [{ scaleX: -1 }] } : undefined}

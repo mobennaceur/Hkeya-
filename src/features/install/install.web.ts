@@ -66,9 +66,10 @@ export const useInstall = (): Install | null => useSyncExternalStore(subscribe, 
 
 let offline: Offline | null = null;
 const offlineReaders = new Set<() => void>();
-const told = ({ data }: MessageEvent<{ voices?: Offline } | null>) => {
+const told = ({ data }: MessageEvent<{ voices?: Omit<Offline, 'proven'> } | null>) => {
   if (!data?.voices) return;
-  offline = data.voices;
+  // Après une première visite trop courte, un iPhone oublie parfois qu'il garde la page. On ne promet que ce qu'on a vu.
+  offline = { ...data.voices, proven: !!navigator.serviceWorker.controller };
   offlineReaders.forEach((notify) => notify());
 };
 export const useOffline = (): Offline | null =>

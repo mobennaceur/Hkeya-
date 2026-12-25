@@ -410,6 +410,7 @@ export const ar: Messages = {
     offline: 'الاستماع من دون شبكة',
     offlineReady: 'جاهز',
     offlineKept: (kept, all) => `${kept} من ${all}`,
+    offlineReopen: 'جاهز تقريبًا. أغلق التطبيق، ثمّ افتحه مرّة وأنت متّصل بالشبكة.',
   },
 
   settings: {

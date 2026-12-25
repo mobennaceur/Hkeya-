@@ -11,6 +11,8 @@ export const useInstall = (): Install | null => null;
 export interface Offline {
   readonly kept: number;
   readonly all: number;
+  /** Cette ouverture est déjà venue du téléphone lui-même : la prochaine le pourra aussi, réseau ou pas. */
+  readonly proven: boolean;
 }
 export const useOffline = (): Offline | null => null;
 

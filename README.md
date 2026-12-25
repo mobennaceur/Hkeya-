@@ -8,7 +8,7 @@ Chaque histoire a son carreau de céramique, qui se peint pendant l'écoute et s
 
 ## L'installer sur un téléphone
 
-- **iPhone, sans App Store.** Ouvre https://mobennaceur.github.io/Hkeya-/ dans Safari et touche « Installer HKEYA ». L'application montre les gestes à faire, avec les mots de ton téléphone. Elle s'ouvre ensuite depuis son icône, et ses douze histoires s'écoutent sans réseau.
+- **iPhone, sans App Store.** Ouvre https://mobennaceur.github.io/Hkeya-/ dans Safari et touche « Installer HKEYA ». L'application montre les gestes à faire, avec les mots de ton téléphone. Elle s'ouvre ensuite depuis son icône, et ses douze histoires s'écoutent sans réseau : Paramètres, « Écoute sans réseau », dit quand c'est prêt.
 - **Android.** Ouvre [HKEYA.apk](https://github.com/mobennaceur/Hkeya-/releases/download/android/HKEYA.apk) depuis le téléphone et accepte l'installation. C'est l'application native, signée avec une clé d'essai. L'adresse ci-dessus marche aussi, dans Chrome.
 - **Ordinateur.** La même adresse, dans Chrome ou Edge.
 

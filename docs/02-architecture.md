@@ -70,7 +70,8 @@ La même application s'installe depuis un navigateur, sans magasin. `npm run exp
 
 - À la première visite, l'application et ses polices sont gardées sur le téléphone, environ 4 Mo. Ses douze voix suivent, environ 5 Mo. Elle s'ouvre ensuite sans réseau, et une voix se lit en entier.
 - Un téléphone coupe volontiers un long téléchargement quand on change d'application. Ce qui manque est redemandé à l'ouverture suivante et au retour du réseau. Les paramètres disent combien de voix s'écoutent déjà sans réseau.
-- Un lecteur audio demande le son par morceaux. Le service worker répond par morceaux lui aussi : Safari refuse sinon de lire.
+- Après une première visite très courte, un iPhone oublie parfois que l'application est gardée chez lui, et la prochaine ouverture repasse par le réseau. « Prête » ne s'affiche donc que si l'ouverture en cours est venue du téléphone lui-même. Avant cela, les paramètres demandent de rouvrir HKEYA une fois avec du réseau.
+- Un lecteur audio demande le son par morceaux. Le service worker répond par morceaux lui aussi : Safari refuse sinon de lire. Un son dont rien n'est venu en six secondes est demandé d'un bloc.
 - Une nouvelle version se télécharge en silence et prend la place de l'ancienne quand on quitte l'application des yeux, jamais pendant une écoute ou un enregistrement. Le nom d'un fichier porte l'empreinte de son contenu : ce qui n'a pas changé n'est pas téléchargé de nouveau. La page porte le nom de sa version : si l'hébergeur rend encore celle d'avant, la nouvelle version attend.
 - Safari ne sait pas proposer l'installation. `src/features/install` montre alors les gestes à faire, avec les mots des menus du téléphone. Android et les ordinateurs ont un vrai bouton.
 

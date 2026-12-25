@@ -375,6 +375,7 @@ export const tn: Messages = {
     offline: 'السمع بلاش ريزو',
     offlineReady: 'حاضر',
     offlineKept: (kept, all) => `${kept} من ${all}`,
+    offlineReopen: 'قريب يحضر. سكّر التطبيقة، وعاود حلّها مرّة والريزو موجود.',
   },
 
   settings: {

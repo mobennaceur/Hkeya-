@@ -403,6 +403,7 @@ export const fr = {
     offline: 'Écoute sans réseau',
     offlineReady: 'Prête',
     offlineKept: (kept: number, all: number) => `${kept} voix sur ${all}`,
+    offlineReopen: 'Presque prête. Ferme HKEYA, puis rouvre-la une fois avec du réseau.',
   },
 
   settings: {

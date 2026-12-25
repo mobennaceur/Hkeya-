@@ -11,22 +11,29 @@ const PAGE = './';
 /** Ce nom porte l'empreinte de son contenu : le même nom est toujours le même fichier. */
 const STAMPED = /[.-][0-9a-f]{32}\./;
 
-/** Range ce qui manque, quelques fichiers à la fois. Un fichier reçu avec la version d'avant se reprend sans le télécharger. */
+/**
+ * Range ce qui manque, quelques fichiers à la fois. Un fichier reçu avec la version d'avant se reprend sans le télécharger.
+ * Un fichier qui ne vient pas n'arrête pas les autres : c'est autant de moins à demander la prochaine fois.
+ */
 async function keep(files, each) {
   const cache = await caches.open(KEPT);
   const missing = [];
   for (const file of files) if (!(await cache.match(file))) missing.push(file);
+  let failure;
   const work = async () => {
     for (let file = missing.shift(); file; file = missing.shift()) {
-      const known = STAMPED.test(file) && (await caches.match(file));
-      if (known) await cache.put(file, known);
-      else await cache.add(new Request(file, { cache: 'reload' }));
-      await each?.();
+      try {
+        const known = STAMPED.test(file) && (await caches.match(file));
+        if (known) await cache.put(file, known);
+        else await cache.add(new Request(file, { cache: 'reload' }));
+        await each?.();
+      } catch (error) {
+        failure = error;
+      }
     }
   };
-  const ends = await Promise.allSettled([work(), work(), work(), work()]);
-  const cut = ends.find((end) => end.status === 'rejected');
-  if (cut) throw cut.reason;
+  await Promise.all([work(), work(), work(), work()]);
+  if (failure) throw failure;
 }
 
 /** Juste après une mise en ligne, l'hébergeur peut encore rendre la page d'avant : elle chercherait des fichiers disparus. */
@@ -55,7 +62,8 @@ async function takeOver() {
   }
   const names = await caches.keys();
   await Promise.all(names.filter((n) => n.startsWith('hkeya-') && n !== KEPT).map((n) => caches.delete(n)));
-  await self.clients.claim();
+  // La page de la première visite n'est pas reprise en main : elle garde son chemin direct vers le réseau, et l'application sait
+  // reconnaître une ouverture venue d'ici.
 }
 self.addEventListener('activate', (event) => event.waitUntil(takeOver()));
 

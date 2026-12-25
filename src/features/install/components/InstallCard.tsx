@@ -78,10 +78,10 @@ export function OfflineRow() {
   const { t } = useI18n();
   const offline = useOffline();
   if (!offline) return null;
-  const { kept, all } = offline;
-  return (
-    <Row title={t.install.offline} value={kept < all ? t.install.offlineKept(kept, all) : t.install.offlineReady} />
-  );
+  const { kept, all, proven } = offline;
+  if (kept < all) return <Row title={t.install.offline} value={t.install.offlineKept(kept, all)} />;
+  if (!proven) return <Row title={t.install.offline} hint={t.install.offlineReopen} />;
+  return <Row title={t.install.offline} value={t.install.offlineReady} />;
 }
 
 interface InstallSheetProps {

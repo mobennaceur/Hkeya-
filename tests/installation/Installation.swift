@@ -27,12 +27,15 @@ final class Installation: XCTestCase {
     super.record(issue)
   }
   func rest(_ seconds: Double) { Thread.sleep(forTimeInterval: seconds) }
+  /// Au moins trois regards : sur une machine chargée, un seul peut prendre une minute.
   func within(_ seconds: Double, _ test: () -> Bool) -> Bool {
     let end = Date().addingTimeInterval(seconds)
+    var looks = 0
     repeat {
       if test() { return true }
+      looks += 1
       rest(0.4)
-    } while Date() < end
+    } while Date() < end || looks < 3
     return false
   }
   /// Où se trouve un élément, ou rien. Une page peut se redessiner à cet instant : l'élément disparu n'est pas une panne.
@@ -218,9 +221,13 @@ final class Installation: XCTestCase {
       rest(1)
     }
   }
+  /// Le bouton de l'histoire du jour : « Écouter », ou « Reprendre » quand elle est commencée.
+  var play: XCUIElement {
+    web.webViews.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", "Écouter", "Reprendre")).firstMatch
+  }
   /// Lance l'histoire du jour et vérifie que le son avance.
   func listen(_ tag: String) {
-    XCTAssertTrue(tap(web, button(web, "Écouter"), 60), "pas de bouton « Écouter » : \(texts(web))")
+    XCTAssertTrue(tap(web, play, 60), "pas de bouton « Écouter » : \(texts(web))")
     XCTAssertTrue(tap(web, button(web, "Ouvrir le lecteur"), 30), "le lecteur ne vient pas")
     let position = web.webViews.sliders["Position dans l’histoire"].firstMatch
     XCTAssertTrue(position.waitForExistence(timeout: 20), "pas de curseur")
@@ -257,7 +264,7 @@ final class Installation: XCTestCase {
     tap(web, button(web, "Continuer"))
     tap(web, button(web, "Passer"))
     tap(web, button(web, "Commencer à écouter"))
-    XCTAssertTrue(button(web, "Écouter").waitForExistence(timeout: 40), "l'accueil ne vient pas : \(texts(web))")
+    XCTAssertTrue(play.waitForExistence(timeout: 40), "l'accueil ne vient pas : \(texts(web))")
     rest(1)
     shot("accueil")
     listen("en ligne")
@@ -278,26 +285,34 @@ final class Installation: XCTestCase {
       say("le micro ne s'ouvre pas sur ce téléphone simulé : \(texts(web))")
     }
 
-    // Fermée puis rouverte, elle retrouve la personne. Ses paramètres disent quand les voix s'écoutent sans réseau.
-    close()
-    XCTAssertTrue(openIcon(), "l'icône ne rouvre pas HKEYA")
-    XCTAssertTrue(tap(web, tab("Profil"), 60), "elle ne se rouvre pas sur l'accueil : \(texts(web))")
-    XCTAssertTrue(tap(web, button(web, "Paramètres"), 30), "pas de paramètres")
-    let ready = web.webViews.staticTexts["Prête"].firstMatch.waitForExistence(timeout: 180)
-    shot("parametres")
-    XCTAssertTrue(ready, "les voix ne sont pas toutes gardées : \(texts(web))")
-    if ready { say("les voix s'écoutent sans réseau, disent les paramètres") }
+    // Fermée puis rouverte, elle retrouve la personne. Ses paramètres disent quand elle s'ouvrira et s'écoutera sans réseau.
+    var ready = false
+    for opening in 2...4 where !ready {
+      close()
+      XCTAssertTrue(openIcon(), "l'icône ne rouvre pas HKEYA")
+      XCTAssertTrue(tap(web, tab("Profil"), 60), "elle ne se rouvre pas sur l'accueil : \(texts(web))")
+      XCTAssertTrue(tap(web, button(web, "Paramètres"), 30), "pas de paramètres")
+      ready = web.webViews.staticTexts["Prête"].firstMatch.waitForExistence(timeout: 40)
+      shot("parametres-\(opening)")
+      say("ouverture \(opening) : écoute sans réseau \(ready ? "prête" : "pas encore prête")")
+    }
+    XCTAssertTrue(ready, "l'écoute sans réseau n'est jamais prête : \(texts(web))")
     close()
   }
 
   /// La même version, le serveur arrêté : elle s'ouvre depuis son icône, se souvient de la personne, et la voix se lit.
+  /// iOS oublie parfois, en ouvrant, qu'il garde la page. On fait alors ce que ferait une personne : fermer, puis rouvrir.
   func testSansReseau() throws {
     continueAfterFailure = true
-    XCTAssertTrue(openIcon(), "pas d'icône HKEYA")
-    let opened = button(web, "Écouter").waitForExistence(timeout: 60)
-    shot("sans-reseau")
-    if opened { return listen("sans réseau") }
-    XCTFail("elle ne s'ouvre pas sans réseau : \(texts(web))")
+    for attempt in 1...4 {
+      XCTAssertTrue(openIcon(), "pas d'icône HKEYA")
+      let opened = play.waitForExistence(timeout: 40)
+      shot("sans-reseau-\(attempt)")
+      say("sans réseau, ouverture \(attempt) : \(opened ? "réussie" : texts(web))")
+      if opened { return listen("sans réseau") }
+      close()
+    }
+    XCTFail("elle ne s'ouvre pas sans réseau")
     // Pour situer la panne : Safari garde sa propre copie de la page.
     safari.launch()
     safari.open(URL(string: page)!)

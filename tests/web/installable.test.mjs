@@ -53,14 +53,14 @@ async function phone({ onboarded = true, ...options } = {}) {
   return { context, page, errors, close: () => context.close() };
 }
 /** La première visite range toute l'application sur le téléphone, puis les voix une à une. */
-const kept = async (page) => {
-  await page.evaluate(async () => {
+const kept = (page, count = 12) =>
+  page.evaluate(async (wanted) => {
     await navigator.serviceWorker.ready;
-    if (!navigator.serviceWorker.controller)
-      await new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', resolve));
-  });
-  await page.waitForFunction(async () => (await window.voices()) === 12);
-};
+    for (let tries = 0; (await window.voices()) < wanted; tries++) {
+      if (tries > 400) throw new Error(`il manque des voix : ${await window.voices()} sur ${wanted}`);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  }, count);
 const button = (page, name) => page.getByRole('button', { name, exact: typeof name === 'string' });
 /** Couleur de la bande derrière l'heure, sur un téléphone. */
 const band = (page) => page.locator('meta[name=theme-color]').getAttribute('content');
@@ -158,6 +158,7 @@ describe('version installable', () => {
     const { page, close } = await phone();
     await page.goto(`${server.url}/`);
     await kept(page);
+    await page.reload();
     const answers = await page.evaluate(async () => {
       const [cache] = await caches.keys();
       const voice = (await (await caches.open(cache)).keys()).map((r) => r.url).find((url) => url.endsWith('.mp3'));
@@ -237,13 +238,24 @@ describe('garder les voix', () => {
     await page.goto(`${server.url}/settings`);
     const row = page.getByText('Écoute sans réseau');
     await row.waitFor();
-    await page.waitForFunction(async () => (await window.voices()) > 0);
-    await page.getByText(/^\d+ voix sur 12$/).waitFor();
+    await kept(page, 7);
+    await page.getByText('7 voix sur 12', { exact: true }).waitFor();
     assert.equal(await page.getByText('Prête', { exact: true }).count(), 0);
     server.altered.clear();
     await page.reload();
     await page.getByText('Prête', { exact: true }).waitFor();
     assert.equal(await page.evaluate(() => window.voices()), 12);
+    await close();
+  });
+
+  it('« Prête » ne se lit qu’après une ouverture vraiment venue du téléphone', async () => {
+    const { page, close } = await phone();
+    await page.goto(`${server.url}/settings`);
+    await kept(page);
+    await page.getByText('Presque prête. Ferme HKEYA, puis rouvre-la une fois avec du réseau.').waitFor();
+    assert.equal(await page.getByText('Prête', { exact: true }).count(), 0);
+    await page.reload();
+    await page.getByText('Prête', { exact: true }).waitFor();
     await close();
   });
 });

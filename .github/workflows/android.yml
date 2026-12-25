@@ -5,7 +5,24 @@ name: Application Android
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md']
+    # Ce qui ne change pas l'application installée ne relance pas une heure de travail.
+    paths-ignore:
+      [
+        '**.md',
+        'assets/launch/**',
+        'tests/unit/**',
+        'tests/screens/**',
+        'tests/backend/**',
+        'tests/web/**',
+        'supabase/**',
+        'tools/backend/**',
+        'tools/web/**',
+        'tests/installation/**',
+        '.github/workflows/installation.yml',
+        '.github/workflows/web.yml',
+        '.github/workflows/verifier.yml',
+        '.github/workflows/ios.yml',
+      ]
   workflow_dispatch:
 
 permissions:

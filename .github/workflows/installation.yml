@@ -5,7 +5,22 @@ name: Installation depuis Safari
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md']
+    paths-ignore:
+      [
+        '**.md',
+        'assets/launch/**',
+        'tests/unit/**',
+        'tests/screens/**',
+        'tests/backend/**',
+        'tests/web/**',
+        'supabase/**',
+        'tools/backend/**',
+        'tests/mobile/**',
+        'tools/mobile/**',
+        '.github/workflows/android.yml',
+        '.github/workflows/ios.yml',
+        '.github/workflows/verifier.yml',
+      ]
   workflow_dispatch:
 
 permissions:

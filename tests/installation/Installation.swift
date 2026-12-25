@@ -67,6 +67,8 @@ final class Installation: XCTestCase {
     var round: [CGRect] = []
     let height = safari.frame.height
     func look(_ element: XCUIElementSnapshot) {
+      // Les boutons de la page ne sont pas ceux de Safari.
+      if element.elementType == .webView { return }
       let f = element.frame
       if element.elementType == .button, f.midY > height - 100, f.midY < height - 20, 38...66 ~= f.width, 38...66 ~= f.height {
         round.append(f)
@@ -82,6 +84,13 @@ final class Installation: XCTestCase {
     guard let last = language == "ar" ? round.first : round.last else { return nil }
     return safari.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: last.midX, dy: last.midY))
   }
+  /// Safari montre parfois une astuce par-dessus ses boutons.
+  func closeTip() {
+    let close = safari.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@", "xmark.circle.fill")).firstMatch
+    guard close.waitForExistence(timeout: 4), close.isHittable else { return }
+    close.tap()
+    rest(1)
+  }
   /// Les mots entre guillemets, dans la feuille « Installer HKEYA ».
   func quoted() -> [String] {
     let all = safari.webViews.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: " ")
@@ -90,19 +99,23 @@ final class Installation: XCTestCase {
   }
   /// Ouvre la page, sa feuille d'installation, et suit les étapes jusqu'au dernier bouton.
   func follow() -> XCUIElement? {
-    let open = language == "ar" ? "تثبيت التطبيق" : "Installer HKEYA"
+    // La langue de l'application suit celle du téléphone au premier lancement, puis le choix de la personne.
+    let open = safari.webViews.buttons.matching(
+      NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "Installer HKEYA", "تثبيت التطبيق")
+    ).firstMatch
     for attempt in 1...3 {
       safari.launch()
       safari.open(URL(string: page)!)
-      guard button(safari, open).waitForExistence(timeout: 150) else {
+      guard open.waitForExistence(timeout: 150) else {
         shot("safari-\(attempt)-sans-bouton")
         say("la page ne propose pas l'installation : \(texts(safari))")
         safari.terminate()
         continue
       }
       rest(2)
+      closeTip()
       shot("safari")
-      tap(safari, button(safari, open))
+      tap(safari, open)
       var words: [String] = []
       _ = within(15) {
         words = quoted()

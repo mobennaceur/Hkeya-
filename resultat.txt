@@ -1,0 +1,13 @@
+HKEYA mots affichés : Share, Add to Home Screen, Add
+HKEYA ouverte depuis son icône, cadre (0.0, 0.0, 402.0, 874.0), écran (0.0, 0.0, 402.0, 874.0)
+HKEYA en ligne : le son part en 0 s et passe de 3 à 10 s
+HKEYA le micro ne s'ouvre pas sur ce téléphone simulé : 
+HKEYA ouverture 2 : écoute sans réseau prête
+Test Case '-[InstallationTests.Installation testInstaller]' passed (363.114 seconds).
+HKEYA sans réseau, ouverture 1 : réussie
+HKEYA sans réseau : le son part en 0 s et passe de 13 à 19 s
+Test Case '-[InstallationTests.Installation testSansReseau]' passed (35.637 seconds).
+HKEYA mots affichés : Partager, Sur l’écran d’accueil, Ajouter
+Test Case '-[InstallationTests.Installation testMots]' passed (123.617 seconds).
+HKEYA mots affichés : مشاركة, إضافة إلى الصفحة الرئيسية, إضافة
+Test Case '-[InstallationTests.Installation testMots]' passed (99.992 seconds).

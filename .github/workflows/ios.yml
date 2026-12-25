@@ -20,22 +20,29 @@ defaults:
     shell: bash # un échec au milieu d'un tube arrête le travail
 
 jobs:
-  compiler:
-    runs-on: macos-26-intel # les machines Apple Silicon sont plus rapides, mais souvent toutes prises
+  simulateur:
+    strategy:
+      fail-fast: false
+      # Le même travail sur deux sortes de Mac : les Apple Silicon sont plus rapides, mais souvent toutes prises.
+      matrix: { machine: [macos-26-intel, macos-26] }
+    runs-on: ${{ matrix.machine }}
+    continue-on-error: ${{ matrix.machine == 'macos-26' }}
     timeout-minutes: 150
+    permissions:
+      contents: write # pour la branche des captures
     steps:
       - uses: actions/checkout@v7
-      # Près d'une heure de compilation : on ne la refait que si l'application a changé.
+      # Près d'une heure de compilation sur une machine Intel : on ne la refait que si l'application a changé.
       - uses: actions/cache@v6
         id: deja
         with:
           path: HKEYA.app.tgz
-          key: iphone-${{ hashFiles('package-lock.json', 'app.json', 'app.config.js', 'src/**', 'assets/brand/**', 'assets/fonts/**', 'assets/demo/**', 'assets/locales/**') }}-${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
-      - if: steps.deja.outputs.cache-hit != 'true'
-        uses: actions/setup-node@v7
+          key: iphone-${{ runner.arch }}-${{ hashFiles('package-lock.json', 'app.json', 'app.config.js', 'src/**', 'assets/brand/**', 'assets/fonts/**', 'assets/demo/**', 'assets/locales/**') }}-${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+      - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
-      - if: steps.deja.outputs.cache-hit != 'true'
-        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sort -V | tail -1)" && xcodebuild -version
+      - uses: actions/setup-java@v5 # pour Maestro
+        with: { distribution: temurin, java-version: 17 }
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sort -V | tail -1)" && xcodebuild -version
       - if: steps.deja.outputs.cache-hit != 'true'
         run: npm ci && npx expo prebuild --platform ios
       - name: Compiler
@@ -52,25 +59,8 @@ jobs:
           # Vides, l'application s'ouvre en démonstration et le dit à l'écran.
           EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
           EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
-      - uses: actions/upload-artifact@v7
-        with: { name: hkeya-simulateur-iphone, path: HKEYA.app.tgz, retention-days: 5 }
-
-  essai:
-    needs: compiler
-    runs-on: macos-15-intel # le simulateur y tourne mieux que sur macos-26-intel
-    timeout-minutes: 60
-    permissions:
-      contents: write # pour la branche des captures
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v5 # pour Maestro
-        with: { distribution: temurin, java-version: 17 }
-      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sort -V | tail -1)" && xcodebuild -version
-      - uses: actions/download-artifact@v7
-        with: { name: hkeya-simulateur-iphone }
-      - run: tar xzf HKEYA.app.tgz
       - name: Ouvrir, écouter, raconter
-        run: tools/mobile/essai-ios.sh HKEYA.app construit/captures
+        run: tar xzf HKEYA.app.tgz && tools/mobile/essai-ios.sh HKEYA.app construit/captures
       - name: Garder les captures dans la branche « captures-iphone »
         if: always()
         run: |
@@ -80,4 +70,6 @@ jobs:
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" captures-iphone
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: hkeya-iphone-simule, path: construit/captures }
+        with:
+          name: hkeya-iphone-simule-${{ matrix.machine }}
+          path: construit/captures

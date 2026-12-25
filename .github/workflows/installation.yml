@@ -7,10 +7,6 @@ on:
     branches: [main]
     paths-ignore: ['**.md']
   workflow_dispatch:
-    inputs:
-      machine:
-        description: Machine d'essai
-        default: macos-15-intel
 
 permissions:
   contents: read
@@ -25,8 +21,12 @@ defaults:
 
 jobs:
   safari:
-    # Les machines Apple Silicon sont plus rapides, mais souvent toutes prises. Le simulateur étouffe macos-26-intel.
-    runs-on: ${{ inputs.machine || 'macos-15-intel' }}
+    strategy:
+      fail-fast: false
+      # Les Apple Silicon sont plus rapides, mais souvent toutes prises. Safari étouffe macos-26-intel.
+      matrix: { machine: [macos-15-intel, macos-26] }
+    runs-on: ${{ matrix.machine }}
+    continue-on-error: ${{ matrix.machine == 'macos-26' }}
     timeout-minutes: 90
     permissions:
       contents: write # pour la branche des captures
@@ -50,7 +50,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: hkeya-installation
+          name: hkeya-installation-${{ matrix.machine }}
           path: |
             construit/installation/captures
             construit/installation/*.log

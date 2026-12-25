@@ -20,7 +20,8 @@ import { TellerLine } from '@/features/stories/components/TellerLine';
 import { TileBand } from '@/features/stories/components/TileBand';
 import { useRemoveStory, useStories, useStory } from '@/features/stories/queries';
 import { LOCALES, useAgo, useI18n } from '@/i18n';
-import type { Story } from '@/lib/domain';
+import type { RegionCode, Story } from '@/lib/domain';
+import { normalize } from '@/lib/search';
 import { useOnScreen } from '@/lib/useOnScreen';
 import { isAppError } from '@/services/errors';
 
@@ -36,6 +37,10 @@ export default function StoryRoute() {
     </Screen>
   );
 }
+
+/** « Le Kef » à côté de la plaque du Kef ne dit rien de plus, quelle que soit la langue où il est écrit. */
+const isRegionName = (region: RegionCode, place: string) =>
+  Object.values(LOCALES).some((l) => normalize(l.messages.regions[region]) === normalize(place));
 
 function StoryScreen({ story }: { story: Story }) {
   const { t, clock, theme } = useI18n();
@@ -78,7 +83,7 @@ function StoryScreen({ story }: { story: Story }) {
           ) : story.place ? (
             <Plate>{story.place}</Plate>
           ) : null}
-          {story.region && story.place ? (
+          {story.region && story.place && !isRegionName(story.region, story.place) ? (
             <Text variant="small" color="textSoft" content>
               {story.place}
             </Text>

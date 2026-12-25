@@ -65,7 +65,12 @@ function Member() {
             title={t.profile.edit}
             onPress={() => router.navigate('/settings/profile')}
           />
-          <Button kind="quiet" title={t.profile.followingTitle} onPress={() => router.navigate('/following')} />
+          <Button
+            kind="quiet"
+            flush="start"
+            title={t.profile.followingTitle}
+            onPress={() => router.navigate('/following')}
+          />
         </View>
       </ProfileHead>
     );
@@ -108,6 +113,6 @@ function MyStories() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', paddingStart: space.xl, paddingEnd: space.sm, minHeight: 60 },
   title: { flex: 1 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg, rowGap: space.sm },
   section: { paddingTop: space.xxxl, gap: space.xs },
 });

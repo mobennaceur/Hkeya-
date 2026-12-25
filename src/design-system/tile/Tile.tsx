@@ -5,7 +5,7 @@ import Svg, { Path, Rect } from 'react-native-svg';
 
 import { enterTo, useReducedMotion } from '../motion';
 import { useColors } from '../theme';
-import { motion, radius as radii } from '../tokens';
+import { type Colors, motion, radius as radii } from '../tokens';
 
 import { layersAt, paintedCount, resolveTile } from './glaze.ts';
 import { type MotifName, piecesOf } from './motifs.ts';
@@ -22,6 +22,10 @@ interface TileProps {
   rounded?: number;
 }
 
+/** Un carreau seul dont l'émail a la couleur de la page perdrait son bord : un filet le retient. Sur un mur, le joint suffit. */
+const edgeOf = (ground: string, colors: Colors, rounded: number) =>
+  rounded > 0 && ground === colors.background ? { borderWidth: 1, borderColor: colors.line } : null;
+
 /** Carreau d'une histoire : trois ou quatre chemins à dessiner, quelle que soit la richesse du motif. */
 export const Tile = memo(function Tile({ motif, seed, size, progress = 1, rounded = radii.tile }: TileProps) {
   const colors = useColors();
@@ -29,7 +33,7 @@ export const Tile = memo(function Tile({ motif, seed, size, progress = 1, rounde
   const { painted, bare } = layersAt({ motif, seed }, progress);
   const complete = progress >= 1;
   return (
-    <View style={[styles.frame, { width: size, borderRadius: rounded }]}>
+    <View style={[styles.frame, { width: size, borderRadius: rounded }, edgeOf(glaze[0], colors, rounded)]}>
       <Svg width="100%" height="100%" viewBox="0 0 120 120" aria-hidden>
         <Rect width={120} height={120} fill={complete ? glaze[0] : colors.biscuit} />
         {bare ? <Path d={bare} fill="none" stroke={colors.biscuitLine} strokeWidth={0.9} /> : null}
@@ -53,7 +57,7 @@ export function PaintingTile({ motif, seed, size, progress, rounded = radii.tile
     !complete && count > 0 ? piecesOf(motif, Math.floor(Math.abs(Math.trunc(seed)) / 3) % 3)[count - 1] : undefined;
 
   return (
-    <View style={[styles.frame, { width: size, borderRadius: rounded }]}>
+    <View style={[styles.frame, { width: size, borderRadius: rounded }, edgeOf(glaze[0], colors, rounded)]}>
       <Svg width="100%" height="100%" viewBox="0 0 120 120" aria-hidden>
         <Rect width={120} height={120} fill={colors.biscuit} />
         {settled.bare ? <Path d={settled.bare} fill="none" stroke={colors.biscuitLine} strokeWidth={0.9} /> : null}

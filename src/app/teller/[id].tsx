@@ -65,6 +65,7 @@ export default function TellerRoute() {
           ) : stories.hasNextPage ? (
             <Button
               kind="quiet"
+              flush="start"
               title={t.actions.seeMore}
               loading={stories.isFetchingNextPage}
               onPress={() => void stories.fetchNextPage()}

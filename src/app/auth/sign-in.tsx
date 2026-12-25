@@ -46,12 +46,14 @@ export default function SignIn() {
         <Button
           compact
           kind="quiet"
+          flush="start"
           title={t.auth.forgot}
           onPress={() => router.navigate({ pathname: '/auth/forgot', params: why ? { why } : {} })}
         />
         <Button
           compact
           kind="quiet"
+          flush="end"
           title={t.auth.signUp}
           onPress={() => router.replace({ pathname: '/auth/sign-up', params: why ? { why } : {} })}
         />

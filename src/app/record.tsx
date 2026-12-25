@@ -315,7 +315,8 @@ const useStyles = makeStyles((c) => ({
   footerStacked: { flexDirection: 'column-reverse', alignItems: 'stretch', gap: space.xs },
   // Sur un petit écran, la barre vide laisse sa place à la porte.
   footerGone: { display: 'none' },
-  half: { flex: 1 },
+  // Côte à côte, les deux boutons n'ont pas la même hauteur : ils se centrent l'un sur l'autre.
+  half: { flex: 1, alignSelf: 'center' },
   full: { alignSelf: 'stretch' },
   choices: { gap: space.sm, paddingTop: space.sm },
 }));

@@ -139,6 +139,7 @@ function Publish({ draft }: { draft: Draft }) {
           <Button
             compact
             kind="quiet"
+            flush="start"
             icon="mic"
             title={t.publish.redo}
             disabled={sending}

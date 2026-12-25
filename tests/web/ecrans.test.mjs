@@ -64,6 +64,17 @@ const overflowing = () => {
   ];
 };
 
+/** Sous les onglets, la liste descend jusqu'à la barre : une bande vide entre les deux la couperait en l'air. */
+const hanging = () => {
+  const bar = document.querySelector('[role=tablist]')?.getBoundingClientRect();
+  const lists = [...document.querySelectorAll('#root *')].filter(
+    (el) => el.clientHeight > 100 && /auto|scroll/.test(getComputedStyle(el).overflowY),
+  );
+  if (!bar?.width || !lists.length) return [];
+  const gap = Math.round(bar.top - Math.max(...lists.map((el) => el.getBoundingClientRect().bottom)));
+  return Math.abs(gap) > 1 ? [`${gap} points vides entre la liste et la barre du bas`] : [];
+};
+
 let server, browser;
 before(async () => {
   server = await serveDist();
@@ -82,7 +93,8 @@ async function inspect(phone, path, options) {
 
 /** Examine l'écran affiché, tel quel. */
 async function look({ page }, path, { audit = true } = {}) {
-  const problems = (await page.evaluate(overflowing)).map((p) => `${path} : ${p}`);
+  const seen = [...(await page.evaluate(overflowing)), ...(await page.evaluate(hanging))];
+  const problems = seen.map((p) => `${path} : ${p}`);
   if (audit) {
     await page.evaluate(axe);
     const { violations } = await page.evaluate(() =>

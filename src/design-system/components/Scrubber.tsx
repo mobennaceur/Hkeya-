@@ -34,6 +34,8 @@ export function Scrubber({ value, max, step, label, valueText, onSeek, onPreview
   const frame = useRef({ x: 0, width: 1 });
   const track = useRef<ViewInstance>(null);
   const [drag, setDrag] = useState<number | null>(null);
+  /** Choisi au clavier, sur le web. */
+  const [focused, setFocused] = useState(false);
 
   const clamp = (v: number) => Math.min(max, Math.max(0, v));
   const at = (event: GestureResponderEvent) =>
@@ -89,21 +91,33 @@ export function Scrubber({ value, max, step, label, valueText, onSeek, onPreview
             step,
             () => onSeek(0),
             () => onSeek(max),
+            setFocused,
           )
         : null)}
-      style={styles.hit}
+      style={[styles.hit, Platform.OS === 'web' && webHit]}
     >
       <View style={styles.track}>
         <View style={[styles.fill, { width: `${shown}%` }]} />
       </View>
-      <View style={[styles.knob, { start: `${shown}%` }, drag !== null && styles.knobActive]} />
+      <View
+        style={[styles.knob, { start: `${shown}%` }, drag !== null && styles.knobActive, focused && styles.knobFocused]}
+      />
     </View>
   );
 }
 
-const keyboard = (nudge: (d: number) => void, step: number, home: () => void, end: () => void) =>
+const keyboard = (
+  nudge: (d: number) => void,
+  step: number,
+  home: () => void,
+  end: () => void,
+  focus: (visible: boolean) => void,
+) =>
   ({
     tabIndex: 0,
+    onFocus: (event: { target: { matches: (selector: string) => boolean } }) =>
+      focus(event.target.matches(':focus-visible')),
+    onBlur: () => focus(false),
     onKeyDown: (event: { key: string; preventDefault: () => void }) => {
       const run = {
         ArrowRight: () => nudge(step),
@@ -115,9 +129,14 @@ const keyboard = (nudge: (d: number) => void, step: number, home: () => void, en
       }[event.key];
       if (!run) return;
       event.preventDefault();
+      // Pris au doigt puis poursuivi aux flèches : le bouton se cerne à la première.
+      focus(true);
       run();
     },
   }) as object;
+
+/** Le cadre du navigateur barrerait les minutes écrites juste dessous : au clavier, c'est le bouton qui se cerne. */
+const webHit = { outlineStyle: 'none' } as object;
 
 const KNOB = 16;
 
@@ -134,4 +153,5 @@ const useStyles = makeStyles((c) => ({
     backgroundColor: c.text,
   },
   knobActive: { transform: [{ scale: 1.25 }] },
+  knobFocused: { boxShadow: `0 0 0 3px ${c.background}, 0 0 0 5px ${c.text}` },
 }));

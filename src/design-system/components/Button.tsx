@@ -20,6 +20,8 @@ interface ButtonProps extends Omit<TouchableProps, 'children' | 'label'> {
   compact?: boolean;
   /** Occupe toute la largeur disponible. */
   wide?: boolean;
+  /** Bouton discret posé au bord de la colonne : son texte s'aligne sur ce bord, et sa zone d'appui déborde dans la marge. */
+  flush?: 'start' | 'end';
 }
 
 const INK = {
@@ -37,6 +39,7 @@ export function Button({
   loading,
   compact,
   wide,
+  flush,
   disabled,
   style,
   ...rest
@@ -44,12 +47,13 @@ export function Button({
   const styles = useStyles();
   const colors = useColors();
   const ink = INK[kind];
+  const edge = flush && { [flush === 'start' ? 'marginStart' : 'marginEnd']: -(compact ? space.lg : space.sm) };
   return (
     <Touchable
       label={title}
       aria-busy={!!loading}
       disabled={disabled || loading}
-      style={[styles.base, styles[kind], compact && styles.compact, wide && styles.wide, style]}
+      style={[styles.base, styles[kind], compact && styles.compact, wide && styles.wide, edge, style]}
       {...rest}
     >
       {loading ? <Spinner color={colors[ink]} /> : icon ? <Icon name={icon} size={20} color={colors[ink]} /> : null}

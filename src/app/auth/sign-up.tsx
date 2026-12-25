@@ -10,6 +10,7 @@ import { holdPending, type Reason, resumePending } from '@/features/auth/gate';
 import { signUpSchema } from '@/features/auth/schemas';
 import { useLeaveAuth } from '@/features/auth/useLeaveAuth';
 import { useI18n } from '@/i18n';
+import { callName } from '@/lib/names';
 import { useOnScreen } from '@/lib/useOnScreen';
 import { backend } from '@/services';
 
@@ -32,7 +33,7 @@ export default function SignUp() {
       if (result !== 'signedIn') return holdPending(why);
       leave();
       // Le message de l'action reprise suffit : deux à la suite se chasseraient l'un l'autre.
-      if (!resumePending(why)) toast(t.auth.welcome(name.trim()), 'check');
+      if (!resumePending(why)) toast(t.auth.welcome(callName(name)), 'check');
     },
   });
   const submit = form.handleSubmit((values) => signUp.mutate(values));
@@ -51,7 +52,7 @@ export default function SignUp() {
       <EmailField control={form.control} name="email" />
       <PasswordField purpose="create" control={form.control} name="password" onSubmit={() => void submit()} />
       <Button wide title={t.auth.signUp} loading={signUp.isPending} onPress={() => void submit()} />
-      <Button compact kind="quiet" title={t.profile.signIn} onPress={() => router.replace(signIn)} />
+      <Button compact kind="quiet" flush="start" title={t.profile.signIn} onPress={() => router.replace(signIn)} />
     </AuthFrame>
   );
 }

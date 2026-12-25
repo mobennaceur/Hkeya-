@@ -167,6 +167,29 @@ describe('parcours', () => {
     await close();
   });
 
+  it('au clavier : le curseur se laisse atteindre, se cerne, et les flèches déplacent l’écoute', async () => {
+    const { page, open, close } = await device(browser, server.url);
+    await open('/story/demo-elyssa');
+    await button(page, 'Écouter').click();
+    await button(page, /^Ouvrir le lecteur/).click();
+    const slider = page.getByRole('slider', { name: 'Position dans l’histoire' });
+    await slider.waitFor();
+    await button(page, 'Mettre en pause').click();
+    const ring = () => slider.evaluate((el) => getComputedStyle(el.lastElementChild).boxShadow);
+    const now = async () => Number(await slider.getAttribute('aria-valuenow'));
+    assert.equal(await ring(), 'none');
+    for (let i = 0; i < 15 && !(await slider.evaluate((el) => el === document.activeElement)); i++)
+      await page.keyboard.press('Shift+Tab');
+    assert.notEqual(await ring(), 'none');
+    const before = await now();
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(400);
+    assert.ok((await now()) - before >= 4900, `de ${before} à ${await now()}`);
+    await page.keyboard.press('Tab');
+    assert.equal(await ring(), 'none');
+    await close();
+  });
+
   it('un son qui ne vient pas par morceaux, refusé ou sans réponse, se demande d’un bloc', async () => {
     for (const treat of [(route) => route.abort(), () => undefined]) {
       const { page, open, close } = await device(browser, server.url);

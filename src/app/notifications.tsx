@@ -39,6 +39,7 @@ export default function Notifications() {
             <Button
               compact
               kind="quiet"
+              flush="start"
               icon="check"
               title={t.inbox.markAll}
               loading={markRead.isPending && markRead.variables === undefined}

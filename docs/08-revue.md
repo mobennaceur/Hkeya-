@@ -43,6 +43,8 @@ Corrigés : focus perdu après la fermeture d'une feuille, message caché derri�
 
 Vus ensuite sur les téléphones simulés, et corrigés : en arabe, un interrupteur éteint semblait allumé sur un iPhone réglé dans une autre langue ; sur Android, après un passage à l'arabe, la rangée de filtres restait à son autre bout ; un lecteur d'écran disait deux fois le nom d'un champ.
 
+Vus en relisant chaque écran en grand le 25 décembre, et corrigés : sur Explorer, une bande vide séparait la liste de la barre du bas ; des boutons discrets étaient décalés de leur colonne ; la salutation de l'accueil coupait les noms longs ; une histoire du Kef répétait « Le Kef » à côté de sa plaque ; un carreau de la couleur de la page perdait son bord ; au clavier, le cadre de la barre de temps barrait les minutes. Le premier défaut a maintenant son contrôle, joué sur tous les écrans.
+
 ## Ce qui reste ouvert, en connaissance de cause
 
 - Une adresse d'écoute déjà donnée sert encore jusqu'à une heure après le retrait d'une histoire, sauf si son fichier est effacé.

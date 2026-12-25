@@ -50,6 +50,7 @@ interface ScreenProps {
   scrollRef?: Ref<ScrollViewInstance>;
   /** Écran sans marge latérale : le contenu gère ses bords. */
   bleed?: boolean;
+  /** `false` quand le contenu défile lui-même : la liste va alors jusqu'au bord et porte sa propre marge de fin. */
   scroll?: boolean;
   refreshControl?: ComponentProps<typeof ScrollView>['refreshControl'];
 }
@@ -84,7 +85,7 @@ export function Screen({
           {body}
         </ScrollView>
       ) : (
-        <View style={[styles.fill, { paddingBottom: padBottom }]}>{body}</View>
+        <View style={styles.fill}>{body}</View>
       )}
       {footer ? <View style={[styles.footer, { paddingBottom: insets.bottom + space.md }]}>{footer}</View> : null}
       {dock}

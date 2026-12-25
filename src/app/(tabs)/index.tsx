@@ -16,6 +16,7 @@ import { WeeklyQuestion } from '@/features/stories/components/WeeklyQuestion';
 import { useStories, useStoryOfTheDay } from '@/features/stories/queries';
 import { DemoMark } from '@/features/settings/components/DemoMark';
 import { useI18n } from '@/i18n';
+import { callName } from '@/lib/names';
 import { hourNow, useClock } from '@/lib/useClock';
 
 const LATEST = 4;
@@ -86,12 +87,7 @@ function Home() {
               <StoryRow key={s.id} story={s} queue={others.slice(i + 1)} />
             ))}
           </View>
-          <Button
-            kind="quiet"
-            title={t.actions.seeMore}
-            onPress={() => router.navigate('/explore')}
-            style={styles.more}
-          />
+          <Button kind="quiet" flush="start" title={t.actions.seeMore} onPress={() => router.navigate('/explore')} />
         </View>
       ) : null}
 
@@ -112,7 +108,7 @@ function HomeHeader() {
       <Mark size={34} />
       <View style={styles.greeting}>
         <Text variant="item" numberOfLines={1}>
-          {t.home.hello(greeting(hour), me.data?.name ?? null)}
+          {t.home.hello(greeting(hour), me.data ? callName(me.data.name) : null)}
         </Text>
         <DemoMark />
       </View>
@@ -139,6 +135,5 @@ const styles = StyleSheet.create({
   notice: { paddingHorizontal: space.xl, paddingBottom: space.md },
   section: { paddingHorizontal: space.xl, paddingTop: space.xxxl, gap: space.xs },
   // Le texte s'aligne sur la liste, pas sur la zone d'appui.
-  more: { marginStart: -space.sm },
   question: { paddingTop: space.xxxl, marginBottom: -space.xxl },
 });

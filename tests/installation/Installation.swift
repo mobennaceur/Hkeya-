@@ -120,13 +120,16 @@ final class Installation: XCTestCase {
         continue
       }
       rest(2)
-      closeTip()
       shot("safari")
-      tap(safari, open)
       var words: [String] = []
-      _ = within(15) {
-        words = quoted()
-        return words.count >= 3
+      // L'astuce de Safari arrive parfois après coup et prend l'appui : on la ferme et on recommence, comme une personne.
+      for _ in 1...3 where words.count < 3 {
+        closeTip()
+        tap(safari, open)
+        _ = within(8) {
+          words = quoted()
+          return words.count >= 3
+        }
       }
       shot("etapes")
       guard words.count >= 3 else {

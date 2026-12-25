@@ -10,7 +10,9 @@ export const walk = (dir) =>
 /** Au-delà, la page se dessine dans un téléphone au lieu de s'étirer. */
 const WIDE = '(min-width: 700px) and (min-height: 560px)';
 
-export const PHONE_CSS = `@media ${WIDE} {
+export const PHONE_CSS = `/* La barre grise d'un ordinateur n'a pas sa place dans un téléphone. */
+* { scrollbar-width: thin; scrollbar-color: rgb(143 130 99 / .55) transparent; }
+@media ${WIDE} {
   html { display: grid; place-items: center; overflow: hidden; background: #E8D9C3; }
   /* « transform » fait du corps le repère des éléments fixes : feuilles et messages restent dans le téléphone. */
   body { width: 402px; height: min(874px, 100vh - 56px); border-radius: 40px; transform: translate(0);

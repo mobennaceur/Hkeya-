@@ -48,6 +48,13 @@ name: Écouter
 - tapOn: 'استكشاف'
 - extendedWaitUntil: { visible: 'خرافات.*|حكايات.*|قصص.*', timeout: 10000 }
 - takeScreenshot: 09-explorer-ar
+# Le premier filtre est au bord droit, tout entier : on peut l'ouvrir.
+- tapOn: 'الموضوع'
+- extendedWaitUntil: { visible: 'كلّ المواضيع', timeout: 10000 }
+- waitForAnimationToEnd
+- takeScreenshot: 09-filtre-ar
+- tapOn: 'كلّ المواضيع'
+- waitForAnimationToEnd
 - tapOn: 'الرئيسيّة'
 - waitForAnimationToEnd
 - takeScreenshot: 10-accueil-ar

@@ -200,7 +200,7 @@ function FilterChips({
   onOpen: (d: Dimension) => void;
   onClear?: () => void;
 }) {
-  const { t, theme, region } = useI18n();
+  const { t, theme, region, isRTL } = useI18n();
   const styles = useStyles();
   const chips: [Dimension, string][] = [
     ['theme', filters.theme ? theme(filters.theme) : t.explore.theme],
@@ -213,6 +213,8 @@ function FilterChips({
   chips.sort((a, b) => Number(!!filters[b[0]]) - Number(!!filters[a[0]]));
   return (
     <ScrollView
+      // Remontée quand le sens de lecture change : Android laisserait la rangée à son autre bout, le premier filtre caché.
+      key={isRTL ? 'rtl' : 'ltr'}
       horizontal
       showsHorizontalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"

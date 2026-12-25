@@ -125,5 +125,6 @@ Une seconde relecture a porté sur les enchaînements : réponse tardive, dépar
 - Une adresse d'écoute déjà donnée reste valable jusqu'à une heure, même si l'histoire est retirée entre-temps.
 - La reprise d'un enregistrement après une fermeture forcée de l'application en pleine prise n'est pas possible : la prise en cours est perdue. Une prise terminée ne l'est jamais.
 - L'iPad affiche la version iPhone.
+- `npm audit` signale quatre paquets de tiers, relevés le 25 décembre 2026 : `minimatch` et `glob` ne servent qu'à construire et à tester ; `css-what` et `domutils` viennent avec `react-native-svg`, qui ne les emploie que pour lire un fichier SVG contenant du CSS. L'application n'en lit aucun. npm n'en propose pas de correctif compatible avec Expo SDK 58.
 - Dans un navigateur, un enregistrement prend le format que celui-ci sait écrire. Un autre navigateur peut ne pas savoir le relire.
 - La version installée depuis Safari garde ses comptes, ses prises et son mur dans le navigateur du téléphone. Effacer les données de Safari ou retirer l'icône les efface aussi, tant qu'aucun serveur n'est branché.

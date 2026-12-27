@@ -20,6 +20,7 @@ on:
         '.github/workflows/android.yml',
         '.github/workflows/ios.yml',
         '.github/workflows/verifier.yml',
+        '.github/workflows/web.yml',
       ]
   workflow_dispatch:
 

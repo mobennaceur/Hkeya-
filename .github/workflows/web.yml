@@ -8,14 +8,16 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    # Un travail dure six heures au plus : l'attente reprend tant que l'adresse n'a jamais répondu.
-    - cron: '23 */6 * * *'
+    # Un travail dure six heures au plus. Toutes les trois heures, une nouvelle attente prend donc le relais de la précédente,
+    # tant que l'application n'est pas en ligne.
+    - cron: '47 1-22/3 * * *'
 
 permissions:
   contents: read
 
+# Seul « publier » prend la place du précédent : le passage régulier n'interrompt donc jamais un envoi en cours.
 concurrency:
-  group: pages
+  group: web-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
@@ -28,8 +30,9 @@ jobs:
         id: adresse
         run: |
           adresse="https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}/"
-          if [ "$GITHUB_EVENT_NAME" = schedule ] && curl -sfo /dev/null "$adresse"; then
-            echo "$adresse répond déjà : rien à faire."
+          # Son manifeste distingue l'application du README, que GitHub affiche quand la source choisie est une branche.
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && curl -sfo /dev/null "${adresse}manifest.webmanifest"; then
+            echo "HKEYA est déjà en ligne : rien à faire."
           else
             echo "faire=oui" >> "$GITHUB_OUTPUT"
           fi
@@ -60,6 +63,7 @@ jobs:
     needs: fabriquer
     runs-on: ubuntu-latest
     timeout-minutes: 358
+    concurrency: { group: pages, cancel-in-progress: true }
     permissions:
       pages: write
       id-token: write
@@ -91,5 +95,5 @@ jobs:
         if: steps.pages.outputs.pret
         run: |
           adresse="https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}/"
-          for _ in $(seq 1 30); do curl -sfo /dev/null "$adresse" && echo "HKEYA est en ligne : $adresse" >> "$GITHUB_STEP_SUMMARY" && exit 0; sleep 10; done
+          for _ in $(seq 1 30); do curl -sfo /dev/null "${adresse}manifest.webmanifest" && echo "HKEYA est en ligne : $adresse" >> "$GITHUB_STEP_SUMMARY" && exit 0; sleep 10; done
           echo "::error::$adresse ne répond pas après la mise en ligne."; exit 1

@@ -1,11 +1,15 @@
-name: Version installable
+name: Application web
 
-# Publie la version que l'on installe depuis Safari ou Chrome, à l'adresse https://<compte>.github.io/<dépôt>/.
-# À faire une seule fois, par le propriétaire du dépôt : Settings > Pages > Source > GitHub Actions.
+# Met HKEYA en ligne à l'adresse https://<compte>.github.io/<dépôt>/ : on l'ouvre dans Safari, puis on la pose sur l'écran d'accueil.
+# Une seule fois, le propriétaire du dépôt choisit Settings > Pages > Source > GitHub Actions. La mise en ligne attend ce choix,
+# puis part toute seule.
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # Un travail dure six heures au plus : l'attente reprend tant que l'adresse n'a jamais répondu.
+    - cron: '23 */6 * * *'
 
 permissions:
   contents: read
@@ -15,7 +19,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  regarder:
+    runs-on: ubuntu-latest
+    outputs:
+      faire: ${{ steps.adresse.outputs.faire }}
+    steps:
+      - name: Faut-il mettre en ligne ?
+        id: adresse
+        run: |
+          adresse="https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}/"
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && curl -sfo /dev/null "$adresse"; then
+            echo "$adresse répond déjà : rien à faire."
+          else
+            echo "faire=oui" >> "$GITHUB_OUTPUT"
+          fi
+
   fabriquer:
+    needs: regarder
+    if: needs.regarder.outputs.faire
     runs-on: ubuntu-latest
     env:
       HKEYA_BASE_URL: /${{ github.event.repository.name }}
@@ -38,6 +59,7 @@ jobs:
   publier:
     needs: fabriquer
     runs-on: ubuntu-latest
+    timeout-minutes: 358
     permissions:
       pages: write
       id-token: write
@@ -45,16 +67,17 @@ jobs:
       name: github-pages
       url: ${{ steps.envoi.outputs.page_url || steps.encore.outputs.page_url }}
     steps:
-      - name: Le dépôt est-il prêt à publier ?
+      - name: Attendre que GitHub Pages soit activé
         id: pages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh api "repos/$GITHUB_REPOSITORY/pages" > /dev/null 2>&1; then
-            echo "pret=oui" >> "$GITHUB_OUTPUT"
-          else
-            echo "::warning title=Publication en attente::Ouvrir Settings > Pages, choisir « GitHub Actions » sous Source, puis relancer ce travail."
-          fi
+          active() { [ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2> /dev/null)" = workflow ]; }
+          active || echo "::notice title=En attente d'un réglage::Ouvrir https://github.com/$GITHUB_REPOSITORY/settings/pages et choisir « GitHub Actions » sous Source. La mise en ligne part ensuite toute seule."
+          for _ in $(seq 1 960); do
+            if active; then echo "pret=oui" >> "$GITHUB_OUTPUT"; exit 0; fi
+            sleep 20
+          done
       - id: envoi
         if: steps.pages.outputs.pret
         uses: actions/deploy-pages@v5
@@ -64,3 +87,9 @@ jobs:
       - id: encore
         if: steps.envoi.outcome == 'failure'
         uses: actions/deploy-pages@v5
+      - name: L'adresse répond
+        if: steps.pages.outputs.pret
+        run: |
+          adresse="https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}/"
+          for _ in $(seq 1 30); do curl -sfo /dev/null "$adresse" && echo "HKEYA est en ligne : $adresse" >> "$GITHUB_STEP_SUMMARY" && exit 0; sleep 10; done
+          echo "::error::$adresse ne répond pas après la mise en ligne."; exit 1

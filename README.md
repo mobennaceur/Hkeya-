@@ -1,18 +1,19 @@
 # HKEYA
 
-Application iOS et Android pour écouter et raconter des histoires tunisiennes, de vive voix. Interface en français, en arabe et en derja.
+Application pour écouter et raconter des histoires tunisiennes, de vive voix. Interface en français, en arabe et en derja.
+
+**L'application s'ouvre à cette adresse : https://mobennaceur.github.io/Hkeya-/**
 
 Chaque histoire a son carreau de céramique, qui se peint pendant l'écoute et se pose sur « Mon mur » à la fin. Chaque personne a sa porte cloutée. Chaque lieu a sa plaque de rue.
 
 ![Accueil, lecteur, enregistreur et recherche, photographiés sur un Android simulé](docs/apercu.jpg)
 
-## L'installer sur un téléphone
+## La poser sur l'écran d'accueil
 
-- **iPhone, sans App Store.** Ouvre https://mobennaceur.github.io/Hkeya-/ dans Safari et touche « Installer HKEYA ». L'application montre les gestes à faire, avec les mots de ton téléphone. Elle s'ouvre ensuite depuis son icône, et ses douze histoires s'écoutent sans réseau : Paramètres, « Écoute sans réseau », dit quand c'est prêt.
-- **Android.** Ouvre [HKEYA.apk](https://github.com/mobennaceur/Hkeya-/releases/download/android/HKEYA.apk) depuis le téléphone et accepte l'installation. C'est l'application native, signée avec une clé d'essai. L'adresse ci-dessus marche aussi, dans Chrome.
-- **Ordinateur.** La même adresse, dans Chrome ou Edge.
+- **iPhone.** Ouvre l'adresse dans Safari et touche « Installer HKEYA ». L'application montre les gestes à faire, avec les mots de ton téléphone. Elle s'ouvre ensuite depuis son icône, et ses douze histoires s'écoutent sans réseau : Paramètres, « Écoute sans réseau », dit quand c'est prêt.
+- **Android et ordinateur.** La même adresse, dans Chrome ou Edge, puis « Installer HKEYA ».
 
-L'adresse web répond une fois la publication autorisée dans le dépôt, une seule fois : Settings, Pages, puis « GitHub Actions » sous Source. Il reste à relancer « Version installable » dans l'onglet Actions, avec « Run workflow ».
+L'adresse demande un seul réglage, une fois, au propriétaire du dépôt : dans [Settings, Pages](https://github.com/mobennaceur/Hkeya-/settings/pages), choisir « GitHub Actions » sous Source. La mise en ligne part ensuite toute seule, puis à chaque envoi sur `main`.
 
 **À savoir avant de commencer**
 

@@ -6,7 +6,7 @@ L'identifiant `app.hkeya.mobile` dans `app.json` est provisoire. Il devient déf
 
 ## Sans magasin, dès maintenant
 
-**La version installable** est publiée par `.github/workflows/web.yml` à chaque envoi sur `main`. Une seule chose est à faire à la main, une fois : dans le dépôt, Settings, Pages, choisir « GitHub Actions » sous Source, puis relancer « Version installable » dans l'onglet Actions. L'adresse est https://mobennaceur.github.io/Hkeya-/.
+**L'application web** s'ouvre à l'adresse https://mobennaceur.github.io/Hkeya-/ et se pose sur l'écran d'accueil. `.github/workflows/web.yml` la met en ligne à chaque envoi sur `main`. Une seule chose est à faire à la main, une fois : dans le dépôt, Settings, Pages, choisir « GitHub Actions » sous Source. La mise en ligne attend ce choix et part toute seule.
 
 Sur un autre hébergement, la variable `HKEYA_BASE_URL` donne le sous-dossier (`/Hkeya-` par défaut) :
 
@@ -51,7 +51,7 @@ npx expo run:ios --device --configuration Release
 **GitHub Actions.** À chaque envoi sur `main` :
 
 - « Vérifier » : types, règles, tests, backend, navigateurs ;
-- « Version installable » : fabrique, essaie et publie la version web ;
+- « Application web » : fabrique, essaie et met en ligne la version que l'on ouvre dans Safari ;
 - « Application Android » : fabrique l'APK, l'ouvre sur un émulateur, écoute une histoire, en raconte une ;
 - « Application iPhone » : compile l'application native et joue les mêmes parcours sur un iPhone simulé ;
 - « Installation depuis Safari » : pose la version installable sur l'écran d'accueil d'un iPhone simulé en suivant les gestes affichés, puis s'en sert avec et sans réseau.

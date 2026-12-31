@@ -1,5 +1,5 @@
-import { type ReactNode } from 'react';
-import { I18nManager, Platform, Switch, View } from 'react-native';
+import { Children, createContext, isValidElement, type ReactNode, use } from 'react';
+import { View } from 'react-native';
 
 import { useI18n } from '@/i18n';
 
@@ -11,6 +11,22 @@ import { radius, space } from '../tokens';
 import { Text, type TextColor } from './Text';
 import { Touchable } from './Touchable';
 
+/** Vrai pour une ligne qui en suit une autre : elle porte alors le filet qui les sépare. */
+const Follows = createContext(false);
+
+/** Des lignes l'une sous l'autre, un filet entre deux. Rien au-dessus de la première, rien sous la dernière. */
+export function Rows({ children }: { children: ReactNode }) {
+  return (
+    <View>
+      {Children.toArray(children).map((child, index) => (
+        <Follows value={index > 0} key={isValidElement(child) ? child.key : index}>
+          {child}
+        </Follows>
+      ))}
+    </View>
+  );
+}
+
 interface RowProps {
   title: string;
   hint?: string;
@@ -20,20 +36,19 @@ interface RowProps {
   onPress?: () => void;
   /** Remplace le chevron ; `null` pour une action qui ne mène à aucun écran. */
   trailing?: ReactNode;
-  /** La commande de droite porte déjà le titre : un lecteur d'écran ne doit pas l'entendre deux fois. */
-  titleSpoken?: boolean;
 }
 
 /** Ligne de réglage ou de menu. Le chevron n'apparaît que si la ligne mène quelque part. */
-export function Row({ title, hint, value, icon, color = 'text', onPress, trailing, titleSpoken }: RowProps) {
+export function Row({ title, hint, value, icon, color = 'text', onPress, trailing }: RowProps) {
   const styles = useStyles();
   const colors = useColors();
   const { join } = useI18n();
+  const line = use(Follows) && styles.line;
   const content = (
     <>
       {icon ? <Icon name={icon} size={22} color={colors[color]} /> : null}
       <View style={styles.words}>
-        <Text variant="label" color={color} aria-hidden={titleSpoken}>
+        <Text variant="label" color={color}>
           {title}
         </Text>
         {hint ? (
@@ -55,51 +70,47 @@ export function Row({ title, hint, value, icon, color = 'text', onPress, trailin
     </>
   );
   return onPress ? (
-    <Touchable label={join(title, value, hint)} onPress={onPress} style={styles.row}>
+    <Touchable label={join(title, value, hint)} onPress={onPress} style={[styles.row, line]}>
       {content}
     </Touchable>
   ) : (
-    <View style={styles.row}>{content}</View>
+    <View style={[styles.row, line]}>{content}</View>
   );
 }
 
-/** L'interrupteur d'Android porte sa propre marge : sans ce rappel, il resterait en retrait des cases à cocher. */
-const FLUSH = Platform.OS === 'android' && { marginEnd: -space.sm };
-
-export function SwitchRow({
-  title,
-  hint,
-  value,
-  onChange,
-}: {
+interface SwitchRowProps {
   title: string;
   hint?: string;
   value: boolean;
   onChange: (value: boolean) => void;
-}) {
-  const colors = useColors();
-  const { isRTL } = useI18n();
-  // iOS dessine l'interrupteur dans le sens de la langue du téléphone. Un visiteur qui lit l'arabe sur un téléphone en français
-  // verrait « éteint » là où il attend « allumé » : on le retourne quand les deux sens diffèrent.
-  const mirrored = Platform.OS === 'ios' && isRTL !== I18nManager.isRTL;
+}
+
+/** Interrupteur : toute la ligne répond, et le dessin est le même sur les trois plateformes, dans les deux sens de lecture. */
+export function SwitchRow({ title, hint, value, onChange }: SwitchRowProps) {
+  const styles = useStyles();
+  const { join } = useI18n();
+  const line = use(Follows) && styles.line;
   return (
-    <Row
-      title={title}
-      hint={hint}
-      titleSpoken
-      trailing={
-        <Switch
-          style={[mirrored && { transform: [{ scaleX: -1 }] }, FLUSH]}
-          accessibilityLabel={title}
-          value={value}
-          onValueChange={onChange}
-          trackColor={{ true: colors.accent, false: colors.control }}
-          thumbColor={colors.onBar}
-          ios_backgroundColor={colors.control}
-          {...(Platform.OS === 'web' ? ({ activeThumbColor: colors.onBar } as object) : null)}
-        />
-      }
-    />
+    <Touchable
+      accessibilityRole="switch"
+      aria-checked={value}
+      label={join(title, hint)}
+      feedback="select"
+      onPress={() => onChange(!value)}
+      style={[styles.row, line]}
+    >
+      <View style={styles.words}>
+        <Text variant="label">{title}</Text>
+        {hint ? (
+          <Text variant="small" color="textSoft">
+            {hint}
+          </Text>
+        ) : null}
+      </View>
+      <View style={[styles.track, value && styles.trackOn]}>
+        <View style={[styles.thumb, value && styles.thumbOn]} />
+      </View>
+    </Touchable>
   );
 }
 
@@ -113,7 +124,8 @@ export interface Option<T> {
 interface OptionsProps<T> {
   label: string;
   options: readonly Option<T>[];
-  selected: T | readonly T[];
+  /** `null` : rien n'est encore choisi. */
+  selected: T | readonly T[] | null;
   onSelect: (value: T) => void;
   multiple?: boolean;
 }
@@ -132,7 +144,7 @@ export function Options<T extends string | number | null>({
   const isOn = (value: T) => (Array.isArray(selected) ? selected.includes(value) : selected === value);
   return (
     <View role={multiple ? 'group' : 'radiogroup'} aria-label={label}>
-      {options.map((option) => {
+      {options.map((option, index) => {
         const on = isOn(option.value);
         return (
           <Touchable
@@ -142,7 +154,7 @@ export function Options<T extends string | number | null>({
             label={join(option.title, option.hint)}
             feedback="select"
             onPress={() => onSelect(option.value)}
-            style={styles.row}
+            style={[styles.row, index > 0 && styles.line]}
           >
             {option.picture}
             <View style={styles.words}>
@@ -163,7 +175,7 @@ export function Options<T extends string | number | null>({
   );
 }
 
-/** Groupe de lignes sous un titre, séparées par un simple filet, comme les joints d'un carrelage. */
+/** Groupe de lignes sous un titre. */
 export function Section({ title, children }: { title?: string; children: ReactNode }) {
   const styles = useStyles();
   return (
@@ -173,7 +185,7 @@ export function Section({ title, children }: { title?: string; children: ReactNo
           {title}
         </Text>
       ) : null}
-      <View>{children}</View>
+      <Rows>{children}</Rows>
     </View>
   );
 }
@@ -186,9 +198,8 @@ const useStyles = makeStyles((c) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
-    borderBottomWidth: 1,
-    borderBottomColor: c.line,
   },
+  line: { borderTopWidth: 1, borderTopColor: c.line },
   words: { flex: 1, gap: 1 },
   value: { maxWidth: '45%' },
   mark: {
@@ -199,6 +210,25 @@ const useStyles = makeStyles((c) => ({
     borderColor: c.control,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  track: {
+    width: 52,
+    height: 32,
+    borderRadius: radius.pill,
+    borderWidth: 2,
+    borderColor: c.control,
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+  },
+  trackOn: { backgroundColor: c.primary, borderColor: c.primary },
+  thumb: { width: 18, height: 18, borderRadius: 9, backgroundColor: c.control },
+  thumbOn: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    alignSelf: 'flex-end',
+    backgroundColor: c.onPrimary,
+    marginEnd: -2,
   },
   markSquare: { borderRadius: 7 },
   markOn: { backgroundColor: c.primary, borderColor: c.primary },

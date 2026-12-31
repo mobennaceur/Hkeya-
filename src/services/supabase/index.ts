@@ -2,39 +2,66 @@ import { createClient } from '@supabase/supabase-js';
 import * as Linking from 'expo-linking';
 import { AppState, Platform } from 'react-native';
 
-import { LIMITS, type Me } from '@/lib/domain';
+import type { Me, Outing, RegionCode, Suggestion, Visit } from '@/lib/domain';
 
-import { readCursor, writeCursor } from '../cursor';
 import { AppError, isAppError } from '../errors';
-import { type Backend, formOf, type Session, type StoryPatch } from '../ports';
-import { recordings } from '../recordings';
+import { localGateways } from '../local/gateways';
+import { countOf, emptySpace, GUEST, LocalStore } from '../local/store';
+import type { Backend, NotebookGateway, OutingsGateway, Session, SuggestionsGateway } from '../ports';
 
 import { requireNetwork, toAppError, unwrap } from './errors';
-import { audioPaths, type InboxRow, type StoryRow, type TellerRow, toInboxItem, toStory, toSummary } from './rows';
 import { sessionStorage } from './sessionStorage';
 
-const BUCKET = 'stories';
 const STORAGE_KEY = 'hkeya.session';
-/** Une adresse d'écoute vaut une heure : assez pour une histoire et ses pauses. Une adresse déjà donnée ne se reprend pas. */
-const AUDIO_TTL_S = 3600;
 
 /** Lignes par demande. Supabase en rend mille au plus, sans dire qu'il en manque : une longue liste se lit page après page. */
 const ROWS = 200;
-const chunks = <T>(list: readonly T[], size: number): T[][] =>
-  Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
 
-const LENGTHS = { short: [null, 59_999], medium: [60_000, 300_000], long: [300_001, null] } as const;
+interface OutingRow {
+  id: string;
+  title: string;
+  day: string;
+  starts_at: string;
+  from_region: RegionCode;
+  note: string;
+  updated_at: string;
+  outing_stops: { id: string; position: number; place_id: string | null; label: string; minutes: number }[];
+  outing_people: { position: number; name: string }[];
+  outing_pack: { id: string; position: number; text: string; done: boolean }[];
+}
+
+const inOrder = <T extends { position: number }>(rows: readonly T[]) =>
+  [...rows].sort((a, b) => a.position - b.position);
+
+const toOuting = (row: OutingRow): Outing => ({
+  id: row.id,
+  title: row.title,
+  day: row.day,
+  startsAt: row.starts_at.slice(0, 5),
+  from: row.from_region,
+  stops: inOrder(row.outing_stops).map(({ id, place_id, label, minutes }) => ({
+    id,
+    placeId: place_id,
+    label,
+    minutes,
+  })),
+  people: inOrder(row.outing_people).map(({ name }) => name),
+  pack: inOrder(row.outing_pack).map(({ id, text, done }) => ({ id, text, done })),
+  note: row.note,
+  updatedAt: row.updated_at,
+});
 
 /** Ce que les essais remplacent : le trousseau et le réseau. Tout le reste est identique à l'application. */
 interface Wiring {
   storage?: Pick<typeof sessionStorage, 'getItem' | 'setItem' | 'removeItem'>;
   fetch?: typeof fetch;
+  local?: LocalStore;
 }
 
 export function createSupabaseBackend(
   url: string,
   publishableKey: string,
-  { storage = sessionStorage, fetch }: Wiring = {},
+  { storage = sessionStorage, fetch, local = new LocalStore() }: Wiring = {},
 ): Backend {
   const supabase = createClient(url, publishableKey, {
     auth: {
@@ -102,10 +129,6 @@ export function createSupabaseBackend(
     followers.forEach((follow) => follow(null));
   };
 
-  const cards = async (request: PromiseLike<{ data: unknown; error: null } | { data: null; error: unknown }>) =>
-    ((await unwrap(request)) as StoryRow[]).map(toStory);
-  const byIds = async (ids: readonly string[]) =>
-    (await Promise.all(chunks(ids, ROWS).map((some) => cards(supabase.rpc('stories_by_ids', { p_ids: some }))))).flat();
   /** Toutes les lignes d'une liste personnelle, aussi longue soit-elle. `page` doit trier sur une valeur unique. */
   const every = async <R>(
     page: (from: number, to: number) => PromiseLike<{ data: unknown; error: null } | { data: null; error: unknown }>,
@@ -117,55 +140,137 @@ export function createSupabaseBackend(
       if (more.length < ROWS) return rows;
     }
   };
-  const byId = async (id: string) => {
-    if (!/^[0-9a-f-]{36}$/i.test(id)) throw new AppError('notFound');
-    const story = (await byIds([id]))[0];
-    if (!story) throw new AppError('notFound');
-    return story;
-  };
 
-  const update = async (id: string, patch: StoryPatch) => {
-    const rows = await unwrap(supabase.from('stories').update(patch).eq('id', id).select('id'));
-    if (!rows.length) throw new AppError('forbidden');
-    return byId(id);
-  };
-
-  /** Ajoute ou retire une ligne (utilisateur, cible) ; répéter le même geste ne change rien. */
-  const mark = async (
-    table: 'saves' | 'thanks' | 'follows' | 'blocks',
-    mine: string,
-    other: string,
-    target: string,
-    on: boolean,
-  ) => {
-    const { userId } = await member();
-    const row = { [mine]: userId, [other]: target };
+  const setSaved = async (userId: string, placeId: string, on: boolean) => {
     if (on)
       await unwrap(
         supabase
-          .from(table)
-          .upsert(row, { ignoreDuplicates: true, onConflict: `${mine},${other}` })
-          .select(other),
+          .from('saves')
+          .upsert({ user_id: userId, place_id: placeId }, { ignoreDuplicates: true, onConflict: 'user_id,place_id' })
+          .select('place_id'),
       );
-    else await unwrap(supabase.from(table).delete().match(row).select(other));
+    else await unwrap(supabase.from('saves').delete().match({ user_id: userId, place_id: placeId }).select('place_id'));
   };
-  const marked = async (table: 'saves' | 'thanks' | 'follows', mine: string, other: string) => {
-    const { userId } = await member();
-    const rows = await every<Record<string, string>>((from, to) =>
+  const saveVisit = (userId: string, { placeId, day, note }: Visit) =>
+    unwrap(
       supabase
-        .from(table)
-        .select(other)
-        .eq(mine, userId)
-        .order('created_at', { ascending: false })
-        .order(other)
-        .range(from, to),
+        .from('visits')
+        .upsert({ user_id: userId, place_id: placeId, day, note }, { onConflict: 'user_id,place_id' })
+        .select('place_id'),
     );
-    return [...new Set(rows.map((r) => r[other]!))];
+  /** La sortie et ses étapes s'écrivent ensemble ou pas du tout : c'est une fonction de la base qui s'en charge. */
+  const saveOuting = async (outing: Outing) => {
+    const { error } = await supabase.rpc('save_outing', {
+      p_outing: {
+        id: outing.id,
+        title: outing.title,
+        day: outing.day,
+        starts_at: outing.startsAt,
+        from_region: outing.from,
+        note: outing.note,
+        stops: outing.stops.map(({ id, placeId, label, minutes }) => ({ id, place_id: placeId, label, minutes })),
+        people: outing.people,
+        pack: outing.pack,
+      },
+    });
+    if (error) throw toAppError(error);
   };
+
+  const server: { notebook: NotebookGateway; outings: OutingsGateway; suggestions: SuggestionsGateway } = {
+    notebook: {
+      async saved() {
+        const { userId } = await member();
+        const rows = await every<{ place_id: string }>((from, to) =>
+          supabase
+            .from('saves')
+            .select('place_id')
+            .eq('user_id', userId)
+            .order('created_at', { ascending: false })
+            .order('place_id')
+            .range(from, to),
+        );
+        return rows.map((row) => row.place_id);
+      },
+      setSaved: async (placeId, on) => setSaved((await member()).userId, placeId, on),
+      async visits() {
+        const { userId } = await member();
+        const rows = await every<{ place_id: string; day: string; note: string }>((from, to) =>
+          supabase
+            .from('visits')
+            .select('place_id, day, note')
+            .eq('user_id', userId)
+            .order('day', { ascending: false })
+            .order('place_id')
+            .range(from, to),
+        );
+        return rows.map(({ place_id, day, note }) => ({ placeId: place_id, day, note }));
+      },
+      saveVisit: async (visit) => void (await saveVisit((await member()).userId, visit)),
+      async removeVisit(placeId) {
+        const { userId } = await member();
+        await unwrap(supabase.from('visits').delete().match({ user_id: userId, place_id: placeId }).select('place_id'));
+      },
+    },
+    outings: {
+      async list() {
+        const { userId } = await member();
+        const rows = await every<OutingRow>((from, to) =>
+          supabase
+            .from('outings')
+            .select('*, outing_stops(*), outing_people(*), outing_pack(*)')
+            .eq('user_id', userId)
+            .order('day')
+            .order('id')
+            .range(from, to),
+        );
+        return rows.map(toOuting);
+      },
+      async save(outing) {
+        await member();
+        await saveOuting(outing);
+      },
+      async remove(id) {
+        const { userId } = await member();
+        await unwrap(supabase.from('outings').delete().match({ user_id: userId, id }).select('id'));
+      },
+    },
+    suggestions: {
+      async mine() {
+        const { userId } = await member();
+        const rows = await every<Omit<Suggestion, 'createdAt'> & { created_at: string }>((from, to) =>
+          supabase
+            .from('suggestions')
+            .select('id, name, region, kind, text, status, created_at')
+            .eq('user_id', userId)
+            .order('created_at', { ascending: false })
+            .order('id')
+            .range(from, to),
+        );
+        return rows.map(({ created_at, ...row }) => ({ ...row, createdAt: created_at }));
+      },
+      async send(id, input) {
+        const { userId } = await member();
+        await unwrap(
+          supabase
+            .from('suggestions')
+            .upsert({ id, user_id: userId, ...input }, { ignoreDuplicates: true, onConflict: 'id' })
+            .select('id'),
+        );
+      },
+      async withdraw(id) {
+        const { userId } = await member();
+        await unwrap(supabase.from('suggestions').delete().match({ user_id: userId, id }).select('id'));
+      },
+    },
+  };
+
+  /** Sans compte, le carnet et les sorties vivent sur l'appareil. Avec un compte, sur le serveur. Les écrans ne voient pas la différence. */
+  const guest = localGateways(local, () => GUEST);
+  const side = async () => ((await keptSession()) ? server : guest);
 
   return {
     kind: 'supabase',
-    ping: async () => void (await unwrap(supabase.from('themes').select('code').limit(1))),
+    ping: async () => void (await unwrap(supabase.from('places').select('id').limit(1))),
 
     auth: {
       session: async () => (await keptSession()) ?? currentSession(),
@@ -228,280 +333,73 @@ export function createSupabaseBackend(
       },
       setPassword: async (password) => void (await unwrap(supabase.auth.updateUser({ password }))),
       async deleteAccount() {
-        const { userId } = await member();
-        // Les histoires d'abord : la base ne laisse pas effacer un enregistrement encore utilisé. Puis les fichiers, tant que
-        // le compte en donne le droit. Une coupure au milieu ne laisse rien d'audible, et le ménage quotidien finit le travail.
-        await unwrap(supabase.from('stories').delete().eq('author_id', userId).select('id'));
-        for (;;) {
-          const files = await unwrap(supabase.storage.from(BUCKET).list(userId, { limit: 100 }));
-          if (!files.length) break;
-          await unwrap(supabase.storage.from(BUCKET).remove(files.map((f) => `${userId}/${f.name}`)));
-        }
+        await member();
         const { error } = await supabase.rpc('delete_my_account');
         if (error) throw toAppError(error);
         await forgetSession();
       },
     },
 
-    stories: {
-      async list(filters, cursor) {
-        const [min, max] = filters.length ? LENGTHS[filters.length] : [null, null];
-        const after = readCursor(cursor);
-        // Une ligne de plus que la page : sa présence dit s'il existe une suite.
-        const rows = (await unwrap(
-          supabase.rpc('list_stories', {
-            p_query: filters.q?.trim().slice(0, LIMITS.queryMax) || null,
-            p_theme: filters.theme ?? null,
-            p_region: filters.region ?? null,
-            p_langs: filters.langs?.length ? filters.langs : null,
-            p_min_ms: min,
-            p_max_ms: max,
-            p_author: filters.tellerId ?? null,
-            p_sort: filters.sort ?? 'recent',
-            p_after_thanks: after?.[0] ?? null,
-            p_after_at: after?.[1] ?? null,
-            p_after_id: after?.[2] ?? null,
-            p_limit: LIMITS.pageSize + 1,
-          }),
-        )) as StoryRow[];
-        const page = rows.slice(0, LIMITS.pageSize);
-        const last = page[page.length - 1];
-        return {
-          items: page.map(toStory),
-          next: last && rows.length > page.length ? writeCursor([last.thanks_count, last.published_at, last.id]) : null,
-        };
-      },
-      ofTheDay: async (day, lang) =>
-        (await cards(supabase.rpc('story_of_the_day', { p_day: day, p_lang: lang })))[0] ?? null,
-      byId,
-      byIds: (ids) => byIds(ids.filter((id) => /^[0-9a-f-]{36}$/i.test(id))),
-      async mine() {
-        const { userId } = await member();
-        const rows = await every<StoryRow>((from, to) =>
-          supabase
-            .from('story_cards')
-            .select('*')
-            .eq('author_id', userId)
-            .neq('status', 'removed')
-            .order('published_at', { ascending: false })
-            .order('id')
-            .range(from, to),
-        );
-        return rows.map(toStory);
-      },
-      async publish(input) {
-        const { userId } = await member();
-        // La base donne le chemin, toujours le même pour un brouillon : si une réponse s'est perdue en route, l'envoi suivant
-        // retrouve ce qui est déjà arrivé.
-        const path = (await unwrap(supabase.rpc('announce_recording', { p_draft: input.recording }))) as string;
-        const arrived = async () =>
-          (await cards(supabase.from('story_cards').select('*').eq('audio_path', path)))[0] ?? null;
-        let story = await arrived();
-        if (story) {
-          // Le formulaire a pu changer depuis cet envoi-là : c'est le dernier qui compte, la visibilité la première.
-          story = await update(story.id, formOf(input));
-        } else {
-          const { body, contentType } = await recordings.read(input.recording);
-          const sent = await supabase.storage
-            .from(BUCKET)
-            .upload(path, body, { contentType, cacheControl: '31536000' });
-          if (sent.error && !/exists|duplicate/i.test(sent.error.message)) throw toAppError(sent.error);
-          const { error } = await supabase.from('stories').insert({
-            author_id: userId, title: input.title.trim(), summary: input.summary.trim(), place: input.place.trim(), lang: input.lang,
-            theme: input.theme, region: input.region, duration_ms: Math.round(input.durationMs), audio_path: path, visibility: input.visibility,
-          }); // prettier-ignore
-          if (error) {
-            const reason = toAppError(error);
-            // Fiche refusée : le fichier ne servira pas. Réseau coupé : elle est peut-être passée, on ne touche à rien.
-            if (reason.code !== 'network') await supabase.storage.from(BUCKET).remove([path]);
-            throw reason;
-          }
-          story = await arrived();
-        }
-        if (!story) throw new AppError('unknown', 'histoire publiée introuvable');
-        await recordings.remove(input.recording);
-        return story;
-      },
-      update,
-      async remove(id) {
-        const rows = (await unwrap(supabase.from('stories').delete().eq('id', id).select('audio_path'))) as {
-          audio_path: string;
-        }[];
-        if (!rows[0]) throw new AppError('forbidden');
-        // Si le fichier résiste (réseau), il n'est plus audible par personne : le ménage quotidien l'effacera.
-        await supabase.storage.from(BUCKET).remove([rows[0].audio_path]);
-        audioPaths.delete(id);
-      },
-      async audio(story) {
-        if (!audioPaths.has(story.id)) await byId(story.id);
-        const path = audioPaths.get(story.id);
-        if (!path) throw new AppError('audio');
-        const { signedUrl } = await unwrap(supabase.storage.from(BUCKET).createSignedUrl(path, AUDIO_TTL_S));
-        return { uri: signedUrl };
-      },
+    notebook: {
+      saved: async () => (await side()).notebook.saved(),
+      setSaved: async (placeId, on) => (await side()).notebook.setSaved(placeId, on),
+      visits: async () => (await side()).notebook.visits(),
+      saveVisit: async (visit) => (await side()).notebook.saveVisit(visit),
+      removeVisit: async (placeId) => (await side()).notebook.removeVisit(placeId),
     },
-
-    library: {
-      savedIds: () => marked('saves', 'user_id', 'story_id'),
-      setSaved: (id, on) => mark('saves', 'user_id', 'story_id', id, on),
-      thankedIds: () => marked('thanks', 'user_id', 'story_id'),
-      setThanked: (id, on) => mark('thanks', 'user_id', 'story_id', id, on),
-      async progress() {
-        await member();
-        const rows = await every<{
-          story_id: string;
-          position_ms: number;
-          completed_at: string | null;
-          updated_at: string;
-        }>((from, to) =>
-          supabase
-            .from('listens')
-            .select('story_id, position_ms, completed_at, updated_at')
-            // Un ordre qui ne bouge pas pendant qu'on lit : une écoute en cours changerait les pages suivantes.
-            .order('story_id')
-            .range(from, to),
-        );
-        return rows
-          .map((r) => ({
-            storyId: r.story_id,
-            positionMs: r.position_ms,
-            completedAt: r.completed_at && new Date(r.completed_at).toISOString(),
-            updatedAt: new Date(r.updated_at).toISOString(),
-          }))
-          .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-      },
-      async saveProgress(entries, userId) {
-        const rows = entries
-          .filter((e) => /^[0-9a-f-]{36}$/i.test(e.storyId))
-          .map((e) => ({
-            story_id: e.storyId,
-            position_ms: Math.round(e.positionMs),
-            completed_at: e.completedAt,
-            updated_at: e.updatedAt,
-          }));
-        if ((await member()).userId !== userId) throw new AppError('forbidden');
-        for (const some of chunks(rows, ROWS)) {
-          const { error } = await supabase.rpc('save_progress', { p_user: userId, p_entries: some });
-          if (error) throw toAppError(error);
-        }
-      },
+    outings: {
+      list: async () => (await side()).outings.list(),
+      save: async (outing) => (await side()).outings.save(outing),
+      remove: async (id) => (await side()).outings.remove(id),
+    },
+    suggestions: {
+      mine: async () => ((await keptSession()) ? server.suggestions.mine() : []),
+      // Une proposition attend une réponse : il faut savoir à qui la donner.
+      send: server.suggestions.send,
+      withdraw: server.suggestions.withdraw,
     },
 
     people: {
-      async me(): Promise<Me> {
-        const { userId, email } = await member();
-        return { ...(await this.teller(userId)), email };
+      async me() {
+        const session = await keptSession();
+        if (!session) return null;
+        await member();
+        const row = (await unwrap(
+          supabase.from('profiles').select('id, name').eq('id', session.userId).single(),
+        )) as Omit<Me, 'email'>;
+        return { ...row, email: session.email };
       },
-      async updateMe({ name, bio, region, doorSeed }) {
+      async rename(name) {
         const { userId } = await member();
-        const patch = { name: name?.trim(), bio: bio?.trim(), region, door_seed: doorSeed };
-        await unwrap(supabase.from('profiles').update(patch).eq('id', userId).select('id'));
-        return this.me();
-      },
-      async teller(id) {
-        if (!/^[0-9a-f-]{36}$/i.test(id)) throw new AppError('notFound');
-        const rows = (await unwrap(supabase.rpc('teller_card', { p_id: id }))) as (TellerRow & {
-          bio: string;
-          follower_count: number;
-          story_count: number;
-        })[];
-        const row = rows[0];
-        if (!row) throw new AppError('notFound');
-        return {
-          ...toSummary(row),
-          bio: row.bio,
-          isSample: false,
-          storyCount: Number(row.story_count),
-          followerCount: row.follower_count,
-        };
-      },
-      followingIds: () => marked('follows', 'follower_id', 'teller_id'),
-      async following() {
-        await member();
-        const rows = await every<{ person: TellerRow | null }>((from, to) =>
-          supabase
-            .from('follows')
-            .select('person:profiles!follows_teller_id_fkey(id, name, door_seed, region)')
-            .order('created_at', { ascending: false })
-            .order('teller_id')
-            .range(from, to),
-        );
-        return rows.flatMap((r) => (r.person ? [toSummary(r.person)] : []));
-      },
-      setFollowing: (id, on) => mark('follows', 'follower_id', 'teller_id', id, on),
-      async blocked() {
-        await member();
-        const rows = await every<{ person: TellerRow | null }>((from, to) =>
-          supabase
-            .from('blocks')
-            .select('person:profiles!blocks_blocked_id_fkey(id, name, door_seed, region)')
-            .order('created_at', { ascending: false })
-            .order('blocked_id')
-            .range(from, to),
-        );
-        return rows.flatMap((r) => (r.person ? [toSummary(r.person)] : []));
-      },
-      setBlocked: (id, on) => mark('blocks', 'blocker_id', 'blocked_id', id, on),
-    },
-
-    inbox: {
-      async list() {
-        await member();
-        const rows = (await unwrap(
-          supabase
-            .from('notifications')
-            .select(
-              'id, kind, created_at, read_at, actor:profiles!notifications_actor_id_fkey(id, name, door_seed, region), story:stories(id, title, theme, tile_seed)',
-            )
-            .order('created_at', { ascending: false })
-            .limit(60),
-        )) as unknown as InboxRow[];
-        // Une histoire retirée ou dépubliée depuis n'est plus lisible : sa notification n'a plus de sens.
-        return rows.filter((r) => r.story || (r.kind !== 'new_story' && r.kind !== 'thanks')).map(toInboxItem);
-      },
-      async markRead(id) {
-        const { userId } = await member();
-        const unread = supabase
-          .from('notifications')
-          .update({ read_at: new Date().toISOString() })
-          .eq('user_id', userId)
-          .is('read_at', null);
-        await unwrap((id ? unread.eq('id', id) : unread).select('id'));
-      },
-      async settings() {
-        await member();
-        const row = await unwrap(supabase.from('inbox_settings').select('new_stories, thanks, follows').single());
-        return {
-          newStories: row.new_stories as boolean,
-          thanks: row.thanks as boolean,
-          follows: row.follows as boolean,
-        };
-      },
-      async saveSettings({ newStories, thanks, follows }) {
-        const { userId } = await member();
-        await unwrap(
-          supabase
-            .from('inbox_settings')
-            .update({ new_stories: newStories, thanks, follows })
-            .eq('user_id', userId)
-            .select('user_id'),
-        );
+        await unwrap(supabase.from('profiles').update({ name }).eq('id', userId).select('id'));
       },
     },
 
-    safety: {
-      async report({ storyId, tellerId, reason, details }) {
-        const { userId } = await member();
-        const { error } = await supabase.from('reports').insert({
-          reporter_id: userId,
-          story_id: storyId ?? null,
-          teller_id: tellerId ?? null,
-          reason,
-          details: details.trim(),
-        });
-        // Déjà signalé par la même personne : le résultat attendu est en place.
-        if (error && error.code !== '23505') throw toAppError(error);
-      },
+    /** Une coupure au milieu ne perd rien : l'espace de l'appareil ne se vide qu'une fois tout arrivé, et rejouer ne double rien. */
+    async adopt() {
+      const state = await local.read();
+      const space = state.spaces[GUEST];
+      if (!space || !countOf(space)) return 0;
+      const { userId } = await member();
+      const known = new Map((await server.outings.list()).map((o) => [o.id, o.updatedAt]));
+      const visited = new Map((await server.notebook.visits()).map((v) => [v.placeId, v.day]));
+      for (const placeId of [...space.saved].reverse()) await setSaved(userId, placeId, true);
+      for (const visit of space.visits) {
+        if ((visited.get(visit.placeId) ?? '') < visit.day) await saveVisit(userId, visit);
+      }
+      for (const outing of space.outings) {
+        if (Date.parse(known.get(outing.id) ?? '1970-01-01') < Date.parse(outing.updatedAt)) await saveOuting(outing);
+      }
+      const count = countOf(space);
+      await local.write((s) => {
+        s.spaces[GUEST] = emptySpace();
+      });
+      return count;
+    },
+
+    async wipe() {
+      await local.wipe();
+      await forgetSession();
     },
   };
 }

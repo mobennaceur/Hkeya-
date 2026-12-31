@@ -10,8 +10,8 @@ import { ARABIC_LEADING, type Colors, TEXT_SCALES, type as typeScale, type TypeN
 
 export type TextColor = Extract<
   keyof Colors,
-  | 'text' | 'textSoft' | 'textFaint' | 'accentText' | 'warmText' | 'danger' | 'success' | 'onPrimary' | 'onAccent' | 'onWarm'
-  | 'onBar' | 'onBarSoft' | 'plateText' | 'onToast'
+  | 'title' | 'text' | 'textSoft' | 'textFaint' | 'accentText' | 'warmText' | 'danger' | 'success' | 'onPrimary' | 'onAccent'
+  | 'onWarm' | 'onBar' | 'onBarSoft' | 'onGlass' | 'onToast'
 >; // prettier-ignore
 
 export interface TextProps extends Omit<ComponentProps<typeof RNText>, 'style'> {
@@ -27,10 +27,12 @@ export interface TextProps extends Omit<ComponentProps<typeof RNText>, 'style'> 
   style?: TextStyle | (TextStyle | false | undefined)[];
 }
 
+const TITLES: ReadonlySet<TypeName> = new Set(['hero', 'display', 'title', 'heading', 'item']);
+
 /** Seul composant de l'application qui écrit du texte. Il règle police, interligne arabe, sens et taille. */
 export function Text({
   variant = 'body',
-  color = 'text',
+  color = TITLES.has(variant) ? 'title' : 'text',
   align = 'start',
   content,
   ownDirection,

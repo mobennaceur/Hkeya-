@@ -1,7 +1,7 @@
 import { createContext, type PropsWithChildren, use, useMemo } from 'react';
 import { type ImageStyle, StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
 
-import { type Colors, light, playerColors } from './tokens';
+import { type Colors, light } from './tokens';
 
 const ThemeContext = createContext<Colors>(light);
 
@@ -10,10 +10,6 @@ export const useColors = () => use(ThemeContext);
 export function ThemeProvider({ colors, children }: PropsWithChildren<{ colors: Colors }>) {
   return <ThemeContext value={colors}>{children}</ThemeContext>;
 }
-
-export const PlayerTheme = ({ children }: PropsWithChildren) => (
-  <ThemeProvider colors={playerColors}>{children}</ThemeProvider>
-);
 
 type Styles<T> = { [K in keyof T]: ViewStyle | TextStyle | ImageStyle };
 

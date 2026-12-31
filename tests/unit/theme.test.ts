@@ -1,4 +1,4 @@
-import { type Colors, light, night, playerColors, TOUCH } from '@/design-system/tokens';
+import { type Colors, light, night, TOUCH } from '@/design-system/tokens';
 
 /** Luminance relative et rapport de contraste, selon WCAG 2.2. */
 const luminance = (hex: string) => {
@@ -17,22 +17,22 @@ type Pair = [ink: keyof Colors, ground: keyof Colors];
 
 /** Tous les couples texte et fond que les composants assemblent réellement. */
 const TEXT: Pair[] = [
-  ['text', 'background'], ['text', 'surface'], ['text', 'surfaceSoft'], ['textSoft', 'background'], ['textSoft', 'surface'],
-  ['textSoft', 'surfaceSoft'], ['textFaint', 'background'], ['textFaint', 'surface'], ['accentText', 'background'],
-  ['accentText', 'surfaceSoft'], ['warmText', 'background'], ['warmText', 'surfaceSoft'], ['danger', 'background'], ['danger', 'surface'],
-  ['success', 'background'], ['onPrimary', 'primary'], ['onBar', 'bar'], ['onBarSoft', 'bar'], ['plateText', 'plate'], ['onToast', 'toast'], ['onWarm', 'warmStrong'],
+  ['title', 'background'], ['title', 'surface'], ['title', 'surfaceSoft'], ['title', 'sandButton'], ['text', 'background'], ['text', 'surface'],
+  ['text', 'surfaceSoft'], ['textSoft', 'background'], ['textSoft', 'surface'], ['textSoft', 'surfaceSoft'], ['textFaint', 'background'],
+  ['textFaint', 'surface'], ['textFaint', 'surfaceSoft'], ['accentText', 'background'], ['accentText', 'surface'], ['warmText', 'background'],
+  ['warmText', 'surface'], ['danger', 'background'], ['danger', 'surface'], ['success', 'background'], ['success', 'surface'], ['onPrimary', 'primary'],
+  ['onBar', 'bar'], ['onBar', 'accentStrong'], ['onBarSoft', 'bar'], ['onPin', 'pin'], ['onToast', 'toast'], ['onWarm', 'warmStrong'], ['title', 'land'],
 ]; // prettier-ignore
 
 /** Icônes, contours de commande et grands textes : 3 pour 1. */
 const GRAPHICS: Pair[] = [
-  ['onWarm', 'warm'], ['warm', 'background'], ['warm', 'bar'], ['accent', 'background'], ['plateLine', 'plate'], ['primary', 'background'],
-  ['control', 'background'], ['control', 'surface'],
+  ['onWarm', 'warm'], ['warm', 'background'], ['warm', 'surface'], ['accent', 'background'], ['accent', 'surface'], ['primary', 'background'],
+  ['control', 'background'], ['control', 'surface'], ['pin', 'land'], ['pin', 'sea'],
 ]; // prettier-ignore
 
 describe.each([
   ['clair', light],
   ['nuit', night],
-  ['lecteur', playerColors],
 ])('contrastes du thème %s', (_name, colors) => {
   it.each(TEXT)('%s sur %s se lit (4,5 pour 1)', (ink, ground) => {
     expect(contrast(colors[ink], colors[ground])).toBeGreaterThanOrEqual(4.5);
@@ -40,13 +40,6 @@ describe.each([
   it.each(GRAPHICS)('%s sur %s se distingue (3 pour 1)', (ink, ground) => {
     expect(contrast(colors[ink], colors[ground])).toBeGreaterThanOrEqual(3);
   });
-});
-
-it('un message se détache du lecteur, dont il a parfois la couleur', () => {
-  for (const theme of [light, night]) {
-    const edges = [theme.toast, theme.toastLine].map((color) => contrast(color, playerColors.background));
-    expect(Math.max(...edges)).toBeGreaterThanOrEqual(3);
-  }
 });
 
 it('les cibles tactiles respectent 48 points', () => expect(TOUCH).toBeGreaterThanOrEqual(48));

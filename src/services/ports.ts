@@ -1,11 +1,12 @@
-import type {
-  InboxItem, InboxSettings, Lang, Me, Progress, RegionCode, ReportReason, Story, Teller, TellerSummary, ThemeCode, Visibility,
-} from '@/lib/domain'; // prettier-ignore
+import type { Me, Outing, Suggestion, SuggestionInput, Visit } from '@/lib/domain';
 
 /**
  * Contrat entre l'application et sa source de données.
  * Deux adaptateurs le remplissent : `demo` (cet appareil) et `supabase` (serveur).
  * La même suite de tests vérifie les deux, donc un écran n'a jamais à savoir lequel répond.
+ *
+ * Tout fonctionne sans compte : ce qui est créé par un visiteur reste sur l'appareil, et le suit dans son compte
+ * le jour où il en ouvre un (`adopt`).
  */
 
 export interface Session {
@@ -29,115 +30,40 @@ export interface AuthGateway {
   deleteAccount(): Promise<void>;
 }
 
-export type StoryLength = 'short' | 'medium' | 'long';
-export type StorySort = 'recent' | 'thanked';
-
-export interface StoryFilters {
-  readonly q?: string;
-  readonly theme?: ThemeCode | null;
-  readonly region?: RegionCode | null;
-  readonly langs?: readonly Lang[];
-  readonly length?: StoryLength | null;
-  readonly sort?: StorySort;
-  readonly tellerId?: string;
+export interface NotebookGateway {
+  /** Lieux gardés, le dernier en tête. */
+  saved(): Promise<readonly string[]>;
+  setSaved(placeId: string, on: boolean): Promise<void>;
+  /** Lieux visités, la visite la plus récente en tête. Un lieu n'y figure qu'une fois. */
+  visits(): Promise<readonly Visit[]>;
+  saveVisit(visit: Visit): Promise<void>;
+  removeVisit(placeId: string): Promise<void>;
 }
 
-export interface Page<T> {
-  readonly items: readonly T[];
-  /** Repère de la page suivante, `null` à la fin. */
-  readonly next: string | null;
-}
-
-export interface PublishInput {
-  /** Référence d'un enregistrement gardé par `recordings`. La même référence envoyée deux fois donne la même histoire. */
-  readonly recording: string;
-  readonly durationMs: number;
-  readonly title: string;
-  readonly summary: string;
-  readonly lang: Lang;
-  readonly theme: ThemeCode;
-  readonly region: RegionCode | null;
-  readonly place: string;
-  readonly visibility: Visibility;
-}
-
-/** Ce que la personne écrit et choisit autour de sa voix. */
-export type StoryForm = Omit<PublishInput, 'recording' | 'durationMs'>;
-export type StoryPatch = Partial<StoryForm>;
-export const formOf = ({ recording: _recording, durationMs: _durationMs, ...form }: PublishInput): StoryForm => form;
-
-/** Ce que le lecteur audio sait ouvrir : un fichier embarqué ou une adresse. */
-export type PlayableSource = number | { readonly uri: string };
-
-export interface StoriesGateway {
-  list(filters: StoryFilters, cursor?: string | null): Promise<Page<Story>>;
-  /** Même histoire pour tout le monde pendant une journée, de préférence dans la langue demandée. */
-  ofTheDay(day: string, lang: Lang): Promise<Story | null>;
-  byId(id: string): Promise<Story>;
-  byIds(ids: readonly string[]): Promise<readonly Story[]>;
-  mine(): Promise<readonly Story[]>;
-  publish(input: PublishInput): Promise<Story>;
-  update(id: string, patch: StoryPatch): Promise<Story>;
+export interface OutingsGateway {
+  list(): Promise<readonly Outing[]>;
+  /** Crée ou remplace. La même sortie envoyée deux fois n'en fait qu'une. */
+  save(outing: Outing): Promise<void>;
   remove(id: string): Promise<void>;
-  audio(story: Story): Promise<PlayableSource>;
 }
 
-export interface LibraryGateway {
-  savedIds(): Promise<readonly string[]>;
-  setSaved(storyId: string, on: boolean): Promise<void>;
-  thankedIds(): Promise<readonly string[]>;
-  setThanked(storyId: string, on: boolean): Promise<void>;
-  progress(): Promise<readonly Progress[]>;
-  /**
-   * Fusionne : une histoire terminée le reste, même réécoutée depuis le début. `userId` dit de qui sont ces écoutes :
-   * parties tard, elles ne doivent pas arriver sur le compte ouvert entre-temps.
-   */
-  saveProgress(entries: readonly Progress[], userId: string): Promise<void>;
-}
-
-export interface ProfilePatch {
-  readonly name?: string;
-  readonly bio?: string;
-  readonly region?: RegionCode | null;
-  readonly doorSeed?: number;
+export interface SuggestionsGateway {
+  mine(): Promise<readonly Suggestion[]>;
+  /** Demande un compte quand la source est un serveur : une proposition doit pouvoir recevoir une réponse. */
+  send(id: string, input: SuggestionInput): Promise<void>;
+  withdraw(id: string): Promise<void>;
 }
 
 export interface PeopleGateway {
-  me(): Promise<Me>;
-  updateMe(patch: ProfilePatch): Promise<Me>;
-  teller(id: string): Promise<Teller>;
-  followingIds(): Promise<readonly string[]>;
-  /** Fiches des personnes suivies, la dernière en tête. */
-  following(): Promise<readonly TellerSummary[]>;
-  setFollowing(tellerId: string, on: boolean): Promise<void>;
-  blocked(): Promise<readonly TellerSummary[]>;
-  setBlocked(tellerId: string, on: boolean): Promise<void>;
-}
-
-export interface InboxGateway {
-  list(): Promise<readonly InboxItem[]>;
-  /** Sans identifiant : toutes. */
-  markRead(id?: string): Promise<void>;
-  settings(): Promise<InboxSettings>;
-  saveSettings(settings: InboxSettings): Promise<void>;
-}
-
-export interface ReportInput {
-  readonly storyId?: string;
-  readonly tellerId?: string;
-  readonly reason: ReportReason;
-  readonly details: string;
-}
-
-export interface SafetyGateway {
-  report(input: ReportInput): Promise<void>;
+  /** `null` sans compte. */
+  me(): Promise<Me | null>;
+  rename(name: string): Promise<void>;
 }
 
 /** Commandes propres à la démonstration, absentes en production. */
 export interface DemoControls {
   offline(): boolean;
   setOffline(on: boolean): void;
-  reset(): Promise<void>;
 }
 
 export interface Backend {
@@ -145,10 +71,13 @@ export interface Backend {
   /** Échoue si la source de données ne répond pas. */
   ping(): Promise<void>;
   readonly auth: AuthGateway;
-  readonly stories: StoriesGateway;
-  readonly library: LibraryGateway;
+  readonly notebook: NotebookGateway;
+  readonly outings: OutingsGateway;
+  readonly suggestions: SuggestionsGateway;
   readonly people: PeopleGateway;
-  readonly inbox: InboxGateway;
-  readonly safety: SafetyGateway;
+  /** Verse dans le compte ouvert ce que l'appareil gardait sans compte. Rend le nombre d'éléments repris. */
+  adopt(): Promise<number>;
+  /** Efface tout ce que HKEYA garde sur cet appareil. */
+  wipe(): Promise<void>;
   readonly demo?: DemoControls;
 }

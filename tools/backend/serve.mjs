@@ -10,5 +10,4 @@ const port = Number(process.argv[2] ?? 54321);
 const url = `http://127.0.0.1:${port}`;
 const backend = await startBackend({ url, confirmEmails: process.argv.includes('--confirm') });
 await serve(backend, { port });
-// La clé secrète ne sert qu'aux essais, sur ce serveur jetable : elle vieillit un compte que l'horloge ferait attendre un jour.
-console.log(JSON.stringify({ url, key: backend.anonKey, secret: backend.serviceRoleKey }));
+console.log(JSON.stringify({ url, key: backend.anonKey }));

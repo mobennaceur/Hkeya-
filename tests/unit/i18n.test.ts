@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { ago, clock, shortDate, spokenDuration } from '@/i18n/format';
+import { clock, duration, longDate, monthGrid, nearDate, shortDate } from '@/i18n/format';
 import { LOCALE_CODES, LOCALES, pickLocale, scriptOf } from '@/i18n/locales';
 import { typeset } from '@/lib/typeset';
+import { PLACES } from '@/content/places';
 
 type Tree = { [key: string]: string | string[] | Tree | ((...args: never[]) => string) };
 
@@ -61,7 +62,9 @@ describe('traductions', () => {
   });
 
   it.each(['ar', 'tn'])('%s : aucun texte resté en lettres latines', (code) => {
-    const allowed = /^(brand\.name|settings\.credits(Text)?|fields\.email)$/;
+    // Des noms propres : ceux des applications de cartes, et la mention due à OpenStreetMap.
+    const allowed =
+      /^(place\.(apple|google|waze)|outing\.calendarGoogle|map\.credit|settings\.credits(Text)?|fields\.email)$/;
     const latin = Object.entries(texts[code]!).filter(
       ([key, v]) => !allowed.test(key) && scriptOf(v) === 'latin' && /[a-z]{2}/i.test(v),
     );
@@ -91,35 +94,30 @@ describe('traductions', () => {
 
   it('accorde le nom compté, y compris les centaines rondes de l’arabe', () => {
     const { ar, tn, fr } = LOCALES;
-    expect([1, 2, 3, 11, 100, 103].map(ar.messages.inbox.unread)).toEqual([
-      'إشعار غير مقروء', 'إشعاران غير مقروءين', '3 إشعارات غير مقروءة', '11 إشعارًا غير مقروء', '100 إشعار غير مقروء', '103 إشعارات غير مقروءة',
+    expect([0, 1, 2, 7, 12, 100, 108].map(ar.messages.facts.places)).toEqual([
+      '0 مكان', 'مكان واحد', 'مكانان', '7 أماكن', '12 مكانًا', '100 مكان', '108 أماكن',
     ]); // prettier-ignore
-    expect([1, 2, 3, 11].map(ar.messages.story.thanksCount)).toEqual([
-      'كلمة شكر',
-      'كلمتا شكر',
-      '3 كلمات شكر',
-      '11 كلمة شكر',
-    ]);
-    expect([0, 1, 2, 7, 12, 100, 108].map((n) => ar.messages.explore.results(n, false))).toEqual([
-      '0 قصّة', 'قصّة واحدة', 'قصّتان', '7 قصص', '12 قصّة', '100 قصّة', '108 قصص',
+    expect([1, 2, 3, 11].map(ar.messages.outings.people)).toEqual(['شخص واحد', 'شخصان', '3 أشخاص', '11 شخصًا']);
+    expect([1, 2, 3, 10, 11, 103].map(tn.messages.facts.places)).toEqual([
+      'بلاصة وحدة', 'زوز بلايص', '3 بلايص', '10 بلايص', '11 بلاصة', '103 بلايص',
     ]); // prettier-ignore
-    expect(ar.messages.explore.results(108, true)).toBe('أكثر من 108 قصص');
-    expect([0, 1, 2, 3, 10, 11, 103].map(tn.messages.profile.told)).toEqual([
-      '0 حكاية', 'حكاية وحدة', 'زوز حكايات', '3 حكايات', '10 حكايات', '11 حكاية', '103 حكايات',
-    ]); // prettier-ignore
-    expect(tn.messages.time.days(2)).toBe('عندها يومين');
-    expect([0, 1, 2].map(fr.messages.story.thanksCount)).toEqual(['0 merci', '1 merci', '2 mercis']);
+    expect(tn.messages.time.inDays(2)).toBe('بعد يومين');
+    expect([0, 1, 2].map(fr.messages.facts.places)).toEqual(['0 lieu', '1 lieu', '2 lieux']);
   });
 
-  it('isole les noms et les titres, pour que deux écritures ne se mélangent pas', () => {
+  it('isole ce que les gens écrivent, pour que deux écritures ne se mélangent pas', () => {
     for (const code of LOCALE_CODES) {
-      const { inbox, story, safety } = LOCALES[code].messages;
-      for (const text of [inbox.newStory('Selma', 'La peau'), story.by('Selma'), safety.blockTitle('Selma')]) {
+      const { notices, notebook, auth, outing } = LOCALES[code].messages;
+      for (const text of [notices.eveTitle('Selma'), notebook.hello('Selma'), auth.welcome('Selma'), outing.editStop('Selma')])
         expect(text).toContain('\u2068Selma\u2069');
-      }
-      expect(inbox.newStory('Selma', 'La peau')).toContain('\u2068La peau\u2069');
     }
-  });
+  }); // prettier-ignore
+
+  it('aucun texte ne parle encore de l’ancienne application', () => {
+    for (const code of LOCALE_CODES)
+      for (const [key, text] of Object.entries(texts[code]!))
+        expect({ key, text }).not.toEqual({ key, text: expect.stringMatching(/histoire|raconte|conteur|conteuse|حكاي|قصّة|قصّتان|قصص/i) });
+  }); // prettier-ignore
 
   it('les polices savent écrire tous les caractères affichés', () => {
     // Marques de sens de lecture : elles ne se dessinent pas, aucun moteur de texte ne les demande à la police.
@@ -129,12 +127,12 @@ describe('traductions', () => {
         .flatMap((t) => [...Object.values(t).map(typeset).join('')])
         .map((c) => c.codePointAt(0)!),
     );
-    for (const file of [
-      'HkeyaKufi-SemiBold.ttf',
-      'ReadexPro-Regular.ttf',
-      'ReadexPro-Medium.ttf',
-      'ReadexPro-SemiBold.ttf',
-    ]) {
+    for (const { fr: a, ar: b, tn: c } of PLACES)
+      for (const text of [a, b, c])
+        for (const letter of [text.name, text.hook, text.about, text.tip, ...text.todo].map(typeset).join(''))
+          everything.add(letter.codePointAt(0)!);
+    for (const letter of 'ڨڤپéèêëàâîïôùûüçœÉ') everything.add(letter.codePointAt(0)!);
+    for (const file of ['Zain-Regular.ttf', 'Zain-Bold.ttf', 'Zain-Black.ttf']) {
       const known = charsetOf(file);
       expect({
         file,
@@ -145,6 +143,12 @@ describe('traductions', () => {
     }
   });
 
+  it('la calligraphie sait écrire le nom de chaque lieu', () => {
+    const known = charsetOf('ArefRuqaa-Bold.ttf');
+    for (const { sign } of PLACES)
+      expect([sign, [...sign].filter((c) => !known.has(c.codePointAt(0)!))]).toEqual([sign, []]);
+  });
+
   it('choisit la première langue du téléphone que HKEYA parle', () => {
     expect(pickLocale(['de', 'ar', 'fr'])).toBe('ar');
     expect(pickLocale(['aeb', 'ar'])).toBe('tn');
@@ -153,29 +157,49 @@ describe('traductions', () => {
 });
 
 describe('durées et dates', () => {
-  it('écrit une durée', () => {
-    expect([0, 999, 65_000, 599_400, 3_661_000].map(clock)).toEqual(['0:00', '0:01', '1:05', '9:59', '1:01:01']);
-    expect(spokenDuration(61_000, 'fr')).toBe('1 minute 1 seconde');
-    expect(spokenDuration(0, 'fr')).toBe('0 seconde');
+  it('écrit une durée comme on la dit', () => {
+    expect([45, 60, 65, 180, 415].map((m) => duration(m, 'fr'))).toEqual(['45 min', '1 h', '1 h 05', '3 h', '6 h 55']);
+    expect([45, 60, 120, 180, 90].map((m) => duration(m, 'ar'))).toEqual([
+      '45 د',
+      'ساعة',
+      'ساعتان',
+      '3 ساعات',
+      '1 س 30 د',
+    ]);
+    expect(duration(120, 'tn')).toBe('ساعتين');
   });
 
-  it('situe un moment par rapport à maintenant', () => {
-    const now = new Date(2026, 11, 24, 10, 0).getTime();
-    const at = (ms: number) => ago(new Date(now - ms).toISOString(), 'fr', now);
-    expect(at(20_000)).toBe('à l’instant');
-    expect(at(5 * 60_000)).toBe('il y a 5 min');
-    expect(at(3 * 3_600_000)).toBe('il y a 3 h');
-    expect(at(11 * 3_600_000)).toBe('hier');
-    expect(at(3 * 86_400_000)).toBe('il y a 3 jours');
-    expect(at(40 * 86_400_000)).toBe('14 nov.');
-    // L'année ne s'écrit que si elle change.
-    expect(at(400 * 86_400_000)).toBe('19 nov. 2025');
+  it('écrit une heure, et repasse par minuit', () => {
+    expect([clock('09:00', 'fr'), clock('17:05', 'fr'), clock(1500, 'fr')]).toEqual(['9 h', '17 h 05', '1 h']);
+    expect(clock('09:00', 'ar')).toBe('9:00');
+  });
+
+  it('situe un jour par rapport à aujourd’hui', () => {
+    const now = '2026-12-31';
+    const near = (day: string) => nearDate(day, 'fr', now);
+    expect(['2026-12-31', '2027-01-01', '2026-12-30', '2027-01-03', '2026-12-28'].map(near)).toEqual([
+      'aujourd’hui', 'demain', 'hier', 'dans 3 jours', 'il y a 3 jours',
+    ]); // prettier-ignore
+    expect(near('2027-01-20')).toBe('20 janv. 2027');
+    // Autour du 1er janvier, l'année ne s'écrit pas ; plus loin, elle évite un doute.
+    expect(longDate('2027-01-02', 'fr', now)).toBe('samedi 2 janvier');
+    expect(longDate('2027-07-03', 'fr', now)).toBe('samedi 3 juillet 2027');
   });
 
   it('nomme les mois comme en Tunisie', () => {
-    expect(shortDate(new Date(2025, 0, 1).toISOString(), 'fr')).toBe('1er janv. 2025');
-    expect(shortDate(new Date(2025, 7, 13).toISOString(), 'ar')).toBe('13 أوت 2025');
+    expect(shortDate('2027-01-01', 'fr', '2027-02-01')).toBe('1er janv.');
+    expect(shortDate('2025-08-13', 'ar', '2027-02-01')).toBe('13 أوت 2025');
   });
+
+  it('la grille d’un mois commence un lundi et contient tous ses jours', () => {
+    for (const [year, month] of [[2027, 1], [2027, 2], [2028, 2], [2027, 8]] as const) {
+      const days = monthGrid(year, month);
+      expect(days.length % 7).toBe(0);
+      expect(new Date(`${days[0]}T12:00:00`).getDay()).toBe(1);
+      const prefix = `${year}-${String(month).padStart(2, '0')}`;
+      expect(days.filter((day) => day.startsWith(prefix))).toHaveLength(new Date(year, month, 0).getDate());
+    }
+  }); // prettier-ignore
 });
 
 it('une ponctuation double ne passe jamais seule à la ligne', () => {

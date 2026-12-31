@@ -39,15 +39,15 @@ write(
       id: './',
       name: 'HKEYA',
       short_name: 'HKEYA',
-      description: 'Les histoires tunisiennes, dites par ceux qui les portent.',
+      description: 'Des idées de sorties partout en Tunisie : choisir un lieu, organiser la journée, partir.',
       lang: 'fr',
       start_url: './',
       scope: './',
       display: 'standalone',
       orientation: 'portrait',
-      background_color: palette.blue,
+      background_color: palette.offWhite,
       theme_color: palette.offWhite,
-      categories: ['entertainment', 'lifestyle'],
+      categories: ['travel', 'lifestyle'],
       icons: [icon('icone-192', 192), icon('icone-512', 512), icon('icone-512-pleine', 512, 'maskable')],
     },
     null,
@@ -56,17 +56,17 @@ write(
 );
 
 /** L'écran de démarrage du téléphone, dessiné avant tout script. L'application l'enlève quand elle est prête. */
-const SPLASH = `<div id="splash" aria-hidden="true"><svg viewBox="0 0 60 60" width="132" height="132"><path fill="${palette.offWhite}" d="${MARK.bubble}"/><path fill="${palette.terracotta}" d="${MARK.door}"/></svg></div>`;
+const SPLASH = `<div id="splash" aria-hidden="true"><svg viewBox="0 0 ${MARK.width} ${MARK.height}" width="91" height="120"><path fill="${palette.blue}" d="${MARK.gate}"/><path fill="${palette.terracotta}" d="${MARK.sun}"/></svg></div>`;
 
 const html = `<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <title>HKEYA</title>
-<meta name="description" content="HKEYA : écouter et raconter des histoires tunisiennes, en derja, en arabe et en français.">
+<meta name="description" content="HKEYA : des idées de sorties partout en Tunisie. Choisis un lieu, organise la journée, pars. En français, en arabe et en derja.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="version" content="__VERSION__">
-<meta name="theme-color" content="${palette.blue}">
+<meta name="theme-color" content="${palette.offWhite}">
 <link rel="manifest" href="${base}/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -76,9 +76,9 @@ const html = `<!doctype html>
 <link rel="icon" href="${base}/icone-192.png">
 <style>
 html, body { height: 100%; margin: 0; }
-body { overflow: hidden; overscroll-behavior: none; background: ${palette.blue}; -webkit-tap-highlight-color: transparent; }
+body { overflow: hidden; overscroll-behavior: none; background: ${palette.offWhite}; -webkit-tap-highlight-color: transparent; }
 #root { display: flex; height: 100%; flex: 1; }
-#splash { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: ${palette.blue}; border-radius: inherit; transition: opacity 200ms;
+#splash { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: ${palette.offWhite}; border-radius: inherit; transition: opacity 200ms;
   /* Un appui donné pendant qu'il s'efface va à l'écran qui apparaît dessous. */
   pointer-events: none; }
 ${PHONE_CSS}
@@ -107,19 +107,20 @@ const hash = createHash('sha256').update(html);
 for (const file of files) hash.update(file).update(readFileSync(join(OUT, file)));
 const name = `hkeya-${version}-${hash.digest('hex').slice(0, 12)}`;
 write('index.html', html.replace('__VERSION__', name));
-// GitHub Pages rend cette page-ci pour une adresse qu'il ne connaît pas, /story/… par exemple : c'est la même application.
+// GitHub Pages rend cette page-ci pour une adresse qu'il ne connaît pas, /place/… par exemple : c'est la même application.
 write('404.html', html.replace('__VERSION__', name));
 // Écrites comme le navigateur les demandera : sinon « [id] » et « %5Bid%5D » passeraient pour deux fichiers différents.
 const list = ['./', ...files.map((file) => `.${new URL(file, 'https://hkeya.app/').pathname}`)];
-const isVoice = (file) => file.endsWith('.mp3');
-const [voices, shell] = [list.filter(isVoice), list.filter((file) => !isVoice(file))];
+// Les vignettes viennent avec l'application ; les grandes images, dix fois plus lourdes, suivent une à une.
+const isLarge = (file) => /\/places\/[^/]+\.webp$/.test(file);
+const [images, shell] = [list.filter(isLarge), list.filter((file) => !isLarge(file))];
 write(
   'sw.js',
   readFileSync(root('tools/web/sw.js'), 'utf8')
     .replace('__VERSION__', name)
     .replace('__SHELL__', JSON.stringify(shell))
-    .replace('__VOICES__', JSON.stringify(voices)),
+    .replace('__IMAGES__', JSON.stringify(images)),
 );
 console.log(
-  `${OUT} : ${name}, ${shell.length} fichiers et ${voices.length} voix gardés sur le téléphone, adresse ${base || '/'}`,
+  `${OUT} : ${name}, ${shell.length} fichiers et ${images.length} grandes images gardés sur le téléphone, adresse ${base || '/'}`,
 );

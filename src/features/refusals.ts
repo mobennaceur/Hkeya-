@@ -18,7 +18,7 @@ declare module '@tanstack/react-query' {
 
 /**
  * Toute écriture refusée s'explique, d'un seul endroit, même si l'écran qui l'a demandée s'est refermé entre-temps :
- * sinon la personne croit avoir gardé, bloqué ou publié.
+ * sinon la personne croit avoir gardé ou enregistré.
  */
 export const explainRefusals = () =>
   onRefusal((error, meta, input) => {

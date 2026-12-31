@@ -7,7 +7,7 @@ import { scriptOf, useI18n } from '@/i18n';
 import { Icon } from '../icons/Icon';
 import type { IconName } from '../icons/paths';
 import { makeStyles, useColors } from '../theme';
-import { fonts, radius, space, TEXT_SCALES } from '../tokens';
+import { fonts, radius, space, TEXT_SCALES, type } from '../tokens';
 
 import { FieldError } from './FieldError';
 import { Text } from './Text';
@@ -93,7 +93,11 @@ export function TextField({
           style={[
             styles.input,
             multiline && styles.inputTall,
-            { fontSize: 16 * scale, textAlign: isRTL ? 'right' : 'left', writingDirection: textIsRTL ? 'rtl' : 'ltr' },
+            {
+              fontSize: type.body.fontSize * scale,
+              textAlign: isRTL ? 'right' : 'left',
+              writingDirection: textIsRTL ? 'rtl' : 'ltr',
+            },
             Platform.OS === 'web' && webInput,
           ]}
           {...rest}

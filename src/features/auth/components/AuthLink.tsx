@@ -4,7 +4,6 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useEffectEvent } from 'react';
 
 import { Button, ErrorState, Header, ListSkeleton, Screen, toast } from '@/design-system/components';
-import { resumeHeld } from '@/features/auth/gate';
 import { useLeaveAuth } from '@/features/auth/useLeaveAuth';
 import { useI18n } from '@/i18n';
 import { backend } from '@/services';
@@ -24,12 +23,12 @@ export function AuthLink({ path }: { path: 'auth/callback' | 'auth/recovery' }) 
     refetchOnReconnect: false,
   });
 
-  // Adresse confirmée : retour à la page d'où l'on était parti, et l'action demandée se fait toute seule.
+  // Adresse confirmée : retour à la page d'où l'on était parti.
   const leave = useLeaveAuth();
   const confirmed = result.data === 'confirmed';
   const arrive = useEffectEvent(() => {
     leave();
-    if (!resumeHeld()) toast(t.inbox.welcome, 'check');
+    toast(t.auth.confirmed, 'check');
   });
   useEffect(() => {
     if (confirmed) arrive();

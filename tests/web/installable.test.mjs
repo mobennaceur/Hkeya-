@@ -10,15 +10,16 @@ import { after, before, describe, it } from 'node:test';
 
 import { launch, servePages } from './navigateur.mjs';
 
-/** Les voix, telles que le serveur d'essai les nomme. */
-const voiceFiles = (dir) =>
+/** Les grandes images, telles que le serveur d'essai les nomme. Les vignettes, elles, viennent avec l'application. */
+const largeImages = (dir) =>
   readdirSync(dir, { recursive: true })
     .map(String)
-    .filter((name) => name.endsWith('.mp3'));
+    .filter((name) => /places\/[^/]+\.webp$/.test(name));
+const ALL = 31;
 
 const IPHONE =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1';
-const PREFERENCES = JSON.stringify({ state: { locale: 'fr', onboarded: true }, version: 1 });
+const PREFERENCES = JSON.stringify({ state: { locale: 'fr', onboarded: true }, version: 2 });
 
 let server, browser;
 before(async () => {
@@ -38,12 +39,12 @@ async function phone({ onboarded = true, ...options } = {}) {
       (value) => localStorage.getItem('hkeya.preferences') ?? localStorage.setItem('hkeya.preferences', value),
       PREFERENCES,
     );
-  // Voix gardées par la version la plus récente.
+  // Grandes images gardées par la version la plus récente.
   await context.addInitScript(() => {
-    window.voices = async () => {
+    window.images = async () => {
       const names = (await caches.keys()).filter((name) => name.startsWith('hkeya-'));
       if (names.length !== 1) return 0;
-      return (await (await caches.open(names[0])).keys()).filter((r) => r.url.endsWith('.mp3')).length;
+      return (await (await caches.open(names[0])).keys()).filter((r) => /places\/[^/]+\.webp$/.test(r.url)).length;
     };
   });
   const page = await context.newPage();
@@ -52,12 +53,12 @@ async function phone({ onboarded = true, ...options } = {}) {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   return { context, page, errors, close: () => context.close() };
 }
-/** La première visite range toute l'application sur le téléphone, puis les voix une à une. */
-const kept = (page, count = 12) =>
+/** La première visite range toute l'application sur le téléphone, puis les grandes images une à une. */
+const kept = (page, count = ALL) =>
   page.evaluate(async (wanted) => {
     await navigator.serviceWorker.ready;
-    for (let tries = 0; (await window.voices()) < wanted; tries++) {
-      if (tries > 400) throw new Error(`il manque des voix : ${await window.voices()} sur ${wanted}`);
+    for (let tries = 0; (await window.images()) < wanted; tries++) {
+      if (tries > 400) throw new Error(`il manque des images : ${await window.images()} sur ${wanted}`);
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
   }, count);
@@ -69,7 +70,7 @@ const band = (page) => page.locator('meta[name=theme-color]').getAttribute('cont
 const release = (name) =>
   server.altered.set(
     name,
-    readFileSync(join(server.dir, name), 'utf8').replace(/hkeya-1\.\d+\.\d+-\w+/, 'hkeya-suivante'),
+    readFileSync(join(server.dir, name), 'utf8').replace(/hkeya-\d+\.\d+\.\d+-\w+/, 'hkeya-suivante'),
   );
 /** Ce que devient la prochaine version reçue : « redundant » si elle est écartée, « activated » si elle prend la place. */
 const outcome = (page) =>
@@ -88,15 +89,17 @@ const outcome = (page) =>
 describe('version installable', () => {
   it('s’ouvre dans son sous-dossier, à la bonne adresse, et une adresse profonde se recharge', async () => {
     const { page, errors, close } = await phone();
-    await page.goto(`${server.url}/story/demo-elyssa`);
-    await page.getByRole('heading', { name: 'La peau de bœuf' }).waitFor();
+    await page.goto(`${server.url}/place/el-jem`);
+    await page.getByRole('heading', { name: 'El Jem' }).waitFor();
     // La page 404 a servi l'application : c'est ainsi que GitHub Pages répond à une adresse profonde.
     assert.deepEqual(errors.splice(0), [
       'Failed to load resource: the server responded with a status of 404 (Not Found)',
     ]);
+    // La bande derrière l'heure prolonge le ciel de l'image, puis reprend la couleur des écrans.
+    assert.notEqual(await band(page), '#F8F5EF');
     await button(page, 'Retour').click();
-    await page.getByRole('tab', { name: 'Explorer' }).click();
-    await page.waitForURL(`${server.url}/explore`);
+    await page.getByRole('tab', { name: 'Carte' }).click();
+    await page.waitForURL(`${server.url}/map`);
     assert.equal(await page.locator('#splash').count(), 0);
     assert.equal(await band(page), '#F8F5EF');
     assert.deepEqual(errors, []);
@@ -125,70 +128,33 @@ describe('version installable', () => {
     await close();
   });
 
-  it('sans réseau après une première visite : elle s’ouvre, et une voix se lit en entier', async () => {
+  it('sans réseau après une première visite : on ouvre un lieu, son image, la carte, et on crée une sortie qui reste', async () => {
     const { context, page, errors, close } = await phone();
     await page.goto(`${server.url}/`);
     await kept(page);
     await context.setOffline(true);
-    await page.goto(`${server.url}/story/demo-harissa`);
-    await page.getByRole('heading', { name: 'Une poignée, c’est combien ?' }).waitFor();
-    await button(page, 'Écouter').first().click();
-    await button(page, /^Ouvrir le lecteur/).click();
-    const position = () => page.getByRole('slider').getAttribute('aria-valuenow').then(Number);
-    await page.getByRole('slider').waitFor();
-    assert.equal(await band(page), '#173D52');
-    await page.waitForFunction(
-      () => Number(document.querySelector('[role=slider]')?.getAttribute('aria-valuenow')) > 1200,
+    await page.goto(`${server.url}/place/zaghouan`);
+    await page.getByRole('heading', { name: 'Zaghouan' }).waitFor();
+    await page.waitForFunction(() =>
+      [...document.images].some((image) => /zaghouan/.test(image.src) && image.naturalWidth === 960),
     );
-    // Un saut loin dans l'histoire : le son se lit par morceaux, gardés eux aussi.
-    await page.getByRole('slider').focus();
-    for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight');
-    await page.waitForFunction(
-      () => Number(document.querySelector('[role=slider]')?.getAttribute('aria-valuenow')) > 31_000,
-    );
-    assert.ok((await position()) < 45_000);
-    await button(page, 'Fermer').click();
-    await page.waitForURL(`${server.url}/story/demo-harissa`);
-    assert.equal(await band(page), '#F8F5EF');
+    await button(page, 'Organiser la sortie').click();
+    await button(page, 'Créer la sortie').click();
+    await page.getByRole('heading', { name: 'Le déroulé' }).waitFor();
+    await page.reload();
+    await page.getByText('Départ de Tunis', { exact: true }).waitFor();
+    await page.goto(`${server.url}/map`);
+    await page.getByRole('group', { name: 'Carte de la Tunisie' }).getByRole('button').first().waitFor();
     assert.deepEqual(errors, []);
     await close();
   });
 
-  it('un son demandé par morceaux est rendu par morceaux', async () => {
+  it('une nouvelle version prend la place de l’ancienne quand on quitte l’application des yeux, jamais pendant une saisie', async () => {
     const { page, close } = await phone();
     await page.goto(`${server.url}/`);
     await kept(page);
-    await page.reload();
-    const answers = await page.evaluate(async () => {
-      const [cache] = await caches.keys();
-      const voice = (await (await caches.open(cache)).keys()).map((r) => r.url).find((url) => url.endsWith('.mp3'));
-      const ask = async (range) => {
-        const r = await fetch(voice, { headers: range ? { range } : {} });
-        return [r.status, (await r.arrayBuffer()).byteLength, r.headers.get('content-range')];
-      };
-      const [, size] = await ask();
-      return {
-        size,
-        start: await ask('bytes=0-1'),
-        middle: await ask('bytes=1000-'),
-        end: await ask('bytes=-500'),
-        far: await ask('bytes=99999999-'),
-      };
-    });
-    const { size } = answers;
-    assert.deepEqual(answers.start, [206, 2, `bytes 0-1/${size}`]);
-    assert.deepEqual(answers.middle, [206, size - 1000, `bytes 1000-${size - 1}/${size}`]);
-    assert.deepEqual(answers.end, [206, 500, `bytes ${size - 500}-${size - 1}/${size}`]);
-    assert.deepEqual(answers.far, [416, 0, `bytes */${size}`]);
-    await close();
-  });
-
-  it('une nouvelle version prend la place de l’ancienne quand on quitte l’application des yeux, jamais pendant une écoute', async () => {
-    const { page, close } = await phone();
-    await page.goto(`${server.url}/`);
-    await kept(page);
-    await page.reload();
-    await button(page, 'Écouter').first().waitFor();
+    await page.goto(`${server.url}/suggest`);
+    await page.getByRole('textbox', { name: 'Nom du lieu' }).fill('Plage de Rimel');
     const look = (state) =>
       page.evaluate((value) => {
         Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => value });
@@ -200,8 +166,6 @@ describe('version installable', () => {
     const changed = page.evaluate(
       () => new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', () => resolve(true))),
     );
-    await button(page, 'Écouter').first().click();
-    await button(page, 'Mettre en pause').first().waitFor();
     // De retour dans l'application, elle demande s'il y a du nouveau. L'hébergeur rend encore la page d'avant : rien ne change.
     await look('visible');
     assert.equal(await outcome(page), 'redundant');
@@ -212,12 +176,14 @@ describe('version installable', () => {
     await look('hidden');
     await page.waitForTimeout(500);
     assert.equal(await page.evaluate(() => window.sameVisit), true);
+    assert.equal(await page.getByRole('textbox', { name: 'Nom du lieu' }).inputValue(), 'Plage de Rimel');
 
-    await button(page, 'Mettre en pause').first().click();
+    await button(page, 'Fermer').click();
+    await page.getByRole('heading', { name: 'Où on va ?' }).waitFor();
     await Promise.all([page.waitForEvent('load'), look('hidden')]);
     assert.equal(await page.evaluate(() => window.sameVisit), undefined);
     assert.deepEqual(await page.evaluate(() => caches.keys()), ['hkeya-suivante']);
-    // Ce qui n'a pas changé ne se télécharge pas une seconde fois : ni les voix, ni les écrans.
+    // Ce qui n'a pas changé ne se télécharge pas une seconde fois : ni les images, ni les écrans.
     await kept(page);
     assert.ok(server.asked.includes('sw.js') && server.asked.includes('index.html'));
     assert.deepEqual(
@@ -227,24 +193,46 @@ describe('version installable', () => {
     server.altered.clear();
     await close();
   });
+
+  it('remplace sur-le-champ l’application de la version 1, sans attendre qu’on la quitte', async () => {
+    const { page, close } = await phone();
+    const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+    const old = (name) => readFileSync(join(server.dir, name), 'utf8').replaceAll(`hkeya-${version}-`, 'hkeya-1.0.0-');
+    // Ce qu'un téléphone a gardé de la version 1 : sa page, son service, et l'adresse d'un écran disparu.
+    server.altered.set('sw.js', old('sw.js'));
+    server.altered.set('index.html', old('index.html'));
+    server.altered.set('404.html', old('index.html'));
+    await page.goto(`${server.url}/`);
+    await kept(page);
+    await page.goto(`${server.url}/wall`);
+    await page.evaluate(() => (window.oldVisit = true));
+    server.altered.clear();
+    await Promise.all([
+      page.waitForURL(`${server.url}/`),
+      page.evaluate(() => navigator.serviceWorker.ready.then((registration) => registration.update())),
+    ]);
+    await page.getByRole('heading', { name: 'Où on va ?' }).waitFor();
+    assert.equal(await page.evaluate(() => window.oldVisit), undefined);
+    assert.ok((await page.evaluate(() => caches.keys())).every((name) => name.startsWith(`hkeya-${version}-`)));
+    await close();
+  });
 });
 
-describe('garder les voix', () => {
-  it('coupé en route, le téléchargement reprend à l’ouverture suivante, et les paramètres disent où il en est', async () => {
-    const lost = voiceFiles(server.dir).slice(0, 5);
-    // La coupure : cinq voix ne répondent plus.
+describe('garder les grandes images', () => {
+  it('coupé en route, le téléchargement reprend à l’ouverture suivante, et les réglages disent où il en est', async () => {
+    const lost = largeImages(server.dir).slice(0, 5);
+    // La coupure : cinq images ne répondent plus.
     lost.forEach((name) => server.altered.set(name, null));
     const { page, close } = await phone();
     await page.goto(`${server.url}/settings`);
-    const row = page.getByText('Écoute sans réseau');
-    await row.waitFor();
-    await kept(page, 7);
-    await page.getByText('7 voix sur 12', { exact: true }).waitFor();
+    await page.getByText('Sans réseau', { exact: true }).waitFor();
+    await kept(page, ALL - 5);
+    await page.getByText(`${ALL - 5} images sur ${ALL}`, { exact: true }).waitFor();
     assert.equal(await page.getByText('Prête', { exact: true }).count(), 0);
     server.altered.clear();
     await page.reload();
     await page.getByText('Prête', { exact: true }).waitFor();
-    assert.equal(await page.evaluate(() => window.voices()), 12);
+    assert.equal(await page.evaluate(() => window.images()), ALL);
     await close();
   });
 
@@ -284,13 +272,13 @@ describe('proposer l’installation', () => {
     });
   }
 
-  it('la carte de l’accueil s’écarte pour de bon, et la proposition reste dans les paramètres', async () => {
+  it('la carte de l’accueil s’écarte pour de bon, et la proposition reste dans les réglages', async () => {
     const { page, close } = await phone({ userAgent: IPHONE, hasTouch: true });
     await page.goto(`${server.url}/`);
     await page.getByText('Installe HKEYA sur ton téléphone').waitFor();
     await button(page, 'Plus tard').click();
     await page.reload();
-    await button(page, 'Écouter').first().waitFor();
+    await page.getByRole('heading', { name: 'Où on va ?' }).waitFor();
     assert.equal(await page.getByText('Installe HKEYA sur ton téléphone').count(), 0);
     await page.goto(`${server.url}/settings`);
     await button(page, /^Installer HKEYA/).click();
@@ -302,7 +290,7 @@ describe('proposer l’installation', () => {
     const { page, close } = await phone({ onboarded: false, userAgent: IPHONE, hasTouch: true });
     await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }));
     await page.goto(`${server.url}/`);
-    await button(page, 'Continuer').waitFor();
+    await button(page, 'Trouver une sortie').waitFor();
     assert.equal(await button(page, 'Installer HKEYA').count(), 0);
     await close();
   });
@@ -314,20 +302,20 @@ describe('proposer l’installation', () => {
       await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 34, bottomMax: 34 } });
       await page.addInitScript((on) => Object.defineProperty(navigator, 'standalone', { get: () => on }), standalone);
       await page.goto(`${server.url}/`);
-      const tab = page.getByRole('tab', { name: 'Accueil' });
+      const tab = page.getByRole('tab', { name: 'Découvrir' });
       await tab.waitFor();
       await page.waitForTimeout(300);
       const { y, height } = await tab.boundingBox();
       await close();
       return Math.round(874 - y - height);
     };
-    assert.deepEqual({ onglet: await below(false), icone: await below(true) }, { onglet: 4, icone: 34 });
+    assert.deepEqual({ onglet: await below(false), icone: await below(true) }, { onglet: 14, icone: 22 });
   });
 
   it('sur Android, laisse le navigateur poser sa question', async () => {
     const { page, close } = await phone();
     await page.goto(`${server.url}/`);
-    await button(page, 'Écouter').first().waitFor();
+    await page.getByRole('heading', { name: 'Où on va ?' }).waitFor();
     // Chrome n'envoie pas sa proposition à un navigateur piloté : on l'envoie à sa place.
     await page.evaluate(() => {
       const offer = new Event('beforeinstallprompt', { cancelable: true });

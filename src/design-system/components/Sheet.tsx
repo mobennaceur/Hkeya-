@@ -33,7 +33,7 @@ import { ToastHost } from './ToastHost';
 interface SheetProps {
   visible: boolean;
   title: string;
-  /** Titre écrit par quelqu'un : le nom d'une histoire ou d'une personne. */
+  /** Titre écrit par quelqu'un, ou nom d'un lieu : sa langue peut différer de celle de l'interface. */
   content?: boolean;
   onClose: () => void;
 }

@@ -1,6 +1,6 @@
 {
   "name": "hkeya",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@hookform/resolvers": "^7.0.27",
@@ -11,15 +11,14 @@
     "@tanstack/react-query-persist-client": "^5.108.9",
     "expo": "~58.1.5",
     "expo-asset": "~58.0.21",
-    "expo-audio": "~58.0.12",
+    "expo-calendar": "~58.0.8",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",
-    "expo-file-system": "~58.0.18",
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
-    "expo-keep-awake": "~58.0.4",
     "expo-linking": "~58.0.18",
     "expo-localization": "~58.0.5",
+    "expo-location": "~58.0.24",
     "expo-network": "~58.0.6",
     "expo-router": "~58.1.2",
     "expo-secure-store": "~58.0.4",
@@ -74,13 +73,13 @@
     "export:web": "expo export --platform web --output-dir dist",
     "export:demo": "node tools/web/autonome.mjs",
     "export:pages": "HKEYA_BASE_URL=${HKEYA_BASE_URL:-/Hkeya-} expo export --platform web --output-dir dist-pages --clear && node tools/web/installable.mjs dist-pages",
-    "test:web": "node --test --test-reporter=spec tests/web/ecrans.test.mjs tests/web/parcours.test.mjs",
-    "test:pages": "node --test --test-reporter=spec tests/web/installable.test.mjs",
+    "test:web": "node --test --test-timeout=600000 --test-reporter=spec tests/web/ecrans.test.mjs tests/web/parcours.test.mjs",
+    "test:pages": "node --test --test-timeout=300000 --test-reporter=spec tests/web/installable.test.mjs",
     "test:webkit": "xvfb-run -a node --test --test-reporter=spec tests/web/webkit.test.mjs",
     "test:server": "node tools/web/serveur.mjs"
   },
   "private": true,
-  "description": "HKEYA, les histoires tunisiennes dites par ceux qui les portent. Application iOS et Android (Expo).",
+  "description": "HKEYA, des idées de sorties partout en Tunisie. Application iOS, Android et web (Expo).",
   "license": "UNLICENSED",
   "engines": {
     "node": "^22.18.0 || ^24.3.0 || >=26.0.0"

@@ -15,7 +15,7 @@ import { Text } from './Text';
 interface EmptyStateProps {
   title: string;
   text: string;
-  /** Image de l'état : un carreau nu, une porte vierge. */
+  /** Image de l'état. */
   picture?: ReactNode;
   children?: ReactNode;
 }

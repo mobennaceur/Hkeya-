@@ -2,7 +2,7 @@
   "expo": {
     "name": "HKEYA",
     "slug": "hkeya",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "scheme": "hkeya",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
@@ -16,19 +16,23 @@
     "ios": {
       "bundleIdentifier": "app.hkeya.mobile",
       "supportsTablet": false,
-      "config": { "usesNonExemptEncryption": false }
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "app.hkeya.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#287FA5",
+        "backgroundColor": "#F8F5EF",
         "foregroundImage": "./assets/brand/adaptive-foreground.png",
         "monochromeImage": "./assets/brand/adaptive-monochrome.png"
       },
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE"
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_CALENDAR",
+        "android.permission.WRITE_CALENDAR"
       ]
     },
     "web": {
@@ -44,7 +48,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#287FA5",
+          "backgroundColor": "#F8F5EF",
           "image": "./assets/brand/splash.png",
           "imageWidth": 148
         }
@@ -53,23 +57,43 @@
         "expo-font",
         {
           "fonts": [
-            "./assets/fonts/HkeyaKufi-SemiBold.ttf",
-            "./assets/fonts/ReadexPro-Regular.ttf",
-            "./assets/fonts/ReadexPro-Medium.ttf",
-            "./assets/fonts/ReadexPro-SemiBold.ttf"
+            "./assets/fonts/Zain-Regular.ttf",
+            "./assets/fonts/Zain-Bold.ttf",
+            "./assets/fonts/Zain-Black.ttf",
+            "./assets/fonts/ArefRuqaa-Bold.ttf"
           ]
         }
       ],
-      ["expo-localization", { "supportedLocales": ["fr", "ar"], "supportsRTL": true }],
       [
-        "expo-audio",
+        "expo-localization",
         {
-          "microphonePermission": "HKEYA utilise le micro pour enregistrer les histoires que tu racontes.",
-          "enableBackgroundPlayback": true,
-          "enableBackgroundRecording": false
+          "supportedLocales": ["fr", "ar"],
+          "supportsRTL": true
         }
       ],
-      ["expo-secure-store", { "faceIDPermission": false }]
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "HKEYA calcule tes temps de route depuis l’endroit où tu es. Ta position reste sur ton téléphone.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "isIosBackgroundLocationEnabled": false,
+          "isAndroidBackgroundLocationEnabled": false
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "HKEYA ouvre une fiche toute remplie pour que tu ajoutes ta sortie à ton calendrier.",
+          "remindersPermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -175,27 +175,27 @@ it('la même personne qui revient reste connectée, même si son ancien jeton es
   expect(heard.at(-1)).toBe(leila.email);
 });
 
-it('une écoute de Leila en attente ne part jamais sur le compte de Karim', async () => {
+it('une sortie de Leila en attente ne part jamais sur le compte de Karim', async () => {
   unplugged();
   // Wi-Fi sans Internet : le téléphone se croit connecté, et la demande attend le renouvellement du jeton.
   const { backend } = start();
-  const at = new Date().toISOString();
-  const entry = { storyId: '11111111-1111-4111-8111-111111111111', positionMs: 5000, completedAt: null, updatedAt: at };
-  const sending = backend.library.saveProgress([entry], leila.id).then(
-    () => 'envoyée',
-    () => 'refusée',
-  );
-  const saving = backend.library.setSaved(entry.storyId, true).then(
-    () => 'envoyée',
-    () => 'refusée',
-  );
+  const outing = {
+    id: '11111111-1111-4111-8111-111111111111', title: 'De Leila', day: '2027-01-02', startsAt: '09:00', from: 'tunis' as const,
+    stops: [], people: [], pack: [], note: '', updatedAt: new Date().toISOString(),
+  }; // prettier-ignore
+  const outcome = (request: Promise<unknown>) =>
+    request.then(
+      () => 'envoyée',
+      () => 'refusée',
+    );
+  const [sending, saving] = [outcome(backend.outings.save(outing)), outcome(backend.notebook.setSaved('douz', true))];
   await pass(500);
   await during(backend.auth.signOut());
   plugged();
   await enter(backend, karim);
   await pass(60_000);
   expect(await Promise.all([sending, saving])).toEqual(['refusée', 'refusée']);
-  expect(sent.filter((s) => /save_progress|saves/.test(s.path))).toEqual([]);
+  expect(sent.filter((s) => /save_outing|saves/.test(s.path))).toEqual([]);
 });
 
 it('un jeton révoqué par le serveur ferme bien le compte au retour du réseau', async () => {

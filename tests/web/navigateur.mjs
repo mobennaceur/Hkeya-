@@ -13,26 +13,19 @@ const TYPES = {
   '.js': 'text/javascript',
   '.css': 'text/css',
   '.ttf': 'font/ttf',
-  '.mp3': 'audio/mpeg',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.json': 'application/json',
   '.webmanifest': 'application/manifest+json',
 };
 
-/** Envoie un fichier, entier ou par morceaux : le navigateur en a besoin pour avancer dans un MP3. */
-function send(req, res, file, status = 200) {
-  const { size } = statSync(file);
-  const range = /bytes=(\d+)-(\d*)/.exec(req.headers.range ?? '');
-  const start = range ? Number(range[1]) : 0;
-  const end = range?.[2] ? Number(range[2]) : size - 1;
-  res.writeHead(range ? 206 : status, {
+function send(res, file, status = 200) {
+  res.writeHead(status, {
     'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
-    'content-length': end - start + 1,
-    'accept-ranges': 'bytes',
-    ...(range ? { 'content-range': `bytes ${start}-${end}/${size}` } : {}),
+    'content-length': statSync(file).size,
   });
-  createReadStream(file, { start, end }).pipe(res);
+  createReadStream(file).pipe(res);
 }
 const listen = async (server, port = 0) => {
   await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve));
@@ -51,7 +44,7 @@ export async function serveDist() {
     const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
     let file = join(DIST, path);
     if (!file.startsWith(DIST) || !existsSync(file) || statSync(file).isDirectory()) file = join(DIST, 'index.html');
-    send(req, res, file);
+    send(res, file);
   });
   return { url: await listen(server), close: () => stop(server) };
 }
@@ -77,49 +70,104 @@ export async function servePages(base = process.env.HKEYA_BASE_URL ?? '/Hkeya-',
     const file = join(dir, name);
     const found =
       path.startsWith(`${base}/`) && file.startsWith(dir) && existsSync(file) && !statSync(file).isDirectory();
-    send(req, res, found ? file : join(dir, '404.html'), found ? 200 : 404);
+    send(res, found ? file : join(dir, '404.html'), found ? 200 : 404);
   };
   const server = tls ? createSecureServer(tls, answer) : createServer(answer);
   return { url: `${await listen(server, port)}${base}`, dir, altered, asked, server, close: () => stop(server) };
 }
 
-/** Chrome réel : lui seul lit le MP3 et l'AAC. Son micro est remplacé par un bip continu. */
 export const launch = () =>
-  chromium.launch({
-    ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
-    args: [
-      '--use-fake-ui-for-media-stream',
-      '--use-fake-device-for-media-stream',
-      '--autoplay-policy=no-user-gesture-required',
-    ],
-  });
+  chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' });
 
-const PREFERENCES = 'hkeya.preferences';
+const pad = (n) => String(n).padStart(2, '0');
+/** « 2027-01-02 », à tant de jours d'aujourd'hui, dans le fuseau de la page. */
+export const day = (offset) => {
+  const date = new Date(Date.now() + offset * 86_400_000);
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+};
+const visit = (id, placeId, minutes, label = '') => ({ id, placeId, label, minutes });
 
-/** Ouvre un appareil neuf. Les erreurs de la console s'accumulent dans `errors`. */
-export async function device(
-  browser,
-  url,
-  { locale = 'fr', appearance = 'light', textScale = 'normal', width = 390, height = 844, onboarded = true } = {},
-) {
+/** Un appareil qui a déjà servi : deux sorties à venir, une passée, trois visites, trois lieux gardés, une proposition. */
+export const OUTING = '11111111-1111-4111-8111-111111111111';
+const used = () => {
+  const now = new Date().toISOString();
+  const outing = (id, over) => ({ id, title: '', startsAt: '09:00', from: 'tunis', people: [], pack: [], note: '', updatedAt: now, ...over }); // prettier-ignore
+  return {
+    version: 2,
+    session: null,
+    recovering: null,
+    users: [],
+    spaces: {
+      guest: {
+        saved: ['djerba', 'el-jem', 'chott-el-jerid'],
+        visits: [
+          { placeId: 'sidi-bou-said', day: day(-20), note: 'Le bambalouni du port, à refaire.' },
+          { placeId: 'kairouan', day: day(-60), note: '' },
+          { placeId: 'bizerte', day: day(-200), note: '' },
+        ],
+        outings: [
+          outing(OUTING, {
+            day: day(1),
+            stops: [visit('a', 'zaghouan', 180), visit('b', null, 60, 'Déjeuner'), visit('c', 'takrouna', 90)],
+            people: ['Leïla', 'Youssef', 'مريم'],
+            pack: [
+              { id: 'p1', text: 'De l’eau', done: true },
+              { id: 'p2', text: 'Chapeau', done: false },
+            ],
+            note: 'Rendez-vous à 8 h 45 devant la pharmacie.',
+          }),
+          outing('22222222-2222-4222-8222-222222222222', {
+            title: 'Djerba en famille, trois jours',
+            day: day(24),
+            startsAt: '07:00',
+            stops: [visit('d', 'djerba', 360)],
+          }),
+          outing('33333333-3333-4333-8333-333333333333', { day: day(-3), stops: [visit('e', 'el-jem', 120)] }),
+        ],
+        suggestions: [
+          {
+            id: 's1',
+            name: 'Plage de Rimel',
+            region: 'bizerte',
+            kind: 'sea',
+            text: 'Longue plage calme avec des dunes et une épave.',
+            status: 'received',
+            createdAt: now,
+          },
+        ],
+      },
+    },
+  };
+};
+
+/** Ouvre un appareil neuf, ou un appareil qui a déjà servi (`full`). Les erreurs de la console s'accumulent dans `errors`. */
+export async function device(browser, url, options = {}) {
+  const { width = 390, height = 844, full = false, here = null, ...wanted } = options;
+  const preferences = { locale: 'fr', appearance: 'light', textScale: 'normal', onboarded: true, installLater: true, ...wanted }; // prettier-ignore
   const context = await browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: 1,
     reducedMotion: 'reduce',
+    hasTouch: true,
     locale: 'fr-FR',
-    permissions: ['microphone'],
+    timezoneId: 'Africa/Tunis',
+    permissions: ['clipboard-read', 'clipboard-write', ...(here ? ['geolocation'] : [])],
+    ...(here ? { geolocation: here } : null),
   });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.addInitScript(
-    ([key, value]) => localStorage.getItem(key) ?? localStorage.setItem(key, value),
-    [PREFERENCES, JSON.stringify({ state: { locale, appearance, textScale, onboarded }, version: 1 })],
+    (entries) => entries.forEach(([key, value]) => localStorage.getItem(key) ?? localStorage.setItem(key, value)),
+    [
+      ['hkeya.preferences', JSON.stringify({ state: preferences, version: 2 })],
+      ...(full ? [['hkeya.local.v2', JSON.stringify(used())]] : []),
+    ],
   );
   const open = async (path) => {
     await page.goto(url + path);
     await page.locator('#root [role], #root [dir]').first().waitFor();
   };
-  return { page, errors, open, close: () => context.close() };
+  return { page, context, errors, open, close: () => context.close() };
 }

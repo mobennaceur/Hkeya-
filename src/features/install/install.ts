@@ -10,7 +10,7 @@ export const useInstall = (): Install | null => null;
 /** Version web ouverte depuis son icône, sans les boutons du navigateur. */
 export const installed = (): boolean => false;
 
-/** Voix d'exemple déjà gardées par le navigateur, donc audibles sans réseau. Celles de l'application du téléphone le sont toujours. */
+/** Grandes images déjà gardées par le navigateur, donc visibles sans réseau. Dans l'application du téléphone, elles le sont toujours. */
 export interface Offline {
   readonly kept: number;
   readonly all: number;

@@ -11,7 +11,7 @@ interface FieldProps<T extends FieldValues> {
   onSubmit?: () => void;
 }
 
-export function NameField<T extends FieldValues>({ control, name }: FieldProps<T>) {
+export function NameField<T extends FieldValues>({ control, name, onSubmit }: FieldProps<T>) {
   const { t } = useI18n();
   return (
     <Controller
@@ -21,7 +21,6 @@ export function NameField<T extends FieldValues>({ control, name }: FieldProps<T
         <TextField
           ref={field.ref}
           label={t.auth.name}
-          hint={t.auth.nameHint}
           value={field.value}
           onChangeText={field.onChange}
           onBlur={field.onBlur}
@@ -29,6 +28,7 @@ export function NameField<T extends FieldValues>({ control, name }: FieldProps<T
           autoComplete="nickname"
           textContentType="nickname"
           maxLength={LIMITS.nameMax}
+          onSubmitEditing={onSubmit}
         />
       )}
     />
@@ -85,7 +85,6 @@ export function PasswordField<T extends FieldValues>({
           ref={field.ref}
           label={purpose === 'replace' ? t.auth.newPassword : t.auth.password}
           hint={current ? undefined : t.auth.passwordHint}
-          icon="lock"
           value={field.value}
           onChangeText={field.onChange}
           onBlur={field.onBlur}

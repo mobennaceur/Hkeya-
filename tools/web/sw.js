@@ -1,12 +1,12 @@
 /*
- * Garde l'application sur le téléphone : après une première visite, elle s'ouvre sans réseau. Les voix, dix fois plus lourdes
- * qu'un écran, suivent une à une ; coupé en route, le téléchargement reprend à l'ouverture suivante.
+ * Garde l'application sur le téléphone : après une première visite, elle s'ouvre sans réseau. Les grandes images, plus lourdes
+ * que tout le reste, suivent une à une ; coupé en route, le téléchargement reprend à l'ouverture suivante.
  * Ce que la personne crée n'est pas ici, mais dans la base du navigateur, qu'une nouvelle version ne touche pas.
  * Écrit par tools/web/installable.mjs, qui remplit la version et les listes de fichiers.
  */
 const KEPT = '__VERSION__';
 const SHELL = JSON.parse('__SHELL__');
-const VOICES = JSON.parse('__VOICES__');
+const IMAGES = JSON.parse('__IMAGES__');
 const PAGE = './';
 /** Ce nom porte l'empreinte de son contenu : le même nom est toujours le même fichier. */
 const STAMPED = /[.-][0-9a-f]{32}\./;
@@ -55,30 +55,37 @@ self.addEventListener('install', (event) => {
 
 async function takeOver() {
   const cache = await caches.open(KEPT);
-  // Les voix déjà reçues suivent la nouvelle version.
-  for (const file of VOICES) {
+  // Les images déjà reçues suivent la nouvelle version.
+  for (const file of IMAGES) {
     const known = await caches.match(file);
     if (known && !(await cache.match(file))) await cache.put(file, known);
   }
-  const names = await caches.keys();
-  await Promise.all(names.filter((n) => n.startsWith('hkeya-') && n !== KEPT).map((n) => caches.delete(n)));
+  const old = (await caches.keys()).filter((name) => name.startsWith('hkeya-') && name !== KEPT);
+  await Promise.all(old.map((name) => caches.delete(name)));
+  // La version 1 était une autre application : on n'attend pas que la personne la quitte pour montrer celle-ci.
+  if (old.some((name) => name.startsWith('hkeya-1.'))) {
+    await self.clients.claim();
+    const pages = await self.clients.matchAll({ type: 'window' });
+    // Sans attendre la fin : la page demandée passe par ce service, qui ne répond qu'une fois cette étape terminée.
+    for (const page of pages) void page.navigate?.(self.registration.scope).catch(() => undefined);
+  }
   // La page de la première visite n'est pas reprise en main : elle garde son chemin direct vers le réseau, et l'application sait
   // reconnaître une ouverture venue d'ici.
 }
 self.addEventListener('activate', (event) => event.waitUntil(takeOver()));
 
-/** Dit aux pages ouvertes combien de voix s'écoutent sans réseau. */
+/** Dit aux pages ouvertes combien de grandes images se voient sans réseau. */
 async function tell() {
   const urls = new Set((await (await caches.open(KEPT)).keys()).map((request) => request.url));
-  const kept = VOICES.filter((file) => urls.has(new URL(file, self.location).href)).length;
+  const kept = IMAGES.filter((file) => urls.has(new URL(file, self.location).href)).length;
   const pages = await self.clients.matchAll({ includeUncontrolled: true });
-  pages.forEach((page) => page.postMessage({ voices: { kept, all: VOICES.length } }));
+  pages.forEach((page) => page.postMessage({ images: { kept, all: IMAGES.length } }));
 }
 let keeping = null;
 // La page le demande à chaque ouverture, et quand le réseau revient.
 self.addEventListener('message', (event) => {
-  if (event.data !== 'voices') return;
-  keeping ??= keep(VOICES, tell)
+  if (event.data !== 'images') return;
+  keeping ??= keep(IMAGES, tell)
     .catch(() => undefined)
     .finally(() => (keeping = null));
   event.waitUntil(tell().then(() => keeping));
@@ -94,23 +101,5 @@ self.addEventListener('fetch', (event) => {
 });
 
 async function answer(request) {
-  const found = await caches.match(request.url, { ignoreSearch: true, ignoreVary: true });
-  if (!found) return fetch(request);
-  // Safari lit un son par morceaux et refuse une réponse entière à la place.
-  const wanted = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('range') ?? '');
-  if (!wanted || (!wanted[1] && !wanted[2])) return found;
-  const whole = await found.blob();
-  const { size } = whole;
-  const start = wanted[1] ? Number(wanted[1]) : Math.max(0, size - Number(wanted[2]));
-  const end = wanted[1] && wanted[2] ? Math.min(Number(wanted[2]), size - 1) : size - 1;
-  if (start > end) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${size}` } });
-  return new Response(whole.slice(start, end + 1), {
-    status: 206,
-    headers: {
-      'accept-ranges': 'bytes',
-      'content-length': String(end + 1 - start),
-      'content-range': `bytes ${start}-${end}/${size}`,
-      'content-type': found.headers.get('content-type') ?? 'audio/mpeg',
-    },
-  });
+  return (await caches.match(request.url, { ignoreSearch: true, ignoreVary: true })) ?? fetch(request);
 }

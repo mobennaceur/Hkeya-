@@ -1,140 +1,235 @@
 import { Redirect, router } from 'expo-router';
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { ScrollView, View } from 'react-native';
 
-import { Banner, Button, ErrorState, IconButton, Screen, Text } from '@/design-system/components';
-import { Mark } from '@/design-system/brand/Logo';
-import { useColors } from '@/design-system/theme';
-import { space } from '@/design-system/tokens';
-import { useUnreadCount } from '@/features/inbox/queries';
+import { Chip, IconButton, Screen, Text, Touchable } from '@/design-system/components';
+import { Icon } from '@/design-system/icons/Icon';
+import { makeStyles, useColors } from '@/design-system/theme';
+import { radius, space } from '@/design-system/tokens';
+import { useNotices } from '@/features/inbox/notices';
 import { InstallCard } from '@/features/install/components/InstallCard';
-import { useWall } from '@/features/library/progress';
-import { useMe } from '@/features/people/queries';
+import { browse } from '@/features/map/store';
+import { useVisitedIds } from '@/features/notebook/queries';
+import { NextOuting } from '@/features/outings/components/OutingCard';
+import { PLACES, placesFor } from '@/features/places/catalogue';
+import { PlaceCard, Shelf } from '@/features/places/components/cards';
+import { StartSheet } from '@/features/places/components/StartPicker';
+import { useOrigin, useTaste } from '@/features/places/origin';
+import { ideaOf, ranked } from '@/features/places/rank';
+import { road } from '@/features/places/travel';
 import { usePreferences } from '@/features/preferences/store';
-import { Featured, FeaturedSkeleton } from '@/features/stories/components/Featured';
-import { StoryRow } from '@/features/stories/components/StoryRow';
-import { WeeklyQuestion } from '@/features/stories/components/WeeklyQuestion';
-import { useStories, useStoryOfTheDay } from '@/features/stories/queries';
-import { DemoMark } from '@/features/settings/components/DemoMark';
 import { useI18n } from '@/i18n';
-import { callName } from '@/lib/names';
-import { hourNow, useClock } from '@/lib/useClock';
+import { KINDS } from '@/lib/domain';
+import { capital } from '@/lib/typeset';
 
-const LATEST = 4;
+const NEAR = 90;
 
-export default function HomeRoute() {
+export default function DiscoverScreen() {
   const onboarded = usePreferences((s) => s.onboarded);
-  return onboarded ? <Home /> : <Redirect href="/onboarding" />;
+  return onboarded ? <Discover /> : <Redirect href="/onboarding" />;
 }
 
-function Home() {
-  const { t } = useI18n();
+function Discover() {
+  const styles = useStyles();
   const colors = useColors();
-  const listenLangs = usePreferences((s) => s.listenLangs);
-  const today = useStoryOfTheDay();
-  const latest = useStories({ langs: listenLangs, sort: 'recent' });
-  const { inProgress } = useWall();
-  const hour = useClock(hourNow);
-  const evening = hour >= 18 || hour < 4;
+  const { t, longDate, region, kind } = useI18n();
+  const origin = useOrigin();
+  const visited = useVisitedIds();
+  const taste = useTaste(visited);
+  const { unread } = useNotices();
+  const [choosing, setChoosing] = useState(false);
+  const { day, month, tastes } = taste;
 
-  const story = today.data;
-  const others = latest.stories.filter((s) => s.id !== story?.id);
-  const refresh = () => void Promise.all([today.refetch(), latest.refetch()]);
+  const { idea, near, season, liked } = useMemo(() => {
+    const today = ideaOf(day, taste);
+    const others = ranked(taste).filter((place) => place.id !== today.id);
+    return {
+      idea: today,
+      near: PLACES.filter((place) => place.id !== today.id)
+        .map((place) => ({ place, minutes: road(taste.from, place).minutes }))
+        .filter(({ minutes }) => minutes <= NEAR)
+        .sort((a, b) => a.minutes - b.minutes)
+        .slice(0, 10)
+        .map(({ place }) => place),
+      season: others.filter((place) => place.months.includes(month)).slice(0, 10),
+      liked: tastes.length ? others.filter((place) => place.kinds.some((k) => tastes.includes(k))).slice(0, 10) : [],
+    };
+  }, [day, month, taste, tastes]);
 
   return (
-    <Screen
-      bleed
-      header={<HomeHeader />}
-      refreshControl={
-        <RefreshControl
-          refreshing={today.isRefetching && latest.isRefetching}
-          onRefresh={refresh}
-          tintColor={colors.accent}
-          colors={[colors.accent]}
+    <Screen bleed>
+      <View style={styles.head}>
+        <View style={styles.fill}>
+          <Touchable
+            onPress={() => setChoosing(true)}
+            label={t.home.from(longDate(day, day), origin.here ? t.start.here : region(origin.region))}
+            aria-haspopup="dialog"
+            style={styles.start}
+          >
+            <Text color="textSoft" numberOfLines={1} style={styles.shrink}>
+              {capital(t.home.from(longDate(day, day), origin.here ? t.start.here : region(origin.region)))}
+            </Text>
+            <Icon name="down" size={16} color={colors.textSoft} />
+          </Touchable>
+          <Text variant="display" accessibilityRole="header">
+            {t.home.title}
+          </Text>
+        </View>
+        <IconButton
+          icon="bell"
+          size={26}
+          label={t.home.notices(unread)}
+          dot={unread > 0}
+          onPress={() => router.push('/notifications')}
+          style={styles.bell}
         />
-      }
-    >
-      {story && today.isError ? (
-        <View style={styles.notice}>
-          <Banner icon="offline">{t.errors.offlineBanner}</Banner>
-        </View>
-      ) : null}
-      <InstallCard style={styles.notice} />
-
-      {story ? (
-        <Featured story={story} others={others.slice(0, 2)} label={evening ? t.home.tonight : t.home.today} />
-      ) : today.isError ? (
-        <ErrorState error={today.error} onRetry={refresh} />
-      ) : (
-        <FeaturedSkeleton />
-      )}
-
-      {inProgress[0] ? (
-        <View style={styles.section}>
-          <Text variant="heading" accessibilityRole="header">
-            {t.home.resume}
-          </Text>
-          <StoryRow story={inProgress[0].story} started={inProgress[0]} />
-        </View>
-      ) : null}
-
-      {others.length ? (
-        <View style={styles.section}>
-          <Text variant="heading" accessibilityRole="header">
-            {t.home.latest}
-          </Text>
-          <View>
-            {others.slice(0, LATEST).map((s, i) => (
-              <StoryRow key={s.id} story={s} queue={others.slice(i + 1)} />
-            ))}
-          </View>
-          <Button kind="quiet" flush="start" title={t.actions.seeMore} onPress={() => router.navigate('/explore')} />
-        </View>
-      ) : null}
-
-      <View style={styles.question}>
-        <WeeklyQuestion />
       </View>
+
+      <View style={styles.gutter}>
+        <Touchable
+          label={t.home.search}
+          accessibilityRole="search"
+          onPress={() => browse({}, 'list', true)}
+          style={styles.search}
+        >
+          <Icon name="search" size={21} color={colors.title} />
+          <Text color="textFaint" numberOfLines={1} style={styles.shrink}>
+            {t.home.search}
+          </Text>
+        </Touchable>
+      </View>
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+        <Chip icon="car" title={t.home.quickHour} onPress={() => browse({ within: 60 })} />
+        <Chip icon="family" title={t.home.quickKids} onPress={() => browse({ kids: true })} />
+        <Chip icon="ticket" title={t.home.quickFree} onPress={() => browse({ free: true })} />
+        <Chip icon="sun" title={t.home.quickSeason} onPress={() => browse({ season: true })} />
+      </ScrollView>
+
+      <NextOuting />
+      <InstallCard style={[styles.gutter, styles.block]} />
+
+      <View style={[styles.gutter, styles.block]}>
+        <Text variant="heading" accessibilityRole="header">
+          {t.home.idea}
+        </Text>
+        <PlaceCard place={idea} />
+      </View>
+
+      <View style={[styles.gutter, styles.block]}>
+        <Touchable
+          label={t.home.surprise}
+          feedback="press"
+          onPress={() => router.push({ pathname: '/outing/new', params: { idea: '1' } })}
+          style={styles.surprise}
+        >
+          <View style={styles.fill}>
+            <Text variant="item" color="onBar">
+              {t.home.surprise}
+            </Text>
+            <Text variant="small" color="onBar">
+              {t.home.surpriseText}
+            </Text>
+          </View>
+          <View style={styles.sun}>
+            <Icon name="signpost" size={26} color={colors.onWarm} />
+          </View>
+        </Touchable>
+      </View>
+
+      <View style={styles.shelves}>
+        <Shelf title={t.home.near} places={near} onAll={() => browse({ within: NEAR })} />
+        <Shelf title={t.home.liked} places={liked} onAll={() => browse({ kinds: tastes })} />
+        <Shelf
+          title={t.home.season(t.time.months[month - 1]!)}
+          places={season}
+          onAll={() => browse({ season: true })}
+        />
+      </View>
+
+      <View style={[styles.gutter, styles.block]}>
+        <Text variant="heading" accessibilityRole="header">
+          {t.home.kinds}
+        </Text>
+        <View style={styles.kinds}>
+          {KINDS.map((code) => (
+            <Touchable
+              key={code}
+              label={`${kind(code)}, ${t.facts.places(placesFor(code).length)}`}
+              onPress={() => browse({ kinds: [code] })}
+              style={styles.kind}
+            >
+              <Icon name={code} size={26} color={colors.title} />
+              <View style={styles.shrink}>
+                <Text variant="label" color="title" numberOfLines={1}>
+                  {kind(code)}
+                </Text>
+                <Text variant="small" color="textFaint">
+                  {t.facts.places(placesFor(code).length)}
+                </Text>
+              </View>
+            </Touchable>
+          ))}
+        </View>
+      </View>
+      <StartSheet visible={choosing} onClose={() => setChoosing(false)} />
     </Screen>
   );
 }
 
-function HomeHeader() {
-  const { t, greeting, join } = useI18n();
-  const me = useMe();
-  const unread = useUnreadCount();
-  const hour = useClock(hourNow);
-  return (
-    <View style={styles.header}>
-      <Mark size={34} />
-      <View style={styles.greeting}>
-        <Text variant="item" numberOfLines={2}>
-          {t.home.hello(greeting(hour), me.data ? callName(me.data.name) : null)}
-        </Text>
-        <DemoMark />
-      </View>
-      <IconButton
-        icon="bell"
-        dot={unread > 0}
-        label={join(t.inbox.open, unread > 0 && t.inbox.unread(unread))}
-        onPress={() => router.navigate('/notifications')}
-      />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  header: {
+const useStyles = makeStyles((c) => ({
+  fill: { flex: 1 },
+  shrink: { flexShrink: 1 },
+  gutter: { paddingHorizontal: space.xl },
+  block: { paddingTop: space.xxl, gap: space.md },
+  head: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
+    alignItems: 'flex-start',
     paddingStart: space.xl,
     paddingEnd: space.sm,
-    minHeight: 60,
-    paddingVertical: space.xs,
+    paddingTop: space.sm,
   },
-  greeting: { flex: 1 },
-  notice: { paddingHorizontal: space.xl, paddingBottom: space.md },
-  section: { paddingHorizontal: space.xl, paddingTop: space.xxxl, gap: space.xs },
-  // Le texte s'aligne sur la liste, pas sur la zone d'appui.
-  question: { paddingTop: space.xxxl, marginBottom: -space.xxl },
-});
+  start: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 32, alignSelf: 'flex-start' },
+  bell: { marginTop: space.xs },
+  search: {
+    height: 52,
+    marginTop: space.md,
+    borderRadius: radius.pill,
+    backgroundColor: c.surface,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm + 2,
+    paddingHorizontal: space.lg,
+  },
+  chips: { gap: space.sm, paddingHorizontal: space.xl, paddingTop: space.md },
+  surprise: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.lg,
+    padding: space.lg,
+    paddingStart: space.xl,
+    borderRadius: radius.card,
+    backgroundColor: c.accentStrong,
+  },
+  sun: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: c.warm,
+  },
+  shelves: { paddingTop: space.xxl, gap: space.xxl },
+  kinds: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm + 2 },
+  kind: {
+    flexBasis: '47%',
+    flexGrow: 1,
+    minHeight: 72,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm + 2,
+    paddingHorizontal: space.md,
+    borderRadius: 18,
+    backgroundColor: c.surface,
+  },
+}));

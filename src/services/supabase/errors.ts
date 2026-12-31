@@ -27,7 +27,7 @@ interface ServerError {
   statusCode?: string | number;
 }
 
-/** Traduit une erreur Supabase (réseau, compte, base, stockage) vers les codes de l'application. */
+/** Traduit une erreur Supabase (réseau, compte, base) vers les codes de l'application. */
 export function toAppError(error: unknown): AppError {
   if (isAppError(error)) return error;
   if (isAuthError(error)) {
@@ -52,9 +52,7 @@ export function toAppError(error: unknown): AppError {
               ? 'notFound'
               : e.code === '42501' || status === 401 || status === 403
                 ? 'forbidden'
-                : status === 413
-                  ? 'storage'
-                  : 'unknown';
+                : 'unknown';
   return new AppError(code, message, { cause: error });
 }
 

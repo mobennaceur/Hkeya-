@@ -7,32 +7,59 @@ import { StyleSheet, View } from 'react-native';
 import { Button, Confirm, Header, Options, Row, Screen, Section, Sheet, SwitchRow, Text, TextField, toast } from '@/design-system/components'; // prettier-ignore
 import { Wordmark } from '@/design-system/brand/Logo';
 import { space, type TextScale } from '@/design-system/tokens';
+import { useMe } from '@/features/auth/me';
 import { useIsMember, useSession } from '@/features/auth/session';
-import { useInboxSettings, useSaveInboxSettings } from '@/features/inbox/queries';
 import { InstallRow, OfflineRow } from '@/features/install/components/InstallCard';
+import { StartSheet } from '@/features/places/components/StartPicker';
+import { useOrigin } from '@/features/places/origin';
+import { TasteGrid } from '@/features/preferences/components/TasteGrid';
 import { type Appearance, usePreferences } from '@/features/preferences/store';
-import { useDrafts } from '@/features/record/drafts';
-import { resetDemo } from '@/features/settings/resetDemo';
+import { startOver } from '@/features/settings/startOver';
 import { LOCALE_CODES, LOCALES, useI18n } from '@/i18n';
-import { LANGS } from '@/lib/domain';
 import { normalize } from '@/lib/search';
 import { backend } from '@/services';
 import { keys, queryClient } from '@/services/query';
 
 export default function Settings() {
   const { t } = useI18n();
-  const member = useIsMember();
   return (
     <Screen header={<Header title={t.settings.title} />}>
       <View style={styles.sections}>
+        <Outings />
         <Display />
-        <Listening />
-        {member ? <Notifications /> : null}
-        {member ? <Account /> : null}
+        <Notices />
+        <Account />
         <Data />
         <About />
       </View>
     </Screen>
+  );
+}
+
+function Outings() {
+  const { t, region, kind, join } = useI18n();
+  const origin = useOrigin();
+  const tastes = usePreferences((s) => s.tastes);
+  const [open, setOpen] = useState<'from' | 'tastes' | null>(null);
+  const close = () => setOpen(null);
+  return (
+    <Section title={t.settings.outings}>
+      <Row
+        title={t.settings.from}
+        value={origin.here ? t.start.here : region(origin.region)}
+        onPress={() => setOpen('from')}
+      />
+      <Row
+        title={t.settings.tastes}
+        value={tastes.length ? join(...tastes.map(kind)) : t.settings.tastesNone}
+        onPress={() => setOpen('tastes')}
+      />
+      <StartSheet visible={open === 'from'} onClose={close} />
+      <Sheet visible={open === 'tastes'} title={t.settings.tastes} onClose={close}>
+        <TasteGrid />
+        <Button wide title={t.actions.done} onPress={close} />
+      </Sheet>
+    </Section>
   );
 }
 
@@ -52,7 +79,7 @@ function Display() {
   };
   const close = () => setOpen(null);
   return (
-    <Section>
+    <Section title={t.settings.appearance}>
       <Row title={t.settings.language} value={LOCALES[locale].label} onPress={() => setOpen('language')} />
       <Row title={t.settings.appearance} value={looks[appearance]} onPress={() => setOpen('appearance')} />
       <Row title={t.settings.textSize} value={sizes[textScale]} onPress={() => setOpen('text')} />
@@ -84,61 +111,45 @@ function Display() {
   );
 }
 
-function Listening() {
+function Notices() {
   const { t } = useI18n();
-  const { listenLangs, toggleListenLang, autoNext, set } = usePreferences();
+  const { remindBefore, remindAfter, set } = usePreferences();
   return (
-    <Section title={t.settings.listening}>
-      <Text variant="label">{t.settings.listenLangs}</Text>
-      <Text variant="small" color="textSoft">
-        {t.settings.listenLangsHint}
+    <Section title={t.settings.notices}>
+      <SwitchRow title={t.settings.remindBefore} value={remindBefore} onChange={(on) => set({ remindBefore: on })} />
+      <SwitchRow title={t.settings.remindAfter} value={remindAfter} onChange={(on) => set({ remindAfter: on })} />
+      <Text variant="small" color="textSoft" style={styles.hint}>
+        {t.settings.noticesHint}
       </Text>
-      <Options
-        multiple
-        label={t.settings.listenLangs}
-        selected={listenLangs}
-        onSelect={toggleListenLang}
-        options={LANGS.map((value) => ({ value, title: t.langs[value] }))}
-      />
-      <SwitchRow title={t.player.autoNext} value={autoNext} onChange={(on) => set({ autoNext: on })} />
-      <OfflineRow />
-    </Section>
-  );
-}
-
-function Notifications() {
-  const { t } = useI18n();
-  const settings = useInboxSettings();
-  const save = useSaveInboxSettings();
-  if (!settings.data) return null;
-  const { data } = settings;
-  const change = (patch: Partial<typeof data>) => save.mutate({ ...data, ...patch });
-  return (
-    <Section title={t.settings.notifications}>
-      <SwitchRow
-        title={t.settings.notifStories}
-        value={data.newStories}
-        onChange={(newStories) => change({ newStories })}
-      />
-      <SwitchRow title={t.settings.notifThanks} value={data.thanks} onChange={(thanks) => change({ thanks })} />
-      <SwitchRow title={t.settings.notifFollows} value={data.follows} onChange={(follows) => change({ follows })} />
     </Section>
   );
 }
 
 function Account() {
   const { t } = useI18n();
+  const member = useIsMember();
+  const known = usePreferences((s) => s.hadAccount);
   const email = useSession((s) => s.session?.email);
+  const { data: me } = useMe();
   const [deleting, setDeleting] = useState(false);
   const signOut = useMutation({
     mutationFn: backend.auth.signOut,
     onSuccess: () => toast(t.auth.signedOut, 'check'),
   });
+  if (!member)
+    return (
+      <Section title={t.settings.account}>
+        <Row
+          title={known ? t.auth.signIn : t.auth.signUp}
+          hint={backend.demo ? t.notebook.keepDemo : t.notebook.keepText}
+          onPress={() => router.navigate(known ? '/auth/sign-in' : '/auth/sign-up')}
+        />
+      </Section>
+    );
   return (
     <Section title={t.settings.account}>
       <Row title={t.auth.email} value={email} />
-      <Row title={t.profile.edit} onPress={() => router.navigate('/settings/profile')} />
-      <Row title={t.settings.blocked} onPress={() => router.navigate('/settings/blocked')} />
+      <Row title={t.settings.profile} value={me?.name} onPress={() => router.navigate('/settings/profile')} />
       <Row title={t.settings.signOut} trailing={null} onPress={() => signOut.mutate()} />
       <Row title={t.settings.deleteAccount} color="danger" trailing={null} onPress={() => setDeleting(true)} />
       <DeleteAccount visible={deleting} onClose={() => setDeleting(false)} />
@@ -156,11 +167,7 @@ function DeleteAccount({ visible, onClose }: { visible: boolean; onClose: () => 
     onClose();
   };
   const remove = useMutation({
-    mutationFn: async () => {
-      const userId = useSession.getState().session?.userId;
-      await backend.auth.deleteAccount();
-      if (userId) await useDrafts.getState().forget(userId);
-    },
+    mutationFn: backend.auth.deleteAccount,
     onSuccess: () => {
       close();
       toast(t.settings.deleted, 'check');
@@ -199,37 +206,36 @@ function Data() {
   return (
     <Section title={t.settings.data}>
       {demo ? <Row title={t.settings.sourceDemo} hint={t.settings.sourceDemoText} /> : <Server />}
+      <OfflineRow />
       {demo ? (
-        <>
-          <SwitchRow
-            title={t.settings.simulateOffline}
-            hint={t.settings.simulateOfflineText}
-            value={offline}
-            onChange={(on) => {
-              demo.setOffline(on);
-              // Toute l'application réagit comme à une vraie coupure, y compris au retour du réseau.
-              onlineManager.setOnline(!on);
-              setOffline(on);
-              void queryClient.invalidateQueries();
-            }}
-          />
-          <Row title={t.settings.resetDemo} color="danger" trailing={null} onPress={() => setConfirming(true)} />
-          <Confirm
-            visible={confirming}
-            title={t.settings.resetDemoTitle}
-            text={t.settings.resetDemoText}
-            action={t.settings.resetDemo}
-            onClose={() => setConfirming(false)}
-            onConfirm={() => {
-              setConfirming(false);
-              void resetDemo().then(() => {
-                toast(t.settings.resetDone, 'check');
-                router.replace('/onboarding');
-              });
-            }}
-          />
-        </>
+        <SwitchRow
+          title={t.settings.simulateOffline}
+          hint={t.settings.simulateOfflineText}
+          value={offline}
+          onChange={(on) => {
+            demo.setOffline(on);
+            // Toute l'application réagit comme à une vraie coupure, y compris au retour du réseau.
+            onlineManager.setOnline(!on);
+            setOffline(on);
+            void queryClient.invalidateQueries();
+          }}
+        />
       ) : null}
+      <Row title={t.settings.startOver} color="danger" trailing={null} onPress={() => setConfirming(true)} />
+      <Confirm
+        visible={confirming}
+        title={t.settings.startOverTitle}
+        text={t.settings.startOverText}
+        action={t.settings.startOver}
+        onClose={() => setConfirming(false)}
+        onConfirm={() => {
+          setConfirming(false);
+          void startOver().then(() => {
+            toast(t.settings.startOverDone, 'check');
+            router.dismissTo('/onboarding');
+          });
+        }}
+      />
     </Section>
   );
 }
@@ -264,7 +270,6 @@ function About() {
       </View>
       <InstallRow />
       <Row title={t.settings.credits} hint={t.settings.creditsText} />
-      <Row title={t.settings.designSystem} onPress={() => router.navigate('/settings/catalogue')} />
     </Section>
   );
 }
@@ -272,4 +277,5 @@ function About() {
 const styles = StyleSheet.create({
   sections: { gap: space.xxxl, paddingTop: space.sm },
   about: { gap: space.sm, paddingVertical: space.md },
+  hint: { paddingTop: space.md },
 });

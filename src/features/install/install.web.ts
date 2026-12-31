@@ -1,7 +1,5 @@
 import { useSyncExternalStore } from 'react';
 
-import { usePlayer } from '@/features/player/store';
-
 import type { Install, Offline } from './install';
 
 interface InstallPrompt extends Event {
@@ -66,10 +64,10 @@ export const useInstall = (): Install | null => useSyncExternalStore(subscribe, 
 
 let offline: Offline | null = null;
 const offlineReaders = new Set<() => void>();
-const told = ({ data }: MessageEvent<{ voices?: Omit<Offline, 'proven'> } | null>) => {
-  if (!data?.voices) return;
+const told = ({ data }: MessageEvent<{ images?: Omit<Offline, 'proven'> } | null>) => {
+  if (!data?.images) return;
   // Après une première visite trop courte, un iPhone oublie parfois qu'il garde la page. On ne promet que ce qu'on a vu.
-  offline = { ...data.voices, proven: !!navigator.serviceWorker.controller };
+  offline = { ...data.images, proven: !!navigator.serviceWorker.controller };
   offlineReaders.forEach((notify) => notify());
 };
 export const useOffline = (): Offline | null =>
@@ -82,12 +80,12 @@ export const useOffline = (): Offline | null =>
     () => null,
   );
 
-/** Écrans où recharger la page ne coûte rien à personne : ni saisie, ni prise de voix. */
-const CALM = /^\/?(explore|wall|profile|notifications|following|story\/[^/]+|teller\/[^/]+)?\/?$/;
+/** Écrans où recharger la page ne coûte rien à personne : aucune saisie en cours. */
+const CALM = /^\/?(map|outings|notebook|notifications|place\/[^/]+)?\/?$/;
 
 /**
  * Une nouvelle version s'installe à côté de celle qui tourne. On bascule quand la personne quitte l'application des yeux,
- * jamais pendant qu'elle écoute, écrit ou raconte.
+ * jamais pendant qu'elle écrit ou règle une sortie.
  */
 export function watchUpdates(): () => void {
   const worker = navigator.serviceWorker;
@@ -95,7 +93,7 @@ export function watchUpdates(): () => void {
   const base = process.env.EXPO_BASE_URL ?? '';
   let waiting = false;
   // À redire à chaque ouverture : le navigateur coupe un long téléchargement quand on change d'application.
-  const keepVoices = () => void worker.ready.then((registration) => registration.active?.postMessage('voices'));
+  const keepImages = () => void worker.ready.then((registration) => registration.active?.postMessage('images'));
   const arrived = () => {
     waiting = true;
   };
@@ -104,22 +102,20 @@ export function watchUpdates(): () => void {
       void worker.ready.then((registration) => registration.update()).catch(() => undefined);
       return;
     }
-    const { status } = usePlayer.getState();
-    if (waiting && status !== 'playing' && status !== 'loading' && CALM.test(location.pathname.slice(base.length)))
-      location.reload();
+    if (waiting && CALM.test(location.pathname.slice(base.length))) location.reload();
   };
   // Sans version précédente, il n'y a rien à remplacer : la page vient du réseau, elle est à jour.
   if (worker.controller) worker.addEventListener('controllerchange', arrived);
-  worker.addEventListener('controllerchange', keepVoices);
+  worker.addEventListener('controllerchange', keepImages);
   worker.addEventListener('message', told);
-  addEventListener('online', keepVoices);
+  addEventListener('online', keepImages);
   document.addEventListener('visibilitychange', turned);
-  keepVoices();
+  keepImages();
   return () => {
     worker.removeEventListener('controllerchange', arrived);
-    worker.removeEventListener('controllerchange', keepVoices);
+    worker.removeEventListener('controllerchange', keepImages);
     worker.removeEventListener('message', told);
-    removeEventListener('online', keepVoices);
+    removeEventListener('online', keepImages);
     document.removeEventListener('visibilitychange', turned);
   };
 }

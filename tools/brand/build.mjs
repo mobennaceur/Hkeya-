@@ -8,20 +8,23 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ARABIC_WORDMARK as AR, MARK, WORDMARK } from '../../src/design-system/brand/paths.ts';
+import { MARK, WORDMARK } from '../../src/design-system/brand/paths.ts';
 import { palette as p } from '../../src/design-system/palette.ts';
 
 const out = fileURLToPath(new URL('../../assets/brand/', import.meta.url));
 const chrome = process.env.CHROME ?? '/usr/bin/google-chrome';
 const temp = mkdtempSync(join(tmpdir(), 'hkeya-'));
-mkdirSync(out, { recursive: true });
+mkdirSync(join(out, 'web'), { recursive: true });
 
-const mark = (x, y, size, bubble, door) =>
-  `<g transform="translate(${x} ${y}) scale(${size / 60})"><path d="${MARK.bubble}" fill="${bubble}"/><path d="${MARK.door}" fill="${door}"/></g>`;
+/** Symbole posé dans un carré, au centre exact, sur une hauteur donnée. */
+const centred = (box, height, gate, sun) => {
+  const width = (MARK.width / MARK.height) * height;
+  return `<g transform="translate(${(box - width) / 2} ${(box - height) / 2}) scale(${height / MARK.height})"><path d="${MARK.gate}" fill="${gate}"/><path d="${MARK.sun}" fill="${sun}"/></g>`;
+};
 const word = (x, y, height, color) =>
-  `<g transform="translate(${x} ${y}) scale(${height / 100})" fill="${color}" fill-rule="evenodd">${WORDMARK.letters.map((l) => `<path transform="translate(${l.x} 0)" d="${l.d}"/>`).join('')}</g>`;
-const arabic = (x, baseline, height, color) =>
-  `<path transform="translate(${x} ${baseline}) scale(${height / AR.ascent})" d="${AR.d}" fill="${color}"/>`;
+  `<g transform="translate(${x} ${y}) scale(${height / WORDMARK.height})" fill-rule="evenodd">${WORDMARK.letters
+    .map((l) => `<path transform="translate(${l.x} 0)" d="${l.d}" fill="${color}"/>`)
+    .join('')}<path d="${WORDMARK.sun}" fill="${p.terracotta}"/></g>`;
 const svg = (w, h, body) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
 
@@ -36,54 +39,32 @@ function png(name, size, markup, transparent = true) {
     { stdio: 'ignore' }); // prettier-ignore
 }
 
-const full = (bg, size) =>
+/** Mur blanc, porte bleue, soleil de terre cuite : trois couleurs qu'on reconnaît de loin. */
+const icon = (size, height) =>
   svg(
-    1024,
-    1024,
-    `<rect width="1024" height="1024" fill="${bg}"/>${mark((1024 - size) / 2, (1024 - size) / 2 - 6, size, p.offWhite, p.terracotta)}`,
+    size,
+    size,
+    `<rect width="${size}" height="${size}" fill="${p.offWhite}"/>${centred(size, height, p.blue, p.terracotta)}`,
   );
-png('icon', 1024, full(p.blue, 640), false);
+png('icon', 1024, icon(1024, 620), false);
 // Version web installée : iOS arrondit lui-même l'icône, Android recadre celle qui est dite « pleine ».
-mkdirSync(join(out, 'web'), { recursive: true });
-const small = (markup, size) => markup.replace('width="1024" height="1024"', `width="${size}" height="${size}"`);
-for (const size of [180, 192, 512]) png(`web/icone-${size}`, size, small(full(p.blue, 640), size), false);
-png('web/icone-512-pleine', 512, small(full(p.blue, 520), 512), false);
+for (const size of [180, 192, 512]) png(`web/icone-${size}`, size, icon(size, size * 0.605), false);
+png('web/icone-512-pleine', 512, icon(512, 250), false);
 // Android recadre l'icône : le symbole tient dans le cercle central de 66 %.
-png('adaptive-foreground', 1024, svg(1024, 1024, mark(292, 286, 440, p.offWhite, p.terracotta)));
-const cutout = `<path fill-rule="evenodd" d="${MARK.bubble}${MARK.door}" fill="#fff"/>`;
-png('adaptive-monochrome', 1024, svg(1024, 1024, `<g transform="translate(292 286) scale(${440 / 60})">${cutout}</g>`));
-png('splash', 592, svg(592, 592, mark(16, 16, 560, p.offWhite, p.terracotta)));
+png('adaptive-foreground', 1024, svg(1024, 1024, centred(1024, 440, p.blue, p.terracotta)));
+png('adaptive-monochrome', 1024, svg(1024, 1024, centred(1024, 440, p.white, p.white)));
+png('splash', 592, svg(592, 592, centred(592, 560, p.blue, p.terracotta)));
 png(
   'favicon',
   96,
-  svg(96, 96, `<rect width="96" height="96" rx="21" fill="${p.blue}"/>${mark(17, 16, 62, p.offWhite, p.terracotta)}`),
+  svg(96, 96, `<rect width="96" height="96" rx="21" fill="${p.offWhite}"/>${centred(96, 66, p.blue, p.terracotta)}`),
 );
 
 // Logos vectoriels à remettre à un imprimeur ou à un partenaire.
 const save = (name, content) => writeFileSync(join(out, `${name}.svg`), content);
-const ww = (h) => (WORDMARK.width / 100) * h;
-const aw = (h) => (AR.width / AR.ascent) * h;
-save('logo-principal', svg(620, 132, mark(0, 6, 120, p.blue, p.terracotta) + word(148, 22, 86, p.deep)));
-save('logo-principal-clair', svg(620, 132, mark(0, 6, 120, p.offWhite, p.terracotta) + word(148, 22, 86, p.offWhite)));
-save(
-  'logo-arabe',
-  svg(
-    Math.round(aw(92) + 150),
-    132,
-    mark(Math.round(aw(92)) + 26, 6, 120, p.blue, p.terracotta) + arabic(0, 104, 92, p.deep),
-  ),
-);
-save(
-  'logo-bilingue',
-  svg(
-    Math.round(148 + ww(64) + 40 + aw(74)),
-    132,
-    mark(0, 6, 120, p.blue, p.terracotta) +
-      word(148, 34, 64, p.deep) +
-      `<path d="M${148 + ww(64) + 20} 30V104" stroke="${p.sand}" stroke-width="2"/>` +
-      arabic(148 + ww(64) + 40, 98, 74, p.deep),
-  ),
-);
-save('symbole', svg(60, 60, mark(0, 0, 60, p.blue, p.terracotta)));
-save('symbole-monochrome', svg(60, 60, `<path fill-rule="evenodd" d="${MARK.bubble}${MARK.door}" fill="${p.deep}"/>`));
+save('logo-principal', svg(WORDMARK.width, WORDMARK.height, word(0, 0, 100, p.deep)));
+save('logo-principal-clair', svg(WORDMARK.width, WORDMARK.height, word(0, 0, 100, p.offWhite)));
+save('symbole', svg(100, 100, centred(100, 100, p.blue, p.terracotta)));
+save('symbole-clair', svg(100, 100, centred(100, 100, p.offWhite, p.terracotta)));
+save('symbole-monochrome', svg(100, 100, centred(100, 100, p.deep, p.deep)));
 console.log('Images de marque écrites dans assets/brand');

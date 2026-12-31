@@ -1,21 +1,19 @@
 /**
  * @jest-environment <rootDir>/tests/support/network-environment.js
  */
-import { createClient } from '@supabase/supabase-js';
-
+import { newId } from '@/lib/id';
 import { createSupabaseBackend } from '@/services/supabase';
 
-import { describeBackend } from './contract';
+import { describeBackend, outingOf } from './contract';
 
 const { nodeNetwork } = globalThis as unknown as { nodeNetwork: Pick<typeof globalThis, 'fetch' | 'Response'> };
 
 const url = process.env.HKEYA_TEST_SUPABASE_URL;
 const key = process.env.HKEYA_TEST_SUPABASE_KEY;
-const secret = process.env.HKEYA_TEST_SUPABASE_SECRET;
 /** Le même serveur, réglé pour exiger la confirmation de l'adresse. */
 const confirmUrl = process.env.HKEYA_TEST_CONFIRM_URL;
 
-if (url && key && secret && confirmUrl) {
+if (url && key && confirmUrl) {
   /** L'adaptateur de l'application, avec un trousseau en mémoire et le vrai réseau. */
   const connect = (to = url, network: typeof fetch = nodeNetwork.fetch) => {
     const vault = new Map<string, string>();
@@ -29,20 +27,7 @@ if (url && key && secret && confirmUrl) {
     });
   };
 
-  describeBackend('Supabase', async () => connect(), {
-    /** Un signalement ne compte que s'il vient d'un compte d'au moins un jour : on vieillit ceux de l'essai. */
-    async age(userIds) {
-      const yesterday = new Date(Date.now() - 2 * 86_400_000).toISOString();
-      const { error } = await createClient(url, secret, {
-        auth: { persistSession: false, autoRefreshToken: false },
-        global: { fetch: nodeNetwork.fetch },
-      })
-        .from('profiles')
-        .update({ created_at: yesterday })
-        .in('id', [...userIds]);
-      if (error) throw error;
-    },
-  });
+  describeBackend('Supabase', async () => connect());
 
   /**
    * Seul écart connu du serveur local : il rend une liste d'identités vide pour un nouveau compte à confirmer,
@@ -94,12 +79,12 @@ if (url && key && secret && confirmUrl) {
       expect(await backend.auth.session()).toBeNull();
       await expect(backend.auth.signIn(account)).rejects.toMatchObject({ code: 'emailNotConfirmed' });
       expect(await backend.auth.acceptLink(await followLink(confirmUrl, account.email))).toBe('confirmed');
-      expect((await backend.people.me()).name).toBe('Confirmée');
+      expect((await backend.people.me())!.name).toBe('Confirmée');
     });
 
     it('un lien étranger à HKEYA est ignoré, un lien refusé est expliqué', async () => {
       const backend = connect();
-      expect(await backend.auth.acceptLink('hkeya://story/123?code=abc')).toBeNull();
+      expect(await backend.auth.acceptLink('hkeya://place/douz?code=abc')).toBeNull();
       expect(await backend.auth.acceptLink('hkeya://auth/callback')).toBeNull();
       await expect(
         backend.auth.acceptLink('hkeya://auth/callback?error=access_denied&error_code=otp_expired'),
@@ -110,21 +95,31 @@ if (url && key && secret && confirmUrl) {
   });
 
   describe('particularités de Supabase', () => {
-    it('le fichier audio s’ouvre avec une adresse signée, et rien d’autre', async () => {
+    it('sans réseau, un visiteur organise quand même sa sortie ; avec un compte, l’échec se dit', async () => {
+      let cut = true;
+      const backend = connect(url, async (input, init) => {
+        if (cut) throw new TypeError('Network request failed');
+        return nodeNetwork.fetch(input, init);
+      });
+      await backend.outings.save(outingOf());
+      expect(await backend.outings.list()).toHaveLength(1);
+      cut = false;
+      await backend.auth.signUp({ name: 'Tunnel', email: `tunnel.${Date.now()}@exemple.tn`, password: 'couscous1' });
+      cut = true;
+      await expect(backend.outings.list()).rejects.toMatchObject({ code: 'network' });
+      // Une coupure pendant la reprise ne vide pas l'appareil : au retour du réseau, tout arrive.
+      await expect(backend.adopt()).rejects.toMatchObject({ code: 'network' });
+      cut = false;
+      expect(await backend.adopt()).toBe(1);
+      expect(await backend.outings.list()).toHaveLength(1);
+    });
+
+    it('sans compte, une proposition demande de se connecter', async () => {
       const backend = connect();
-      await backend.auth.signUp({ name: 'Audio', email: `audio.${Date.now()}@exemple.tn`, password: 'couscous1' });
-      const { recordings } = jest.requireMock('@/services/recordings');
-      const story = await backend.stories.publish({
-        recording: await recordings.keep('file:///prise.m4a', `audio-${Date.now()}`),
-        durationMs: 4000, title: 'Quatre octets', summary: '', lang: 'fr', theme: 'dohk', region: null, place: '', visibility: 'private',
-      }); // prettier-ignore
-      const source = (await backend.stories.audio(story)) as { uri: string };
-      const signed = await nodeNetwork.fetch(source.uri);
-      expect(signed.status).toBe(200);
-      expect(signed.headers.get('content-type')).toContain('audio/mp4');
-      expect((await signed.arrayBuffer()).byteLength).toBe(4);
-      const bare = await nodeNetwork.fetch(source.uri.split('?')[0]!);
-      expect(bare.status).toBeGreaterThanOrEqual(400);
+      await expect(
+        backend.suggestions.send(newId(), { name: 'Rimel', region: 'bizerte', kind: 'sea', text: 'x'.repeat(30) }),
+      ).rejects.toMatchObject({ code: 'authRequired' });
+      expect(await backend.suggestions.mine()).toEqual([]);
     });
   });
 } else {

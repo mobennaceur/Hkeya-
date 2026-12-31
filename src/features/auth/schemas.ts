@@ -8,6 +8,7 @@ export const nameRule = (t: Messages) =>
   z
     .string()
     .trim()
+    .min(1, t.fields.required)
     .min(LIMITS.nameMin, t.fields.tooShort(LIMITS.nameMin))
     .max(LIMITS.nameMax, t.fields.tooLong(LIMITS.nameMax));
 
@@ -16,6 +17,7 @@ const emailRule = (t: Messages) => z.string().trim().min(1, t.fields.required).p
 const passwordRule = (t: Messages) =>
   z
     .string()
+    .min(1, t.fields.required)
     .min(LIMITS.passwordMin, t.fields.tooShort(LIMITS.passwordMin))
     .max(72, t.fields.tooLong(72))
     .regex(/\d/, t.fields.digit);

@@ -63,8 +63,9 @@ module.exports = defineConfig([
       ],
     },
   },
-  { files: ['src/design-system/palette.ts'], rules: { 'no-restricted-syntax': 'off' } },
-  { files: ['src/design-system/components/{Text,TextField}.tsx'], rules: { 'no-restricted-imports': 'off' } },
+  // La palette, et les couleurs de ciel mesurées sur chaque image.
+  { files: ['src/design-system/palette.ts', 'src/content/pictures.ts'], rules: { 'no-restricted-syntax': 'off' } },
+  { files: ['src/design-system/components/{Text,TextField,SearchField,Sign}.tsx'], rules: { 'no-restricted-imports': 'off' } },
   {
     // Les écrans et les composants ne parlent jamais directement au backend.
     files: ['src/app/**/*.tsx', 'src/features/**/*.{ts,tsx}', 'src/design-system/**/*.{ts,tsx}'],
@@ -90,5 +91,5 @@ module.exports = defineConfig([
       ],
     },
   },
-  { files: ['src/design-system/components/{Text,TextField}.tsx'], rules: { 'no-restricted-imports': 'off' } },
+  { files: ['src/design-system/components/{Text,TextField,SearchField,Sign}.tsx'], rules: { 'no-restricted-imports': 'off' } },
 ]);

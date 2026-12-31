@@ -1,7 +1,11 @@
 {
   "ios": {
     "CFBundleDisplayName": "HKEYA",
-    "NSMicrophoneUsageDescription": "HKEYA utilise le micro pour enregistrer les histoires que tu racontes."
+    "NSLocationWhenInUseUsageDescription": "HKEYA calcule tes temps de route depuis l’endroit où tu es. Ta position reste sur ton téléphone.",
+    "NSCalendarsUsageDescription": "HKEYA ouvre une fiche toute remplie pour que tu ajoutes ta sortie à ton calendrier.",
+    "NSCalendarsFullAccessUsageDescription": "HKEYA ouvre une fiche toute remplie pour que tu ajoutes ta sortie à ton calendrier."
   },
-  "android": { "app_name": "HKEYA" }
+  "android": {
+    "app_name": "HKEYA"
+  }
 }

@@ -1,55 +1,43 @@
 import Svg, { G, Path } from 'react-native-svg';
 
-import { useI18n } from '@/i18n';
-
-import { palette } from '../palette';
 import { useColors } from '../theme';
 
-import { ARABIC_WORDMARK, MARK, WORDMARK } from './paths';
+import { MARK, WORDMARK } from './paths';
 
-/** Symbole seul. Sur fond sombre, la bulle passe au blanc cassé ; la lumière de la porte ne change jamais. */
-export function Mark({ size }: { size: number }) {
-  const { scheme } = useColors();
+/** Symbole seul : la porte et son soleil. Les piliers suivent le thème, le soleil ne change jamais. */
+export function Mark({ height, color }: { height: number; color?: string }) {
+  const colors = useColors();
   return (
-    <Svg width={size} height={size} viewBox="0 0 60 60" role="img" aria-label="HKEYA">
-      <Path d={MARK.bubble} fill={scheme === 'night' ? palette.offWhite : palette.blue} />
-      <Path d={MARK.door} fill={palette.terracotta} />
+    <Svg
+      width={(MARK.width / MARK.height) * height}
+      height={height}
+      viewBox={`0 0 ${MARK.width} ${MARK.height}`}
+      role="img"
+      aria-label="HKEYA"
+    >
+      <Path d={MARK.gate} fill={color ?? colors.title} />
+      <Path d={MARK.sun} fill={colors.warm} />
     </Svg>
   );
 }
 
-/** Nom de la marque, dans l'écriture de l'interface. */
-export function Wordmark({ height }: { height: number }) {
-  const { script } = useI18n();
+/** Nom complet. Une marque s'écrit de la même façon dans toutes les langues. */
+export function Wordmark({ height, color }: { height: number; color?: string }) {
   const colors = useColors();
-  if (script === 'arabic') {
-    const { width, ascent, descent, d } = ARABIC_WORDMARK;
-    const total = ascent + descent;
-    return (
-      <Svg
-        width={(width / total) * height}
-        height={height}
-        viewBox={`0 ${-ascent} ${width} ${total}`}
-        role="img"
-        aria-label="حكاية"
-      >
-        <Path d={d} fill={colors.primary} />
-      </Svg>
-    );
-  }
   return (
     <Svg
-      width={(WORDMARK.width / 100) * height}
+      width={(WORDMARK.width / WORDMARK.height) * height}
       height={height}
-      viewBox={`0 0 ${WORDMARK.width} 100`}
+      viewBox={`0 0 ${WORDMARK.width} ${WORDMARK.height}`}
       role="img"
       aria-label="HKEYA"
     >
       {WORDMARK.letters.map(({ x, d }) => (
         <G key={x} transform={`translate(${x} 0)`}>
-          <Path d={d} fill={colors.primary} fillRule="evenodd" />
+          <Path d={d} fill={color ?? colors.title} fillRule="evenodd" />
         </G>
       ))}
+      <Path d={WORDMARK.sun} fill={colors.warm} />
     </Svg>
   );
 }

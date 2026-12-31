@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { Screen } from '@/design-system/components/Screen';
-import { space } from '@/design-system/tokens';
+import { space, TAB_BAR } from '@/design-system/tokens';
 
 /** Les zones sûres d'un iPhone récent. */
 const IPHONE = { top: 62, bottom: 34, left: 0, right: 0 };
@@ -27,13 +27,13 @@ describe('bas de l’écran, sur un téléphone sans bouton', () => {
     expect(roomBelow()).toBe(IPHONE.bottom + space.xxl);
   });
 
-  it('au-dessus des onglets ou d’une barre d’action, cette place n’est pas comptée deux fois', async () => {
+  it('sous la barre flottante, le dernier contenu peut remonter ; une barre d’action porte déjà la place du système', async () => {
     const { rerender } = await show(
       <BottomTabBarHeightContext.Provider value={98}>
         <Screen>{content}</Screen>
       </BottomTabBarHeightContext.Provider>,
     );
-    expect(roomBelow()).toBe(space.xxl);
+    expect(roomBelow()).toBe(TAB_BAR.height + IPHONE.bottom - space.md + space.xxl);
     await rerender(
       <SafeAreaInsetsContext.Provider value={IPHONE}>
         <Screen footer={<View />}>{content}</Screen>

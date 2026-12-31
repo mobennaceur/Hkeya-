@@ -5,7 +5,6 @@ import { useForm } from 'react-hook-form';
 import { Button, toast } from '@/design-system/components';
 import { AuthFrame } from '@/features/auth/components/AuthFrame';
 import { PasswordField } from '@/features/auth/components/fields';
-import { resumeHeld } from '@/features/auth/gate';
 import { newPasswordSchema } from '@/features/auth/schemas';
 import { useLeaveAuth } from '@/features/auth/useLeaveAuth';
 import { useI18n } from '@/i18n';
@@ -26,9 +25,7 @@ export default function NewPassword() {
     gcTime: 0,
     onSuccess: () => {
       toast(t.auth.passwordChanged, 'check');
-      if (!onScreen()) return;
-      leave();
-      resumeHeld();
+      if (onScreen()) leave();
     },
   });
   const submit = form.handleSubmit(({ password }) => change.mutate(password));

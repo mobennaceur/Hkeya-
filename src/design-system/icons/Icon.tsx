@@ -10,9 +10,11 @@ interface IconProps {
   name: IconName;
   color: string;
   size?: number;
+  /** Couleur du détail actif : la porte, le repère, le jour choisi. */
+  accent?: string;
 }
 
-export const Icon = memo(function Icon({ name, color, size = 24 }: IconProps) {
+export const Icon = memo(function Icon({ name, color, size = 24, accent }: IconProps) {
   const { isRTL } = useI18n();
   const drawing: IconDrawing = icons[name];
   return (
@@ -27,8 +29,9 @@ export const Icon = memo(function Icon({ name, color, size = 24 }: IconProps) {
       {drawing.fill?.map((d) => (
         <Path key={d} d={d} fill={color} />
       ))}
+      {accent ? drawing.accent?.map((d) => <Path key={d} d={d} fill={accent} />) : null}
       {drawing.stroke?.map((d) => (
-        <Path key={d} d={d} stroke={color} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
+        <Path key={d} d={d} stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
       ))}
     </Svg>
   );

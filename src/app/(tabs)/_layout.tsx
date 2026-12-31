@@ -11,9 +11,9 @@ export default function TabsLayout() {
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}
     >
       <Tabs.Screen name="index" />
-      <Tabs.Screen name="explore" />
-      <Tabs.Screen name="wall" />
-      <Tabs.Screen name="profile" />
+      <Tabs.Screen name="map" />
+      <Tabs.Screen name="outings" />
+      <Tabs.Screen name="notebook" />
     </Tabs>
   );
 }

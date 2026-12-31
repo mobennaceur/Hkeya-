@@ -1,5 +1,3 @@
-import type { Lang } from '@/lib/domain';
-
 import { ar } from './messages/ar';
 import { fr, type Messages } from './messages/fr';
 import { tn } from './messages/tn';
@@ -14,8 +12,6 @@ export interface LocaleDefinition {
   readonly script: Script;
   /** Balise BCP 47, pour les lecteurs d'écran et le formatage des dates. */
   readonly tag: string;
-  /** Langue d'histoire proposée d'abord à qui lit l'application dans cette langue. */
-  readonly story: Lang;
   /** Virgule de cette écriture, pour les énumérations. */
   readonly comma: string;
   readonly messages: Messages;
@@ -28,16 +24,14 @@ export const LOCALES = {
     direction: 'ltr',
     script: 'latin',
     tag: 'fr-TN',
-    story: 'fr',
     comma: ', ',
     messages: fr,
   },
   ar: {
-    label: 'العربيّة',
+    label: 'عربي',
     direction: 'rtl',
     script: 'arabic',
     tag: 'ar-TN',
-    story: 'ar',
     comma: '، ',
     messages: ar,
   },
@@ -46,7 +40,6 @@ export const LOCALES = {
     direction: 'rtl',
     script: 'arabic',
     tag: 'aeb-Arab-TN',
-    story: 'tn',
     comma: '، ',
     messages: tn,
   },

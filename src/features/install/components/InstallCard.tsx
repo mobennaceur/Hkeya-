@@ -27,7 +27,7 @@ export function InstallCard({ style }: { style?: StyleProp<ViewStyle> }) {
         <View style={style}>
           <View style={styles.card}>
             <Touchable label={join(t.install.card, action)} onPress={start} style={styles.main}>
-              <Mark size={40} />
+              <Mark height={44} />
               <View style={styles.words}>
                 <Text variant="label">{t.install.card}</Text>
                 <Text variant="small" color="accentText">
@@ -56,7 +56,7 @@ export function InstallButton() {
   if (!install) return null;
   return (
     <InstallSheet install={install}>
-      {(start) => <Button wide kind="quiet" icon="addHome" title={t.install.title} onPress={start} />}
+      {(start) => <Button wide kind="plain" icon="addHome" title={t.install.title} onPress={start} />}
     </InstallSheet>
   );
 }
@@ -73,7 +73,7 @@ export function InstallRow() {
   );
 }
 
-/** Dit si l'on peut partir sans réseau. Rien dans l'application du téléphone, où les voix sont livrées avec elle. */
+/** Dit si l'on peut partir sans réseau. Rien dans l'application du téléphone, où les images sont livrées avec elle. */
 export function OfflineRow() {
   const { t } = useI18n();
   const offline = useOffline();
@@ -121,7 +121,7 @@ function InstallSheet({ install, children }: InstallSheetProps) {
         ))}
         <View style={styles.step}>
           <View style={styles.glyph}>
-            <Mark size={30} />
+            <Mark height={32} />
           </View>
           <Text style={styles.words}>{t.install.stepOpen}</Text>
         </View>
@@ -140,10 +140,8 @@ const useStyles = makeStyles((c) => ({
     paddingEnd: space.xs,
     borderRadius: radius.card,
     backgroundColor: c.surface,
-    borderWidth: 1.5,
-    borderColor: c.line,
   },
-  main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
+  main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.lg, padding: space.lg },
   words: { flex: 1 },
   step: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.xs },
   glyph: {

@@ -3,13 +3,14 @@ import { View } from 'react-native';
 import { Icon } from '../icons/Icon';
 import type { IconName } from '../icons/paths';
 import { makeStyles, useColors } from '../theme';
-import { radius, space, TOUCH } from '../tokens';
+import { radius, space } from '../tokens';
 
 import { Spinner } from './Spinner';
 import { Text, type TextColor } from './Text';
 import { Touchable, type TouchableProps } from './Touchable';
 
-export type ButtonKind = 'primary' | 'secondary' | 'warm' | 'quiet' | 'danger';
+/** `glass` se pose sur une image, `plain` est un simple texte bleu profond. */
+export type ButtonKind = 'primary' | 'secondary' | 'warm' | 'quiet' | 'plain' | 'danger' | 'glass';
 
 interface ButtonProps extends Omit<TouchableProps, 'children' | 'label'> {
   /** Un verbe qui dit ce qui va se passer. */
@@ -26,10 +27,12 @@ interface ButtonProps extends Omit<TouchableProps, 'children' | 'label'> {
 
 const INK = {
   primary: 'onPrimary',
-  secondary: 'text',
+  secondary: 'title',
   warm: 'onWarm',
   quiet: 'accentText',
+  plain: 'title',
   danger: 'danger',
+  glass: 'onGlass',
 } as const satisfies Record<ButtonKind, TextColor>;
 
 export function Button({
@@ -68,8 +71,8 @@ export function Button({
 
 const useStyles = makeStyles((c) => ({
   base: {
-    minHeight: TOUCH + 4,
-    paddingHorizontal: space.xl,
+    minHeight: 56,
+    paddingHorizontal: space.xxl,
     paddingVertical: space.sm,
     borderRadius: radius.pill,
     flexDirection: 'row',
@@ -82,8 +85,10 @@ const useStyles = makeStyles((c) => ({
   wide: { alignSelf: 'stretch' },
   label: { flexShrink: 1 },
   primary: { backgroundColor: c.primary },
-  secondary: { backgroundColor: c.surface, borderWidth: 1.5, borderColor: c.control },
+  secondary: { backgroundColor: c.sandButton },
   warm: { backgroundColor: c.warmStrong },
+  glass: { backgroundColor: c.glass },
   quiet: { backgroundColor: 'transparent', paddingHorizontal: space.sm },
+  plain: { backgroundColor: 'transparent', paddingHorizontal: space.sm },
   danger: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: c.danger },
 }));

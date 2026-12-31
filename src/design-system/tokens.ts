@@ -3,20 +3,17 @@ import { palette as p } from './palette';
 /** Rythme de 4 points. */
 export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32, huge: 48 } as const;
 
-/**
- * Le rayon dit ce qu'est un objet : un carreau a des angles presque vifs, une feuille qui monte est ronde,
- * une commande est une pastille.
- */
-export const radius = { tile: 5, plate: 6, field: 12, card: 16, sheet: 26, pill: 999 } as const;
-
-/** Joint entre deux carreaux d'un mur. */
-export const GROUT = 3;
+/** Trois familles d'objets : une image ou une carte, un champ, une commande en pastille. La feuille qui monte est la plus ronde. */
+export const radius = { small: 10, field: 14, card: 22, sheet: 28, pill: 999 } as const;
 
 /** Largeur de lecture sur tablette et dans un navigateur. */
 export const MAX_WIDTH = 560;
 
 /** Cible tactile minimale (Apple 44 pt, Android 48 dp). */
 export const TOUCH = 48;
+
+/** Barre de navigation flottante : sa hauteur, et l'air laissé sous elle quand le téléphone n'en réserve pas. */
+export const TAB_BAR = { height: 66, side: 16, bottom: 14 } as const;
 
 /** Quatre durées, pas une de plus. Entrée en décélération, sortie en accélération, jamais de rebond. */
 export const motion = {
@@ -32,24 +29,31 @@ export interface Colors {
   readonly scheme: 'light' | 'night';
   readonly background: string;
   readonly surface: string;
+  /** Sable : surface secondaire */
   readonly surfaceSoft: string;
   /** Filet entre deux blocs */
   readonly line: string;
-  /** Contour d'une commande : champ, case, pastille */
+  /** Contour d'une commande : champ, case */
   readonly control: string;
+  /** Titres */
+  readonly title: string;
   readonly text: string;
   readonly textSoft: string;
   readonly textFaint: string;
   /** Commande principale */
   readonly primary: string;
   readonly onPrimary: string;
-  /** Bleu Sidi Bou Saïd : identité, sélection, avancement */
+  /** Commande secondaire : sable plein */
+  readonly sandButton: string;
+  /** Bleu Sidi Bou Saïd : identité, liens, gouvernorats visités */
   readonly accent: string;
+  /** Le même bleu, un cran plus soutenu, sous un petit texte clair */
+  readonly accentStrong: string;
   readonly onAccent: string;
   readonly accentText: string;
-  /** Terracotta : la voix, l'enregistrement */
+  /** Terracotta : le lieu choisi, le détail actif, ce qui est nouveau */
   readonly warm: string;
-  /** Terracotta assombri d'un cran, quand un texte blanc est posé dessus */
+  /** Terracotta assombri d'un cran, quand un texte clair est posé dessus */
   readonly warmStrong: string;
   readonly onWarm: string;
   readonly warmText: string;
@@ -59,12 +63,18 @@ export interface Colors {
   readonly bar: string;
   readonly onBar: string;
   readonly onBarSoft: string;
-  /** Carreau encore en terre cuite */
-  readonly biscuit: string;
-  readonly biscuitLine: string;
-  readonly plate: string;
-  readonly plateLine: string;
-  readonly plateText: string;
+  /** Emplacement d'une image ou d'un texte qui arrive */
+  readonly placeholder: string;
+  /** Commande posée sur une image */
+  readonly glass: string;
+  readonly onGlass: string;
+  readonly sea: string;
+  readonly land: string;
+  readonly landPicked: string;
+  readonly landBeyond: string;
+  readonly coast: string;
+  readonly pin: string;
+  readonly onPin: string;
   readonly scrim: string;
   readonly toast: string;
   readonly toastLine: string;
@@ -79,12 +89,15 @@ export const light: Colors = {
   surfaceSoft: p.sandSoft,
   line: p.sandLine,
   control: p.sandControl,
+  title: p.deep,
   text: p.ink,
   textSoft: p.inkSoft,
   textFaint: p.inkFaint,
   primary: p.deep,
   onPrimary: p.offWhite,
+  sandButton: p.sand,
   accent: p.blue,
+  accentStrong: p.blueStrong,
   onAccent: p.white,
   accentText: p.blueText,
   warm: p.terracotta,
@@ -96,13 +109,17 @@ export const light: Colors = {
   bar: p.deep,
   onBar: p.offWhite,
   onBarSoft: p.nightSoft,
-  biscuit: p.biscuit,
-  biscuitLine: p.biscuitLine,
-  plate: p.white,
-  plateLine: p.blue,
-  plateText: p.deep,
+  placeholder: p.sandPale,
+  glass: p.glass,
+  onGlass: p.deep,
+  sea: p.sea,
+  land: p.sand,
+  landPicked: p.landPicked,
+  landBeyond: p.landBeyond,
+  coast: p.offWhite,
+  pin: p.deep,
+  onPin: p.offWhite,
   scrim: p.scrim,
-  // Bleu profond, comme le lecteur : le filet clair l'en détache.
   toast: p.deep,
   toastLine: p.nightControl,
   onToast: p.offWhite,
@@ -116,12 +133,15 @@ export const night: Colors = {
   surfaceSoft: p.nightRaised,
   line: p.nightLine,
   control: p.nightControl,
+  title: p.offWhite,
   text: p.offWhite,
   textSoft: p.nightSoft,
   textFaint: p.nightFaint,
   primary: p.offWhite,
   onPrimary: p.deep,
+  sandButton: p.nightLine,
   accent: p.blueNight,
+  accentStrong: p.blueText,
   onAccent: p.night,
   accentText: p.blueNight,
   warm: p.terracotta,
@@ -133,11 +153,16 @@ export const night: Colors = {
   bar: p.deep,
   onBar: p.offWhite,
   onBarSoft: p.nightSoft,
-  biscuit: p.deepBare,
-  biscuitLine: p.deepBareLine,
-  plate: p.deep,
-  plateLine: p.blueNight,
-  plateText: p.offWhite,
+  placeholder: p.nightRaised,
+  glass: p.glassNight,
+  onGlass: p.offWhite,
+  sea: p.seaNight,
+  land: p.landNight,
+  landPicked: p.landNightPicked,
+  landBeyond: p.landNightBeyond,
+  coast: p.seaNight,
+  pin: p.offWhite,
+  onPin: p.deep,
   scrim: p.scrimNight,
   toast: p.sand,
   toastLine: p.sand,
@@ -145,23 +170,12 @@ export const night: Colors = {
   shadow: p.shadow,
 };
 
-/** Le lecteur est toujours bleu profond : on écoute souvent le soir. */
-export const playerColors: Colors = {
-  ...night,
-  background: p.deep,
-  surface: p.deepBare,
-  surfaceSoft: p.deepBare,
-  line: p.deepBareLine,
-  textFaint: p.nightSoft,
-  accentText: p.bluePlayer,
-  warmText: p.terracottaPlayer,
-};
-
 export const fonts = {
-  display: 'HkeyaKufi-SemiBold',
-  regular: 'ReadexPro-Regular',
-  medium: 'ReadexPro-Medium',
-  semibold: 'ReadexPro-SemiBold',
+  regular: 'Zain-Regular',
+  bold: 'Zain-Bold',
+  black: 'Zain-Black',
+  /** Noms de lieux calligraphiés sur les images. Jamais une phrase. */
+  sign: 'ArefRuqaa-Bold',
 } as const;
 
 export interface TypeStyle {
@@ -171,26 +185,26 @@ export interface TypeStyle {
   readonly lineHeight: number;
 }
 
+/** Zain est petite à taille égale : chaque corps est un dixième plus grand que d'habitude. */
 export const type = {
-  hero: { fontFamily: fonts.display, fontSize: 36, lineHeight: 41 },
-  title: { fontFamily: fonts.display, fontSize: 28, lineHeight: 34 },
-  heading: { fontFamily: fonts.display, fontSize: 22, lineHeight: 28 },
-  item: { fontFamily: fonts.display, fontSize: 19, lineHeight: 24 },
-  reading: { fontFamily: fonts.regular, fontSize: 18, lineHeight: 30 },
-  body: { fontFamily: fonts.regular, fontSize: 15.5, lineHeight: 24 },
-  label: { fontFamily: fonts.medium, fontSize: 15.5, lineHeight: 22 },
-  button: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 22 },
-  small: { fontFamily: fonts.regular, fontSize: 13.5, lineHeight: 20 },
-  smallStrong: { fontFamily: fonts.medium, fontSize: 13.5, lineHeight: 20 },
-  tab: { fontFamily: fonts.medium, fontSize: 11.5, lineHeight: 16 },
-  /** Chiffres posés dans une icône. Jamais une phrase. */
-  caption: { fontFamily: fonts.semibold, fontSize: 9.5, lineHeight: 12 },
+  hero: { fontFamily: fonts.black, fontSize: 56, lineHeight: 56 },
+  display: { fontFamily: fonts.black, fontSize: 42, lineHeight: 44 },
+  title: { fontFamily: fonts.black, fontSize: 36, lineHeight: 38 },
+  heading: { fontFamily: fonts.black, fontSize: 26, lineHeight: 30 },
+  item: { fontFamily: fonts.black, fontSize: 21, lineHeight: 24 },
+  reading: { fontFamily: fonts.regular, fontSize: 19, lineHeight: 28 },
+  body: { fontFamily: fonts.regular, fontSize: 18, lineHeight: 25 },
+  label: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 23 },
+  button: { fontFamily: fonts.bold, fontSize: 19, lineHeight: 23 },
+  small: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 21 },
+  smallStrong: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 21 },
+  tab: { fontFamily: fonts.bold, fontSize: 13, lineHeight: 16 },
 } as const satisfies Record<string, TypeStyle>;
 
 export type TypeName = keyof typeof type;
 
 /** Les voyelles brèves et les points ont besoin de place au-dessus et au-dessous de la ligne. */
-export const ARABIC_LEADING = 1.16;
+export const ARABIC_LEADING = 1.12;
 
 /** Réglage « Taille du texte », en plus de celui du téléphone. */
 export const TEXT_SCALES = { normal: 1, large: 1.15, larger: 1.3 } as const;

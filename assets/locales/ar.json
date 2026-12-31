@@ -1,7 +1,11 @@
 {
   "ios": {
-    "CFBundleDisplayName": "حكاية",
-    "NSMicrophoneUsageDescription": "يستعمل تطبيق «حكاية» الميكروفون لتسجيل القصص التي ترويها."
+    "CFBundleDisplayName": "HKEYA",
+    "NSLocationWhenInUseUsageDescription": "يحسب HKEYA مدّة الطريق من مكانك. ويبقى موقعك على هاتفك.",
+    "NSCalendarsUsageDescription": "يفتح HKEYA بطاقة معبّأة لتضيف خرجتك إلى تقويمك.",
+    "NSCalendarsFullAccessUsageDescription": "يفتح HKEYA بطاقة معبّأة لتضيف خرجتك إلى تقويمك."
   },
-  "android": { "app_name": "حكاية" }
+  "android": {
+    "app_name": "HKEYA"
+  }
 }

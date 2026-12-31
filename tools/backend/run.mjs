@@ -1,4 +1,4 @@
-/** npm run test:backend : référentiels à jour, attaques contre les règles d'accès, puis contrat complet sur l'adaptateur Supabase. */
+/** npm run test:backend : liste des lieux à jour, attaques contre les règles d'accès, puis contrat complet sur l'adaptateur Supabase. */
 import { spawn, spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
 
@@ -22,7 +22,7 @@ const serve = (port, ...flags) =>
     });
   });
 
-run('Référentiels SQL à jour', 'node', ['tools/backend/reference.mjs', '--check']);
+run('Liste des lieux à jour', 'node', ['tools/backend/reference.mjs', '--check']);
 run('Attaques contre les règles d’accès', 'node', [
   '--test',
   '--test-reporter=spec',
@@ -38,7 +38,6 @@ try {
     {
       HKEYA_TEST_SUPABASE_URL: direct.url,
       HKEYA_TEST_SUPABASE_KEY: direct.key,
-      HKEYA_TEST_SUPABASE_SECRET: direct.secret,
       HKEYA_TEST_CONFIRM_URL: confirming.url,
     },
   );

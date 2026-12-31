@@ -3,7 +3,7 @@ import type { Messages } from '@/i18n/messages/fr';
 /** Toutes les pannes que l'interface sait expliquer. Les adaptateurs traduisent leurs erreurs vers ces codes. */
 export type ErrorCode =
   | 'network' | 'credentials' | 'emailTaken' | 'emailNotConfirmed' | 'weakPassword' | 'tooMany' | 'linkExpired'
-  | 'authRequired' | 'notFound' | 'forbidden' | 'audio' | 'storage' | 'dailyLimit' | 'nameReserved' | 'unknown'; // prettier-ignore
+  | 'authRequired' | 'notFound' | 'forbidden' | 'dailyLimit' | 'nameReserved' | 'unknown'; // prettier-ignore
 
 export class AppError extends Error {
   readonly code: ErrorCode;

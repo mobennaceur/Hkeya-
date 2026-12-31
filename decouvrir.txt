@@ -1,0 +1,29 @@
+Running on iPhone 17 Pro - iOS 26.5 - CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2
+ > Flow Découvrir
+Launch app "app.hkeya.mobile" with clear state... COMPLETED
+Assert that "Français" is visible... COMPLETED
+Tap on "Français"... COMPLETED
+Assert that "Trouver une sortie" is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 01-ouverture... COMPLETED
+Tap on "Trouver une sortie"... COMPLETED
+Assert that "Tu pars d’où.*" is visible... COMPLETED
+Take screenshot 02-depart... COMPLETED
+Tap on "Continuer"... COMPLETED
+Assert that "Désert" is visible... COMPLETED
+Tap on "Désert"... COMPLETED
+Take screenshot 03-envies... COMPLETED
+Tap on "Voir mes idées"... COMPLETED
+Assert that "Où on va.*" is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 04-accueil... COMPLETED
+Tap on "Carte"... COMPLETED
+Assert that "Liste" is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 05-carte... COMPLETED
+Tap on "Liste"... COMPLETED
+Tap on "Chercher un lieu"... COMPLETED
+Input text djerba...
+==== Debug output (logs & screenshots) ====
+
+/Users/runner/work/Hkeya-/Hkeya-/construit/captures/decouvrir

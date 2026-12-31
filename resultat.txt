@@ -1,0 +1,4 @@
+HKEYA mots affichés : Share, Add to Home Screen, Add
+HKEYA note : champ de 236 à 325, clavier à 583, retour à -337
+HKEYA clavier refermé, retour de 66 à 66
+Test Case '-[InstallationTests.Installation testClavier]' passed (182.414 seconds).

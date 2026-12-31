@@ -39,10 +39,14 @@ jobs:
   safari:
     strategy:
       fail-fast: false
-      # Deux versions d'iOS. Les machines macos-26 sont souvent toutes prises, et Safari étouffe sur une machine Intel.
+      # Deux versions d'iOS. GitHub n'a pas toujours les deux machines libres : une seule suffit, et « bilan » le vérifie. Safari
+      # étouffe sur une machine Intel.
       matrix: { machine: [macos-15, macos-26] }
     runs-on: ${{ matrix.machine }}
-    continue-on-error: ${{ matrix.machine == 'macos-26' }}
+    continue-on-error: true
+    outputs:
+      macos-15: ${{ steps.reussi.outputs.macos-15 }}
+      macos-26: ${{ steps.reussi.outputs.macos-26 }}
     timeout-minutes: 90
     permissions:
       contents: write # pour la branche des captures
@@ -56,6 +60,8 @@ jobs:
       - run: npm ci
       - run: npm run export:pages
       - run: tests/installation/lancer.sh construit/installation fr ar
+      - id: reussi
+        run: echo "${{ matrix.machine }}=oui" >> "$GITHUB_OUTPUT"
       - name: Garder les captures dans la branche « captures-installation »
         if: always()
         run: |
@@ -70,3 +76,11 @@ jobs:
           path: |
             construit/installation/captures
             construit/installation/*.log
+
+  bilan:
+    needs: safari
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Au moins une machine a installé HKEYA et s'en est servie
+        run: '[ -n "${{ needs.safari.outputs.macos-15 }}${{ needs.safari.outputs.macos-26 }}" ]'

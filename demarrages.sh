@@ -23,18 +23,21 @@ dissect() { # numéro
   adb shell debuggerd -b "$pid" > "$OUT/$1-piles.txt" 2>&1
   adb shell "kill -3 $pid"; sleep 4; adb shell 'ls -t /data/anr | head -1 | xargs -I{} cat /data/anr/{}' > "$OUT/$1-java.txt" 2>&1
 }
-for n in $(seq 1 70); do
-  adb shell am force-stop $ID; adb shell pm clear $ID > /dev/null; adb logcat -c
-  t0=$(date +%s%N); adb shell am start -n $ID/.MainActivity > /dev/null 2>&1
-  seen=""; cut=0
-  for k in $(seq 1 120); do
-    seen=$(state); case "$seen" in app*) break;; esac
-    ms=$(( ($(date +%s%N) - t0) / 1000000 ))
-    if [ $cut = 0 ] && [ $ms -gt 7000 ]; then cut=1; dissect "$n"; stuck=$((${stuck:-0}+1)); fi
-    sleep 0.2
-  done
-  ms=$(( ($(date +%s%N) - t0) / 1000000 )); echo "$n : $seen après $ms ms$([ $cut = 1 ] && echo ', disséqué')" | tee -a "$OUT/resultat.txt"
-  [ $cut = 1 ] && adb logcat -d -v time > "$OUT/$n-logcat-fin.txt"
-  [ "${stuck:-0}" -ge 4 ] && break
+# Cette fois, c'est Maestro qui ouvre l'application, comme dans les parcours.
+export PATH="$PATH:$HOME/.maestro/bin" MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DRIVER_STARTUP_TIMEOUT=300000
+curl -fsSL https://get.maestro.mobile.dev | bash > /dev/null
+cat > ouvrir.yaml <<'F'
+appId: app.hkeya.mobile
+---
+- launchApp:
+    clearState: true
+    permissions: { all: deny }
+- extendedWaitUntil: { visible: 'Français', timeout: 20000 }
+F
+for n in $(seq 1 45); do
+  adb logcat -c; t0=$(date +%s%N)
+  if maestro test --debug-output /tmp/m ouvrir.yaml > /tmp/m.txt 2>&1; then r=ouverte; else r=bloquée; dissect "$n"; tail -25 /tmp/m.txt > "$OUT/$n-maestro.txt"; stuck=$((${stuck:-0}+1)); sleep 20; echo "plus tard : $(state)" >> "$OUT/$n-etat.txt"; fi
+  echo "$n : $r en $(( ($(date +%s%N) - t0) / 1000000 )) ms" | tee -a "$OUT/resultat.txt"
+  [ "${stuck:-0}" -ge 3 ] && break
 done
-echo "lents : ${stuck:-0}" | tee -a "$OUT/resultat.txt"
+echo "bloquées : ${stuck:-0}" | tee -a "$OUT/resultat.txt"

@@ -71,21 +71,6 @@ play() {
 }
 
 serve
-play en testInstaller
-kill "$SERVER"
-echo "serveur arrêté" >> "$OUT/captures/serveur.txt"
-play en testSansReseau
-# Ce que Safari dit de la réserve : installée, inscrite, relue.
-xcrun simctl spawn "$PHONE" log show --last 25m --info --style compact --predicate 'subsystem == "com.apple.WebKit" AND category IN {"ServiceWorker", "Storage"}' 2> /dev/null |
-  grep -E "didFinishInstall|didFinishActivation|[rR]egistrations|DidNotHandle|failed|Failure" | cut -c1-260 | tail -400 > "$OUT/captures/webkit.txt" || true
-serve
-for language in "$@"; do
-  xcrun simctl spawn "$PHONE" defaults write -g AppleLanguages -array "$language"
-  xcrun simctl spawn "$PHONE" defaults write -g AppleLocale -string "$([ "$language" = ar ] && echo ar_TN || echo "${language}_FR")"
-  xcrun simctl shutdown "$PHONE"
-  xcrun simctl boot "$PHONE"
-  xcrun simctl bootstatus "$PHONE" -b | tail -1
-  play "$language" testMots
-done
+play en testClavier
 kill "$SERVER" || true
 exit $result

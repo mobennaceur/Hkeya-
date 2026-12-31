@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { type ReactNode, useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, type ImageStyle, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Wordmark } from '@/design-system/brand/Logo';
@@ -37,20 +37,43 @@ export default function Onboarding() {
   return <Tastes onBack={() => setStep(1)} onDone={finish} />;
 }
 
-/** Première image : une porte ouverte sur la mer, une question, un bouton. */
+/** Taille de l'image d'ouverture. `arch` : le haut de la porte. */
+const PICTURE = { width: 780, height: 1688, arch: 617 };
+
+/** L'image couvre l'écran, et la porte reste sous le texte : elle descend sur un écran court, elle grandit si le texte est très grand. */
+function placePicture(screen: { width: number; height: number }, textEnd: number, isRTL: boolean): ImageStyle {
+  const scale = Math.max(
+    screen.width / PICTURE.width,
+    screen.height / PICTURE.height,
+    (textEnd + space.sm) / PICTURE.arch,
+  );
+  const height = PICTURE.height * scale;
+  const middle = (screen.height - height) / 2;
+  const top = Math.min(0, Math.max(middle, textEnd + space.sm - PICTURE.arch * scale));
+  // La porte est à gauche de l'image, dans toutes les langues : s'il faut couper, c'est à droite.
+  return { position: 'absolute', [isRTL ? 'end' : 'start']: 0, top, width: PICTURE.width * scale, height };
+}
+
+/** Première image : une porte, une question, un bouton. */
 function Opening({ onStart, onSignIn }: { onStart: () => void; onSignIn: () => void }) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
-  const { t, locale } = useI18n();
+  const { t, locale, isRTL } = useI18n();
   const set = usePreferences((s) => s.set);
+  const [screen, setScreen] = useState<{ width: number; height: number }>();
+  const [textEnd, setTextEnd] = useState<number>();
   return (
-    <View style={styles.opening}>
+    <View style={styles.opening} onLayout={({ nativeEvent }) => setScreen(nativeEvent.layout)}>
       <Image
         source={require('@/assets/opening.webp')}
         resizeMode="cover"
         aria-hidden
         accessible={false}
-        style={[StyleSheet.absoluteFill, styles.full]}
+        style={
+          screen && textEnd !== undefined
+            ? placePicture(screen, textEnd, isRTL)
+            : [StyleSheet.absoluteFill, styles.full]
+        }
       />
       <View
         style={[styles.openingColumn, { paddingTop: insets.top + space.lg, paddingBottom: insets.bottom + space.xl }]}
@@ -76,7 +99,7 @@ function Opening({ onStart, onSignIn }: { onStart: () => void; onSignIn: () => v
             ))}
           </View>
         </View>
-        <View style={styles.question}>
+        <View style={styles.question} onLayout={({ nativeEvent: { layout } }) => setTextEnd(layout.y + layout.height)}>
           <Text variant="hero" accessibilityRole="header" maxFontSizeMultiplier={1.2}>
             {t.onboarding.title}
           </Text>
@@ -85,9 +108,11 @@ function Opening({ onStart, onSignIn }: { onStart: () => void; onSignIn: () => v
           </Text>
         </View>
         <View style={styles.fill} />
-        <Button wide title={t.onboarding.start} onPress={onStart} />
-        <Button wide kind="plain" title={t.onboarding.haveAccount} onPress={onSignIn} />
-        <InstallButton />
+        <View style={styles.actions}>
+          <Button wide title={t.onboarding.start} onPress={onStart} />
+          <Button wide kind="glass" title={t.onboarding.haveAccount} onPress={onSignIn} />
+          <InstallButton />
+        </View>
       </View>
     </View>
   );
@@ -162,7 +187,7 @@ function Tastes({ onBack, onDone }: { onBack: () => void; onDone: () => void }) 
 const useStyles = makeStyles((c) => ({
   fill: { flex: 1 },
   full: { width: '100%', height: '100%' },
-  opening: { flex: 1, backgroundColor: palette.sandPale },
+  opening: { flex: 1, overflow: 'hidden', backgroundColor: palette.sandPale },
   openingColumn: { flex: 1, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', paddingHorizontal: space.xxl },
   brandRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   languages: { flexDirection: 'row', gap: space.sm, marginEnd: -space.sm },
@@ -171,5 +196,6 @@ const useStyles = makeStyles((c) => ({
   underOn: { backgroundColor: c.warm },
   question: { paddingTop: space.xxl, gap: space.md },
   promise: { maxWidth: 312 },
+  actions: { gap: space.sm + 2 },
   step: { gap: space.xs, paddingBottom: space.xl },
 }));

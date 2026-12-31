@@ -60,6 +60,29 @@ const BOOT = `(function () {
   });
   addEventListener('popstate', function (e) { route = (e.state && e.state.route) || '/'; }, true);
 
+  // Dans un cadre, un lien de téléchargement ne fait rien. L'événement d'agenda passe alors par la page qui héberge l'essai.
+  var made = new Map();
+  var urlOf = URL.createObjectURL.bind(URL);
+  URL.createObjectURL = function (blob) { var url = urlOf(blob); made.set(url, blob); return url; };
+  addEventListener('click', function (e) {
+    var link = e.target instanceof Element && e.target.closest('a[href^="data:text/calendar"], a[download]');
+    if (!link || !self.claude || !self.claude.use) return;
+    e.preventDefault();
+    var data = made.get(link.href) || decodeURIComponent(link.href.slice(link.href.indexOf(',') + 1));
+    self.claude.use('downloads')
+      .then(function (files) { return files ? files.save({ filename: link.download || 'sortie-hkeya.ics', data: data }) : Promise.reject({}); })
+      .catch(function (reason) { if (reason.code !== 'declined') tell(); });
+  }, true);
+  function tell() {
+    var words = { ar: 'لا يُفتح التقويم في هذه المعاينة.', aeb: 'الأجندة ما تتحلّش في النسخة هاذي.' };
+    var note = document.createElement('p');
+    note.setAttribute('role', 'status');
+    note.textContent = words[document.documentElement.lang.split('-')[0]] || 'L’agenda ne s’ouvre pas dans cet aperçu.';
+    note.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99;margin:0;padding:12px 16px;border-radius:22px;background:#173D52;color:#F8F5EF;font:16px/21px Zain-Bold,sans-serif';
+    document.body.append(note);
+    setTimeout(function () { note.remove(); }, 5000);
+  }
+
   // Certains cadres interdisent le stockage du navigateur : l'essai se fait alors en mémoire, le temps de la visite.
   try { self.localStorage.getItem(''); } catch (denied) {
     var kept = new Map();

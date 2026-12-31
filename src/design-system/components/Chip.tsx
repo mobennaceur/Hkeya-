@@ -35,7 +35,7 @@ export function Chip({ title, selected, icon, onPress, role = 'button' }: ChipPr
       {...stateOf(role, selected)}
       feedback="select"
       onPress={onPress}
-      style={[styles.base, selected && styles.selected]}
+      style={[styles.base, !!icon && styles.withIcon, selected && styles.selected]}
     >
       {icon ? <Icon name={icon} size={19} color={selected ? colors.onPrimary : colors.title} /> : null}
       <Text variant="smallStrong" color={selected ? 'onPrimary' : 'title'} numberOfLines={1}>
@@ -55,5 +55,7 @@ const useStyles = makeStyles((c) => ({
     alignItems: 'center',
     gap: space.sm - 1,
   },
+  // Une icône a déjà du blanc autour d'elle : le bord se rapproche.
+  withIcon: { paddingStart: space.md },
   selected: { backgroundColor: c.primary },
 }));

@@ -306,3 +306,30 @@ it('en arabe, la page est vraiment retournée, et la Tunisie garde l’est à dr
   assert.ok((await middle(gafsa.first())) < (await middle(kerkennah.first())), 'Gafsa est à l’ouest de Kerkennah');
   await phone.close();
 });
+
+it('à l’ouverture, la porte reste sous le texte, sur un écran court comme avec un texte très grand', async () => {
+  for (const options of [
+    { width: 375, height: 553 },
+    { width: 390, height: 664, locale: 'ar' },
+    { width: 320, height: 568, textScale: 'larger' },
+    { width: 844, height: 390 },
+  ]) {
+    const phone = await device(browser, server.url, { ...options, onboarded: false });
+    await phone.open('/onboarding');
+    // L'image fait 780 points sur 1688, et l'arche de la porte commence à 617.
+    await phone.page
+      .waitForFunction(
+        () => {
+          const picture = document.querySelector('img[src*="opening"]')?.getBoundingClientRect();
+          const words = document.querySelector('h1')?.parentElement.getBoundingClientRect();
+          if (!picture || !words) return false;
+          const drawnWhole = Math.abs(picture.height / picture.width - 1688 / 780) < 0.01;
+          return drawnWhole && picture.top + (picture.height * 617) / 1688 >= words.bottom;
+        },
+        null,
+        { timeout: 5000 },
+      )
+      .catch(() => assert.fail(`la porte passe sous le texte : ${JSON.stringify(options)}`));
+    await phone.close();
+  }
+});

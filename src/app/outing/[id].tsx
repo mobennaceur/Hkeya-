@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import {
   Banner,
@@ -328,14 +328,19 @@ function Details({ outing, change }: DetailsProps) {
               </View>
             ))}
           </View>
-          <View style={styles.adds}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            style={styles.ideas}
+            contentContainerStyle={styles.ideasRow}
+          >
             {t.outing.packIdeas
               .filter((idea) => !outing.pack.some((item) => item.text === idea))
-              .slice(0, 5)
               .map((idea) => (
                 <Chip key={idea} icon="plus" title={idea} onPress={() => addThing(idea)} />
               ))}
-          </View>
+          </ScrollView>
           <AddField
             label={t.outing.packAdd}
             value={thing}
@@ -468,6 +473,9 @@ const useStyles = makeStyles((c) => ({
   when: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 40 },
   sunset: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   adds: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  // Les idées défilent sur une ligne, jusqu'aux bords de l'écran.
+  ideas: { marginHorizontal: -space.xl },
+  ideasRow: { gap: space.sm, paddingHorizontal: space.xl },
   person: {
     flexDirection: 'row',
     alignItems: 'center',

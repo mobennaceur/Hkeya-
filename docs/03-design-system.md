@@ -7,7 +7,7 @@ Le code fait foi : `src/design-system` contient les jetons, les composants, les 
 **La Tunisie par ses lieux et sa lumière.** Pas de dôme en filigrane, pas de jasmin, pas de drapeau. L'identité tient à quatre choses, et chacune sert à quelque chose dans l'application.
 
 - **L'image d'un lieu.** Chaque lieu a la sienne, dessinée en 3D pour HKEYA avec la même lumière rasante, les mêmes matières et la même palette. Elle dit où l'on va avant tout texte.
-- **Le nom calligraphié.** Posé dans le ciel de l'image, en arabe dans toutes les langues, comme une enseigne.
+- **Le nom calligraphié.** Posé dans le ciel de l'image, en arabe dans toutes les langues, comme une enseigne. Seulement sur une grande image : un bandeau n'a pas assez de ciel.
 - **La porte.** Le H du logo est une porte, un soleil terracotta dans l'ouverture.
 - **L'étoile et la croix.** Le motif des carreaux tunisiens, réduit à un trait. Il reste derrière la marque ou au bout d'une carte, jamais sous une phrase.
 
@@ -41,7 +41,7 @@ Les autres teintes sont des dérivés, assombris pour le texte ou éclaircis pou
 
 **Zain** pour l'interface : latin et arabe dessinés ensemble, donc de même gris, en trois graisses. **Aref Ruqaa** pour les noms de lieux calligraphiés, et rien d'autre.
 
-Douze styles, de `hero` (56) à `tab` (13). L'arabe reçoit 12 % d'interligne en plus pour ses voyelles et ses points. Le réglage « Taille du texte » s'ajoute à celui du téléphone, jusqu'à 1,3.
+Douze styles, de `hero` (56) à `tab` (13). L'arabe reçoit 12 % d'interligne en plus pour ses voyelles et ses points. Le réglage « Taille du texte » s'ajoute à celui du téléphone, jusqu'à 1,3. Sur iPhone, `lines.ts` donne à chaque texte un cadre assez grand pour ses accents : sans lui, iOS coupe le haut des titres.
 
 ## Formes, espaces, mouvement
 

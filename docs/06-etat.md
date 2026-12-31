@@ -24,14 +24,19 @@ Le 31 décembre 2026, sous Linux avec Node 22 :
 | Contrôle                                                                                                                                 | Résultat                                |
 | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
 | Types, règles de code, format                                                                                                            | Aucune erreur                           |
-| Tests unitaires et parcours d'écrans, avec les modules iOS puis Android                                                                  | 572 réussis sur 572, 286 par plateforme |
+| Tests unitaires et parcours d'écrans, avec les modules iOS puis Android                                                                  | 580 réussis sur 580, 290 par plateforme |
 | Attaques contre la base : lire, modifier ou effacer ce qui est à un autre, dépasser une limite                                           | 22 essais, 22 repoussés                 |
 | Contrat des données, joué sur l'adaptateur Supabase à travers un serveur local, puis sur la démonstration                                | 23 réussis sur 23, puis 25 sur 25       |
-| Tous les écrans et toutes les feuilles dans Chrome : trois langues, clair et nuit, de 320 à 820 points, texte très grand, audit axe-core | 14 inspections réussies sur 14          |
+| Tous les écrans et toutes les feuilles dans Chrome : trois langues, clair et nuit, de 320 à 820 points, texte très grand, audit axe-core | 15 inspections réussies sur 15          |
 | Parcours complets dans Chrome : première ouverture, carte, recherche, clavier, calendrier, position, langue                              | 7 réussis sur 7                         |
+| Parcours des téléphones simulés, rejoués dans Chrome                                                                                     | 2 réussis sur 2                         |
 | Moteur de Safari (WebKitGTK)                                                                                                             | 5 réussis sur 5                         |
 | Deux personnes sur un serveur local : le carnet suit la première, la seconde n'en voit rien                                              | 2 réussis sur 2                         |
 | Version installable : installation, sous-dossier, ouverture sans réseau, reprise, mise à jour, remplacement de la version 1              | 14 réussis sur 14                       |
+
+### Sur un iPhone simulé, avec le vrai Safari
+
+GitHub installe HKEYA sur un iPhone 17 Pro simulé, sous iOS 26, en suivant les étapes que la page affiche. Le 31 décembre 2026, sur deux machines : l'icône s'ajoute à l'écran d'accueil, HKEYA s'ouvre en plein écran, une sortie créée se retrouve à la réouverture, tout s'ouvre encore serveur arrêté, et « Calendrier » ouvre la fiche de l'événement avec ses deux rappels. Les mots cités dans les étapes sont ceux que l'iPhone affiche en français, en anglais et en arabe.
 
 ### Temps d'ouverture
 
@@ -51,10 +56,13 @@ La première ouverture télécharge 0,8 Mo. Les images suivent, 2,3 Mo, et serve
 - La note d'une sortie perdait des lettres quand on tapait vite.
 - Glisser la carte en partant d'un repère ouvrait ce repère.
 - Remplacer la version 1 sur un téléphone où elle était installée se bloquait.
+- Dans l'application iPhone native, le haut des titres était coupé : iOS pose trop haut un texte dont la ligne est plus courte que la police. Vu sur la capture d'un iPhone simulé.
+- Sur un petit écran, le texte d'ouverture passait sur la porte. À Sidi Bou Saïd, le nom calligraphié la recouvrait : l'image a été refaite avec du mur libre au-dessus.
+- « 13 h 45 » pouvait se couper en fin de ligne.
 
 ## Ce qui n'a pas pu l'être
 
-- **Aucun vrai téléphone.** Restent à constater : le clavier et la position sur un iPhone, l'ouverture du calendrier depuis la version installée, les retours tactiles, VoiceOver et TalkBack, la fluidité.
+- **Aucun vrai téléphone.** Restent à constater : le clavier, la position, les retours tactiles, VoiceOver et TalkBack, la fluidité.
 - **Aucun projet Supabase hébergé.** Les essais portent sur un serveur local compatible. L'envoi réel d'e-mails reste à essayer.
 - **L'arabe et le derja n'ont pas été relus** par une personne dont c'est la langue.
 - **Les textes des lieux** ont des sources pour leurs dates et leurs chiffres. Les appréciations (durée, difficulté, enfants) n'ont pas été confirmées sur place.

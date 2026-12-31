@@ -12,14 +12,14 @@ name: Découvrir
 - waitForAnimationToEnd
 - takeScreenshot: 01-ouverture
 - tapOn: 'Trouver une sortie'
-- extendedWaitUntil: { visible: 'Tu pars d’où ?', timeout: 20000 }
+- extendedWaitUntil: { visible: 'Tu pars d’où.*', timeout: 20000 }
 - takeScreenshot: 02-depart
 - tapOn: 'Continuer'
 - extendedWaitUntil: { visible: 'Désert', timeout: 20000 }
 - tapOn: 'Désert'
 - takeScreenshot: 03-envies
 - tapOn: 'Voir mes idées'
-- extendedWaitUntil: { visible: 'Où on va ?', timeout: 30000 }
+- extendedWaitUntil: { visible: 'Où on va.*', timeout: 30000 }
 - waitForAnimationToEnd
 - takeScreenshot: 04-accueil
 - tapOn: 'Carte'

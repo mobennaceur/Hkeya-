@@ -56,7 +56,7 @@ export function InstallButton() {
   if (!install) return null;
   return (
     <InstallSheet install={install}>
-      {(start) => <Button wide kind="plain" icon="addHome" title={t.install.title} onPress={start} />}
+      {(start) => <Button wide kind="glass" icon="addHome" title={t.install.title} onPress={start} />}
     </InstallSheet>
   );
 }

@@ -1,10 +1,11 @@
 import { type ComponentProps } from 'react';
-import { Platform, Text as RNText, type TextStyle } from 'react-native';
+import { PixelRatio, Platform, StyleSheet, Text as RNText, type TextStyle } from 'react-native';
 
 import { usePreferences } from '@/features/preferences/store';
 import { CONTENT_TAGS, languageProps, scriptOf, useI18n } from '@/i18n';
 import { typeset } from '@/lib/typeset';
 
+import { iphoneFrame } from '../lines';
 import { useColors } from '../theme';
 import { ARABIC_LEADING, type Colors, TEXT_SCALES, type as typeScale, type TypeName } from '../tokens';
 
@@ -53,6 +54,8 @@ export function Text({
   const flip = ownDirection && textIsRTL !== isRTL;
   const textAlign = align === 'center' ? 'center' : flip ? (align === 'start' ? 'end' : 'start') : align;
   const lang = content ? CONTENT_TAGS[written] : tag;
+  const fontSize = base.fontSize * scale;
+  const lineHeight = Math.round(base.lineHeight * scale * leading);
 
   return (
     <RNText
@@ -62,13 +65,14 @@ export function Text({
       style={[
         {
           fontFamily: base.fontFamily,
-          fontSize: base.fontSize * scale,
-          lineHeight: Math.round(base.lineHeight * scale * leading),
+          fontSize,
+          lineHeight,
           color: colors[color],
           textAlign: Platform.OS === 'web' ? physical(textAlign, isRTL) : textAlign,
           writingDirection: textIsRTL ? 'rtl' : 'ltr',
         },
         style,
+        Platform.OS === 'ios' && framed(style, fontSize, lineHeight, rest.maxFontSizeMultiplier ?? 1.6),
       ]}
     >
       {typeof children === 'string' ? typeset(children) : children}
@@ -79,3 +83,18 @@ export function Text({
 /** Dans un navigateur, « start » se résoudrait selon le texte et non selon la page : on tranche ici. */
 const physical = (align: 'start' | 'center' | 'end', isRTL: boolean) =>
   align === 'center' ? 'center' : (align === 'start') === isRTL ? 'right' : 'left';
+
+/** Les marges demandées par l'écran, plus celles du cadre. Le cadre suit la taille du texte choisie dans le téléphone. */
+function framed(style: TextProps['style'], fontSize: number, lineHeight: number, ceiling: number): TextStyle {
+  const zoom = Math.min(PixelRatio.getFontScale(), ceiling);
+  const frame = iphoneFrame(fontSize * zoom, lineHeight * zoom);
+  const own: TextStyle = StyleSheet.flatten(style) ?? {};
+  const side = (kind: 'margin' | 'padding', edge: 'Top' | 'Bottom') =>
+    Number(own[`${kind}${edge}`] ?? own[`${kind}Vertical`] ?? own[kind] ?? 0) + frame[`${kind}${edge}`];
+  return {
+    paddingTop: side('padding', 'Top'),
+    paddingBottom: side('padding', 'Bottom'),
+    marginTop: side('margin', 'Top'),
+    marginBottom: side('margin', 'Bottom'),
+  };
+}

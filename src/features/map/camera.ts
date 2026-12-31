@@ -10,6 +10,9 @@ const KX = Math.cos((34 * Math.PI) / 180) * SCALE;
 
 export const REGION_PATHS = shape.regions as Readonly<Record<RegionCode, string>>;
 export const BEYOND = shape.neighbours;
+/** Au-delà du dessin, pour un écran large ou très haut : les côtes de Tripoli à Port-Saïd, et d'Alger à Dakhla. */
+export const FARTHER =
+  'M579 556L741 612L891 754L1146 866L1228 647L1481 570L1611 652L2189 755L2423 748H6000V3000H-2400L-2281 1637L-1986 1138L-1662 847L-1467 473L-1302 215L-1014 273L-790 220L-600 129L-428 96L-218 112V989H579Z';
 
 export interface XY {
   readonly x: number;

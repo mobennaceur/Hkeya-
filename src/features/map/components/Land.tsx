@@ -4,7 +4,7 @@ import { Path } from 'react-native-svg';
 import { useColors } from '@/design-system/theme';
 import { type RegionCode, REGIONS } from '@/lib/domain';
 
-import { BEYOND, REGION_PATHS } from '../camera';
+import { BEYOND, FARTHER, REGION_PATHS } from '../camera';
 
 interface LandProps {
   /** Gouvernorats mis en avant. */
@@ -20,7 +20,12 @@ export const Land = memo(function Land({ picked, pickedColor, onPress, lone }: L
   const colors = useColors();
   return (
     <>
-      {lone ? null : <Path d={BEYOND} fill={colors.landBeyond} />}
+      {lone ? null : (
+        <>
+          <Path d={FARTHER} fill={colors.landBeyond} />
+          <Path d={BEYOND} fill={colors.landBeyond} />
+        </>
+      )}
       {REGIONS.map((code) => (
         <Path
           key={code}

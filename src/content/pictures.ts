@@ -16,10 +16,10 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
   'sidi-bou-said': {
     large: require('@/assets/places/sidi-bou-said.webp'),
     small: require('@/assets/places/small/sidi-bou-said.webp'),
-    sky: '#DBD7D1',
+    sky: '#E1DCD5',
     ink: 'deep',
     width: 4.27,
-    open: false,
+    open: true,
   },
   'medina-de-tunis': {
     large: require('@/assets/places/medina-de-tunis.webp'),

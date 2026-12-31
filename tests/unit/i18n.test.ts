@@ -208,3 +208,11 @@ it('une ponctuation double ne passe jamais seule à la ligne', () => {
   );
   expect(typeset('ما هي؟')).toBe('ما هي؟');
 });
+
+it('un nombre garde son unité, et une heure reste entière', () => {
+  expect(typeset('4 h sur place, jusqu’à 13 h 45')).toBe('4\u00a0h sur place, jusqu’à 13\u00a0h\u00a045');
+  expect(typeset('45 min de route, environ 23 km')).toBe('45\u00a0min de route, environ 23\u00a0km');
+  expect(typeset('1 س 30 د هناك، نحو 23 كم')).toBe('1\u00a0س\u00a030\u00a0د هناك، نحو 23\u00a0كم');
+  // Un mot qui commence comme une unité n'en est pas une.
+  expect(typeset('2 hôtes, 3 minarets, 3 ساعات')).toBe('2 hôtes, 3 minarets, 3 ساعات');
+});

@@ -10,7 +10,7 @@ name: Organiser
 - tapOn: 'Trouver une sortie'
 - tapOn: 'Continuer'
 - tapOn: 'Voir mes idées'
-- extendedWaitUntil: { visible: 'Où on va ?', timeout: 30000 }
+- extendedWaitUntil: { visible: 'Où on va.*', timeout: 30000 }
 - scrollUntilVisible: { element: 'Propose-moi une journée', direction: DOWN }
 - tapOn: 'Propose-moi une journée'
 - extendedWaitUntil: { visible: 'Créer la sortie', timeout: 20000 }
@@ -26,8 +26,9 @@ name: Organiser
 - tapOn: 'Café'
 - takeScreenshot: 14-pause
 - tapOn: 'Ajouter'
-- scrollUntilVisible: { element: 'Note', direction: DOWN }
-- tapOn: 'Note'
+# L'exemple grisé, et pas l'étiquette « Note » : c'est le champ qu'il faut toucher.
+- scrollUntilVisible: { element: 'Un numéro, une adresse.*', direction: DOWN }
+- tapOn: 'Un numéro, une adresse.*'
 - inputText: 'Code 4512'
 - waitForAnimationToEnd
 - takeScreenshot: 15-note

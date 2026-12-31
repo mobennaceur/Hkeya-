@@ -96,7 +96,7 @@ export default function NewOutingScreen() {
       <View style={styles.stack}>
         {place ? (
           <View style={styles.gutter}>
-            <Picture band place={place} sign={{ size: 52, room: 200 }} style={styles.image}>
+            <Picture band place={place} style={styles.image}>
               <Button
                 compact
                 kind="glass"

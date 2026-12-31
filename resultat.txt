@@ -1,0 +1,9 @@
+Installation.swift:114: error: -[InstallationTests.Installation testInstaller] : Failed to launch com.apple.mobilesafari: Timed out attempting to launch app.
+Test Case '-[InstallationTests.Installation testInstaller]' failed (45.965 seconds).
+Installation.swift:327: error: -[InstallationTests.Installation testSansReseau] : XCTAssertTrue failed - pas d'icône HKEYA
+Installation.swift:67: error: -[InstallationTests.Installation testSansReseau] : Failed to resolve query: Application com.apple.webapp is not running
+Test Case '-[InstallationTests.Installation testSansReseau]' failed (69.210 seconds).
+HKEYA mots affichés : Partager, Sur l’écran d’accueil, Ajouter
+Test Case '-[InstallationTests.Installation testMots]' passed (141.737 seconds).
+HKEYA mots affichés : مشاركة, إضافة إلى الصفحة الرئيسية, إضافة
+Test Case '-[InstallationTests.Installation testMots]' passed (96.700 seconds).

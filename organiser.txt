@@ -1,0 +1,37 @@
+Running on test
+ > Flow Organiser
+Launch app "app.hkeya.mobile" with clear state... COMPLETED
+Assert that "Français" is visible... COMPLETED
+Tap on "Français"... COMPLETED
+Tap on "Trouver une sortie"... COMPLETED
+Tap on "Continuer"... COMPLETED
+Tap on "Voir mes idées"... COMPLETED
+Assert that "Où on va.*" is visible... COMPLETED
+Scrolling DOWN until "Propose-moi une journée" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on "Propose-moi une journée"... COMPLETED
+Assert that "Créer la sortie" is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 12-idee... COMPLETED
+Tap on "Créer la sortie"... COMPLETED
+Assert that "Départ de Tunis" is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 13-sortie... COMPLETED
+Scrolling DOWN until "Ajouter une pause" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on "Ajouter une pause"... COMPLETED
+Assert that "Café" is visible... COMPLETED
+Tap on "Café"... COMPLETED
+Take screenshot 14-pause... COMPLETED
+Tap on "Ajouter"... COMPLETED
+Scrolling DOWN until id: note is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on id: note... COMPLETED
+Input text Code 4512... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 15-note... COMPLETED
+Stop app.hkeya.mobile... COMPLETED
+Launch app "app.hkeya.mobile"... COMPLETED
+Assert that "Ta prochaine sortie.*" is visible... COMPLETED
+Take screenshot 16-prochaine-sortie... COMPLETED
+Tap on "Ta prochaine sortie.*"... COMPLETED
+Assert that "Départ de Tunis" is visible... COMPLETED
+Scrolling DOWN until "Code 4512" is visible with speed 40, visibility percentage 100%, timeout 40000 ms, with centering disabled... COMPLETED
+Take screenshot 17-retrouvee... COMPLETED

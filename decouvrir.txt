@@ -1,0 +1,51 @@
+Running on test
+ > Flow Découvrir
+Launch app "app.hkeya.mobile" with clear state... COMPLETED
+Assert that "Français" is visible... COMPLETED
+Tap on "Français"... COMPLETED
+Assert that "Trouver une sortie" is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 01-ouverture... COMPLETED
+Tap on "Trouver une sortie"... COMPLETED
+Assert that "Tu pars d’où.*" is visible... COMPLETED
+Take screenshot 02-depart... COMPLETED
+Tap on "Continuer"... COMPLETED
+Assert that "Désert" is visible... COMPLETED
+Tap on "Désert"... COMPLETED
+Take screenshot 03-envies... COMPLETED
+Tap on "Voir mes idées"... COMPLETED
+Assert that "Où on va.*" is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 04-accueil... COMPLETED
+Tap on "Carte"... COMPLETED
+Assert that "Liste" is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 05-carte... COMPLETED
+Tap on "Liste"... COMPLETED
+Tap on "Chercher un lieu"... COMPLETED
+Input text djerba... COMPLETED
+Press Enter key... COMPLETED
+Assert that "Djerba.*de route.*" is visible... COMPLETED
+Take screenshot 06-recherche... COMPLETED
+Tap on "Djerba.*de route.*"... COMPLETED
+Assert that "Organiser la sortie" is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 07-lieu... COMPLETED
+Tap on "Garder, Djerba"... COMPLETED
+Tap on "Retour"... COMPLETED
+Tap on "Carnet"... COMPLETED
+Assert that "Gardés 1" is visible... COMPLETED
+Take screenshot 08-carnet... COMPLETED
+Tap on "Réglages"... COMPLETED
+Assert that "Langue de l’application.*" is visible... COMPLETED
+Tap on "Langue de l’application.*"... COMPLETED
+Tap on "عربي"... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 09-reglages-ar... COMPLETED
+Tap on "رجوع"... COMPLETED
+Tap on "اكتشف"... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 10-accueil-ar... COMPLETED
+Tap on "الخريطة"... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 11-carte-ar... COMPLETED

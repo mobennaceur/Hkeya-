@@ -24,7 +24,7 @@ Le 31 décembre 2026, sous Linux avec Node 22 :
 | Contrôle                                                                                                                                 | Résultat                                |
 | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
 | Types, règles de code, format                                                                                                            | Aucune erreur                           |
-| Tests unitaires et parcours d'écrans, avec les modules iOS puis Android                                                                  | 608 réussis sur 608, 304 par plateforme |
+| Tests unitaires et parcours d'écrans, avec les modules iOS puis Android                                                                  | 614 réussis sur 614, 307 par plateforme |
 | Attaques contre la base : lire, modifier ou effacer ce qui est à un autre, dépasser une limite                                           | 22 essais, 22 repoussés                 |
 | Contrat des données, joué sur l'adaptateur Supabase à travers un serveur local, puis sur la démonstration                                | 23 réussis sur 23, puis 25 sur 25       |
 | Tous les écrans et toutes les feuilles dans Chrome : trois langues, clair et nuit, de 320 à 820 points, texte très grand, audit axe-core | 15 inspections réussies sur 15          |
@@ -36,7 +36,7 @@ Le 31 décembre 2026, sous Linux avec Node 22 :
 
 ### Sur un iPhone simulé, avec le vrai Safari
 
-GitHub installe HKEYA sur un iPhone 17 Pro simulé, sous iOS 26, en suivant les étapes que la page affiche. Le 31 décembre 2026, sur deux machines : l'icône s'ajoute à l'écran d'accueil, HKEYA s'ouvre en plein écran, une sortie créée se retrouve à la réouverture, tout s'ouvre encore serveur arrêté, et « Calendrier » ouvre la fiche de l'événement avec ses deux rappels. Les mots cités dans les étapes sont ceux que l'iPhone affiche en français, en anglais et en arabe.
+GitHub installe HKEYA sur un iPhone 17 Pro simulé, sous iOS 26, en suivant les étapes que la page affiche. Le 31 décembre 2026, sur deux machines : l'icône s'ajoute à l'écran d'accueil, HKEYA s'ouvre en plein écran, une sortie créée se retrouve à la réouverture, tout s'ouvre encore serveur arrêté, et « Calendrier » ouvre la fiche de l'événement avec ses deux rappels. Clavier ouvert, le champ où l'on écrit reste visible, et la page reprend sa place ensuite. Les mots cités dans les étapes sont ceux que l'iPhone affiche en français, en anglais et en arabe.
 
 ### Temps d'ouverture
 
@@ -47,7 +47,9 @@ Mesurés dans Chrome sur la version en ligne, entre l'appui et le titre de l'acc
 | Ordinateur                                     | 0,7 s              | 0,3 s     |
 | Processeur ralenti 4 fois, 4G lente (1,6 Mb/s) | 6 s                | 0,9 s     |
 
-La première ouverture télécharge 0,8 Mo. Les images suivent, 2,3 Mo, et servent ensuite sans réseau. Ces chiffres ne remplacent pas une mesure sur un vrai téléphone.
+La première ouverture télécharge 0,8 Mo. Les images suivent, 2,3 Mo, et servent ensuite sans réseau.
+
+L'application Android native, elle, met entre 1,8 et 3,4 s à s'ouvrir sur un téléphone simulé, 2,3 s en médiane : 70 ouvertures à froid, données effacées à chaque fois. Aucun de ces chiffres ne remplace une mesure sur un vrai téléphone.
 
 ### Défauts trouvés par ces essais, et corrigés
 
@@ -58,6 +60,7 @@ La première ouverture télécharge 0,8 Mo. Les images suivent, 2,3 Mo, et serve
 - Remplacer la version 1 sur un téléphone où elle était installée se bloquait.
 - En arabe et en derja, les deux points d'un « ي » final disparaissaient sous les boutons, les onglets et les noms de lieux. Une inspection compare désormais l'encre de chaque texte à son cadre, sur tous les écrans.
 - Dans les applications natives, un titre perdait ce qui sort de sa ligne : le haut des lettres sur iPhone, les points et les hamzas des titres arabes sur Android. Vu sur les captures des deux téléphones simulés.
+- Dans l'application iPhone native, le clavier cachait la note qu'on écrivait. La page descend maintenant jusqu'au champ.
 - Un réglage illisible gardé par le téléphone fermait l'application à chaque ouverture. Il laisse maintenant la place au réglage d'origine.
 - Sur un petit écran, le texte d'ouverture passait sur la porte. À Sidi Bou Saïd, le nom calligraphié la recouvrait : l'image a été refaite avec du mur libre au-dessus.
 - « 13 h 45 » pouvait se couper en fin de ligne.

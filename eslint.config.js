@@ -97,7 +97,11 @@ module.exports = defineConfig([
     },
   },
   {
-    files: ['src/design-system/components/{Text,TextField,SearchField,Sign}.tsx'],
+    // `keyboard.ts` demande à React Native quel champ est actif.
+    files: [
+      'src/design-system/components/{Text,TextField,SearchField,Sign}.tsx',
+      'src/design-system/components/keyboard.ts',
+    ],
     rules: { 'no-restricted-imports': 'off' },
   },
 ]);

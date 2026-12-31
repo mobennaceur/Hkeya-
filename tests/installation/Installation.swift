@@ -231,6 +231,33 @@ final class Installation: XCTestCase {
     say("calendrier : premier plan \(front?.label ?? "inconnu"), boutons \(front.map { $0.buttons.allElementsBoundByIndex.prefix(12).map(\.label).joined(separator: ", ") } ?? "")")
   }
 
+  /// Écrit la note d'une sortie avec le clavier du téléphone : le champ reste visible au-dessus de lui, puis la page reprend sa place.
+  func typeNote() {
+    let field = web.webViews.textViews.firstMatch
+    let back = button(web, "Retour")
+    let before = place(back)?.minY ?? -1
+    for _ in 0..<8 where !(place(field).map { $0.maxY < web.frame.height * 0.86 } ?? false) { web.swipeUp(velocity: .slow) }
+    rest(1)
+    shot("note")
+    XCTAssertTrue(tap(web, field), "pas de champ pour la note : \(texts(web))")
+    let keyboard = web.keyboards.firstMatch
+    XCTAssertTrue(keyboard.waitForExistence(timeout: 20), "le clavier ne vient pas")
+    rest(1)
+    shot("note-clavier")
+    field.typeText("Code 4512")
+    rest(2)
+    shot("note-ecrite")
+    let (spot, floor) = (field.frame, keyboard.frame.minY)
+    say("note : champ de \(Int(spot.minY)) à \(Int(spot.maxY)), clavier à \(Int(floor)), retour à \(Int(place(back)?.minY ?? -1))")
+    XCTAssertTrue(spot.minY > 40 && spot.minY + 40 < floor, "le clavier cache la note")
+    // Toucher la page à côté du champ referme le clavier.
+    web.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: spot.midX, dy: max(spot.minY - 24, 90))).tap()
+    rest(2)
+    shot("note-fermee")
+    say("clavier \(keyboard.exists ? "encore là" : "refermé"), retour de \(Int(before)) à \(Int(place(back)?.minY ?? -1))")
+    XCTAssertEqual(place(back)?.minY ?? -1, before, accuracy: 3, "la page ne reprend pas sa place")
+  }
+
   // MARK: Essais
 
   /// Du lien à l'icône, puis une sortie organisée dans la version installée.
@@ -260,6 +287,7 @@ final class Installation: XCTestCase {
     XCTAssertTrue(web.webViews.staticTexts["Départ de Tunis"].firstMatch.waitForExistence(timeout: 30), "la sortie ne s'ouvre pas")
     rest(2)
     shot("sortie")
+    typeNote()
 
     // Fermée puis rouverte, elle retrouve la sortie. Ses réglages disent quand elle s'ouvrira sans réseau.
     var ready = false
@@ -267,7 +295,10 @@ final class Installation: XCTestCase {
       close()
       XCTAssertTrue(openIcon(), "l'icône ne rouvre pas HKEYA")
       XCTAssertTrue(next.waitForExistence(timeout: 60), "elle ne retrouve pas la sortie : \(texts(web))")
-      if opening == 2 { shot("retrouvee") }
+      if opening == 2 {
+        rest(2)
+        shot("retrouvee")
+      }
       XCTAssertTrue(tap(web, tab("Carnet"), 60), "pas de carnet : \(texts(web))")
       XCTAssertTrue(tap(web, button(web, "Réglages"), 30), "pas de réglages")
       ready = web.webViews.staticTexts["Prête"].firstMatch.waitForExistence(timeout: 40)

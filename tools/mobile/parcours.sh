@@ -9,7 +9,8 @@ command -v maestro > /dev/null || curl -fsSL https://get.maestro.mobile.dev | ba
 failed=0
 cd "$OUT"
 for flow in decouvrir organiser; do
-  # Une machine chargée met parfois trop de temps à répondre : un second essai, pas davantage.
+  # Un second essai, pas davantage. Maestro rouvre l'application aussitôt ses données effacées, et Android tue parfois le nouveau
+  # processus en finissant de fermer l'ancien : l'écran reste sur le logo, sans application derrière. Vu 3 fois sur 39.
   for try in 1 2; do
     maestro ${2:+--device "$2"} test --debug-output "$OUT/$flow" --flatten-debug-output "$HERE/tests/mobile/$flow.yaml" 2>&1 | tee "$flow.txt" | tail -60
     [ "${PIPESTATUS[0]}" = 0 ] && { echo "$flow : réussi à l'essai $try" | tee -a resultat.txt; break; }

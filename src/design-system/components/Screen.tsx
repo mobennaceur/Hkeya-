@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { BottomTabBarHeightContext } from 'expo-router/js-tabs';
-import { type ComponentProps, type ReactNode, type Ref, use } from 'react';
-import { KeyboardAvoidingView, ScrollView, type ScrollViewInstance, View } from 'react-native';
+import { type ComponentProps, type ReactNode, use } from 'react';
+import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useI18n } from '@/i18n';
@@ -10,7 +10,7 @@ import { makeStyles } from '../theme';
 import { MAX_WIDTH, space, TAB_BAR } from '../tokens';
 
 import { IconButton } from './IconButton';
-import { dismissOnDrag } from './keyboard';
+import { dismissOnDrag, useFieldInView } from './keyboard';
 import { Text } from './Text';
 
 /** Retour, avec l'accueil en secours quand l'écran a été ouvert par un lien. */
@@ -56,7 +56,6 @@ interface ScreenProps {
   children: ReactNode;
   /** Barre d'action posée en bas, toujours visible. */
   footer?: ReactNode;
-  scrollRef?: Ref<ScrollViewInstance>;
   /** Écran sans marge latérale : le contenu gère ses bords. */
   bleed?: boolean;
   /** Une image monte jusqu'en haut du téléphone, sous l'heure et la batterie. */
@@ -67,19 +66,11 @@ interface ScreenProps {
 }
 
 /** Cadre commun à tous les écrans : zones sûres, largeur de lecture, clavier. */
-export function Screen({
-  header,
-  children,
-  footer,
-  scrollRef,
-  bleed,
-  under,
-  scroll = true,
-  refreshControl,
-}: ScreenProps) {
+export function Screen({ header, children, footer, bleed, under, scroll = true, refreshControl }: ScreenProps) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const tabs = useTabSpace();
+  const { page, onContentSizeChange } = useFieldInView();
   const padBottom = (footer ? 0 : tabs || insets.bottom) + space.xxl;
   const body = <View style={[styles.column, !bleed && styles.gutter, !scroll && styles.fill]}>{children}</View>;
   return (
@@ -87,7 +78,8 @@ export function Screen({
       {header ? <View style={styles.column}>{header}</View> : null}
       {scroll ? (
         <ScrollView
-          ref={scrollRef}
+          ref={page}
+          onContentSizeChange={onContentSizeChange}
           style={styles.fill}
           contentContainerStyle={{ paddingBottom: padBottom, flexGrow: 1 }}
           keyboardShouldPersistTaps="handled"

@@ -1,0 +1,107 @@
+pid 18373
+  * Task{79ed89 #46 type=standard A=10192:app.hkeya.mobile U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    topResumedActivity=ActivityRecord{fa02090 u0 app.hkeya.mobile/.MainActivity t46}
+    * Hist  #0: ActivityRecord{fa02090 u0 app.hkeya.mobile/.MainActivity t46}
+      packageName=app.hkeya.mobile processName=app.hkeya.mobile
+      app=ProcessRecord{9762114 18373:app.hkeya.mobile/u0a192}
+      Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=app.hkeya.mobile cmp=app.hkeya.mobile/.MainActivity }
+      rootOfTask=true task=Task{79ed89 #46 type=standard A=10192:app.hkeya.mobile}
+      taskAffinity=10192:app.hkeya.mobile
+      mActivityComponent=app.hkeya.mobile/.MainActivity
+      baseDir=/data/app/~~r5Ji53mBfIJ_nghzUmeYRA==/app.hkeya.mobile-_vmz5zfuYCfiY5RhNCwNNQ==/base.apk
+      dataDir=/data/user/0/app.hkeya.mobile
+      state=RESUMED delayedResume=false finishing=false
+      windows=[Window{617d269 u0 app.hkeya.mobile/app.hkeya.mobile.MainActivity}, Window{a8ad945 u0 Splash Screen app.hkeya.mobile}]
+        state=STOPPED delayedResume=false finishing=false
+    Resumed: ActivityRecord{fa02090 u0 app.hkeya.mobile/.MainActivity t46}
+  ResumedActivity: ActivityRecord{fa02090 u0 app.hkeya.mobile/.MainActivity t46}
+  topDisplayFocusedRootTask=Task{79ed89 #46 type=standard A=10192:app.hkeya.mobile}
+  deepestLastOrientationSource=ActivityRecord{fa02090 u0 app.hkeya.mobile/.MainActivity t46}
+  mCurrentFocus=Window{617d269 u0 app.hkeya.mobile/app.hkeya.mobile.MainActivity}
+  mFocusedApp=ActivityRecord{fa02090 u0 app.hkeya.mobile/.MainActivity t46}
+  mObscuringWindow=Window{617d269 u0 app.hkeya.mobile/app.hkeya.mobile.MainActivity}
+      mPreferredTopFocusableRootTask=Task{79ed89 #46 type=standard A=10192:app.hkeya.mobile}
+      mLastFocusedRootTask=Task{79ed89 #46 type=standard A=10192:app.hkeya.mobile}
+      * Task{79ed89 #46 type=standard A=10192:app.hkeya.mobile U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+        * ActivityRecord{fa02090 u0 app.hkeya.mobile/.MainActivity t46}
+    mFocusedWindow=Window{617d269 u0 app.hkeya.mobile/app.hkeya.mobile.MainActivity}
+    mTopFullscreenOpaqueWindowState=Window{a8ad945 u0 Splash Screen app.hkeya.mobile}
+    mSystemBarColorApps={ActivityRecord{fa02090 u0 app.hkeya.mobile/.MainActivity t46}}
+    mNavBarColorWindowCandidate=Window{617d269 u0 app.hkeya.mobile/app.hkeya.mobile.MainActivity}
+    mNavBarBackgroundWindow=Window{617d269 u0 app.hkeya.mobile/app.hkeya.mobile.MainActivity}
+      mDrawState=HAS_DRAWN       mLastHidden=false
+    mForceSeamlesslyRotate=true seamlesslyRotate: pending=null    isOnScreen=true
+      mDrawState=HAS_DRAWN       mLastHidden=false
+    mForceSeamlesslyRotate=true seamlesslyRotate: pending=null    isOnScreen=true
+      mDrawState=NO_SURFACE       mLastHidden=false
+    mForceSeamlesslyRotate=false seamlesslyRotate: pending=null    isOnScreen=false
+      mDrawState=NO_SURFACE       mLastHidden=false
+    mForceSeamlesslyRotate=false seamlesslyRotate: pending=null    isOnScreen=false
+      mDrawState=HAS_DRAWN       mLastHidden=false
+    mForceSeamlesslyRotate=false seamlesslyRotate: pending=null    isOnScreen=true
+      mDrawState=NO_SURFACE       mLastHidden=false
+    mForceSeamlesslyRotate=false seamlesslyRotate: pending=null    isOnScreen=false
+      mDrawState=HAS_DRAWN       mLastHidden=false
+    mForceSeamlesslyRotate=false seamlesslyRotate: pending=null    isOnScreen=true
+      mDrawState=NO_SURFACE       mLastHidden=false
+    mForceSeamlesslyRotate=false seamlesslyRotate: pending=null    isOnScreen=false
+      mDrawState=NO_SURFACE       mLastHidden=false
+    mForceSeamlesslyRotate=false seamlesslyRotate: pending=null    isOnScreen=false
+  Window #9 Window{617d269 u0 app.hkeya.mobile/app.hkeya.mobile.MainActivity}:
+    mOwnerUid=10192 showForAllUsers=false package=app.hkeya.mobile appop=NONE
+    mBaseLayer=21000 mSubLayer=0    mToken=ActivityRecord{fa02090 u0 app.hkeya.mobile/.MainActivity t46}
+    mActivityRecord=ActivityRecord{fa02090 u0 app.hkeya.mobile/.MainActivity t46}
+    WindowStateAnimator{edef970 app.hkeya.mobile/app.hkeya.mobile.MainActivity}:
+      mSurface=Surface(name=app.hkeya.mobile/app.hkeya.mobile.MainActivity)/@0x19084e9
+      mDrawState=HAS_DRAWN       mLastHidden=false
+    mForceSeamlesslyRotate=false seamlesslyRotate: pending=null    isOnScreen=true
+      mDrawState=NO_SURFACE       mLastHidden=true
+    mForceSeamlesslyRotate=false seamlesslyRotate: pending=null    isOnScreen=false
+      mDrawState=NO_SURFACE       mLastHidden=true
+    isOnScreen=false
+      mDrawState=HAS_DRAWN       mLastHidden=true
+    isOnScreen=false
+  imeLayeringTarget in display# 0 Window{617d269 u0 app.hkeya.mobile/app.hkeya.mobile.MainActivity}
+  imeInputTarget in display# 0 Window{617d269 u0 app.hkeya.mobile/app.hkeya.mobile.MainActivity}
+  imeControlTarget in display# 0 Window{617d269 u0 app.hkeya.mobile/app.hkeya.mobile.MainActivity}
+Threads: 42 total,   2 running,  40 sleeping,   0 stopped,   0 zombie
+  Mem:  4016524K total,  3319768K used,   696756K free,    76244K buffers
+ Swap:  3012388K total,   131328K used,  2881060K free,  1903992K cached
+200%cpu  22%user   7%nice 137%sys   4%idle   4%iow   0%irq   4%sirq  30%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+18390 u0_a192      10 -10  21G 198M 109M R 59.2   5.0   0:00.19 RenderThread    app.hkeya.mobile
+18490 u0_a192      30  10  21G 198M 109M R  0.0   5.0   0:00.00 FrescoDecodeExe app.hkeya.mobile
+18487 u0_a192      30  10  21G 198M 109M S  0.0   5.0   0:00.00 FrescoIoBoundEx app.hkeya.mobile
+18486 u0_a192      30  10  21G 198M 109M S  0.0   5.0   0:00.00 FrescoLightWeig app.hkeya.mobile
+18485 u0_a192      20   0  21G 198M 109M S  0.0   5.0   0:00.00 binder:18373_5  app.hkeya.mobile
+18477 u0_a192      20   0  21G 198M 109M S  0.0   5.0   0:00.00 binder:18373_2  app.hkeya.mobile
+18474 u0_a192      18  -2  21G 198M 109M S  0.0   5.0   0:00.00 hwuiTask0       app.hkeya.mobile
+18475 u0_a192      18  -2  21G 198M 109M S  0.0   5.0   0:00.00 hwuiTask1       app.hkeya.mobile
+18473 u0_a192      20   0  21G 198M 109M S  0.0   5.0   0:00.00 SurfaceSyncGrou app.hkeya.mobile
+18469 u0_a192      16  -4  21G 198M 109M S  0.0   5.0   0:00.00 mqt_v_js        app.hkeya.mobile
+18460 u0_a192      30  10  21G 198M 109M S  0.0   5.0   0:00.00 AsyncTask #1    app.hkeya.mobile
+18454 u0_a192      20   0  21G 198M 109M S  0.0   5.0   0:00.00 DefaultDispatch app.hkeya.mobile
+18453 u0_a192      20   0  21G 198M 109M S  0.0   5.0   0:00.00 DefaultDispatch app.hkeya.mobile
+18451 u0_a192      20   0  21G 198M 109M S  0.0   5.0   0:00.00 ConnectivityThr app.hkeya.mobile
+18438 u0_a192      20   0  21G 198M 109M S  0.0   5.0   0:00.00 hades           app.hkeya.mobile
+18440 u0_a192      29   9  21G 198M 109M S  0.0   5.0   0:00.00 GoogleApiHandle app.hkeya.mobile
+18439 u0_a192      18  -2  21G 198M 109M S  0.0   5.0   0:00.00 queued-work-loo app.hkeya.mobile
+18436 u0_a192      20   0  21G 198M 109M S  0.0   5.0   0:00.00 kolibri-cleaner app.hkeya.mobile
+18420 u0_a192      20   0  21G 198M 109M S  0.0   5.0   0:00.00 DefaultDispatch app.hkeya.mobile
+18422 u0_a192      20   0  21G 198M 109M S  0.0   5.0   0:00.00 DefaultDispatch app.hkeya.mobile
+18416 u0_a192      20   0  21G 198M 109M S  0.0   5.0   0:00.00 ncFunctionQueue app.hkeya.mobile
+18415 u0_a192      20   0  21G 198M 109M S  0.0   5.0   0:00.00 Expo JNI deallo app.hkeya.mobile
+18412 u0_a192      20   0  21G 198M 109M S  0.0   5.0   0:00.00 hades           app.hkeya.mobile
+18411 u0_a192      16  -4  21G 198M 109M S  0.0   5.0   0:00.00 mqt_v_native    app.hkeya.mobile
+18410 u0_a192      16  -4  21G 198M 109M S  0.0   5.0   0:00.12 mqt_v_js        app.hkeya.mobile
+18409 u0_a192      20   0  21G 198M 109M S  0.0   5.0   0:00.02 pool-2-thread-1 app.hkeya.mobile
+18406 u0_a192      20   0  21G 198M 109M S  0.0   5.0   0:00.00 HybridData Dest app.hkeya.mobile
+18387 u0_a192      20   0  21G 198M 109M S  0.0   5.0   0:00.00 binder:18373_4  app.hkeya.mobile
+18389 u0_a192      29   9  21G 198M 109M S  0.0   5.0   0:00.00 Profile Saver   app.hkeya.mobile
+18386 u0_a192      20   0  21G 198M 109M S  0.0   5.0   0:00.00 binder:18373_3  app.hkeya.mobile
+18380 u0_a192      24   4  21G 198M 109M S  0.0   5.0   0:00.00 HeapTaskDaemon  app.hkeya.mobile
+18385 u0_a192      20   0  21G 198M 109M S  0.0   5.0   0:00.00 binder:18373_2  app.hkeya.mobile
+18384 u0_a192      20   0  21G 198M 109M S  0.0   5.0   0:00.00 binder:18373_1  app.hkeya.mobile
+18383 u0_a192      24   4  21G 198M 109M S  0.0   5.0   0:00.00 FinalizerWatchd app.hkeya.mobile
+18382 u0_a192      24   4  21G 198M 109M S  0.0   5.0   0:00.00 FinalizerDaemon app.hkeya.mobile
+plus tard : app (25, 105, 136) (23, 61, 82) (246, 243, 236)

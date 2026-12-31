@@ -11,7 +11,7 @@ import struct
 d=open('/tmp/s.raw','rb').read(); w,h=struct.unpack('<II',d[:8]); o=len(d)-w*h*4
 p=lambda x,y: tuple(d[o+(y*w+x)*4:o+(y*w+x)*4+3])
 a,b,c=p(w*41//100,h//2),p(w//2,h//10),p(w//2,h*9//10)
-print('logo' if a==(40,127,165) else 'app' if a!=b or b!=c else 'uni', a,b,c)
+print('app' if c[0]>240 and c[2]<240 and b!=c else 'logo' if b==(248,245,239) and c==b else 'autre', a,b,c)
 P
 }
 dissect() { # numéro
@@ -23,11 +23,18 @@ dissect() { # numéro
   adb shell debuggerd -b "$pid" > "$OUT/$1-piles.txt" 2>&1
   adb shell "kill -3 $pid"; sleep 4; adb shell 'ls -t /data/anr | head -1 | xargs -I{} cat /data/anr/{}' > "$OUT/$1-java.txt" 2>&1
 }
-for n in $(seq 1 40); do
+for n in $(seq 1 70); do
   adb shell am force-stop $ID; adb shell pm clear $ID > /dev/null; adb logcat -c
   t0=$(date +%s%N); adb shell am start -n $ID/.MainActivity > /dev/null 2>&1
-  seen=""; for k in $(seq 1 60); do seen=$(state); case "$seen" in app*) break;; esac; sleep 0.3; done
-  ms=$(( ($(date +%s%N) - t0) / 1000000 )); echo "$n : $seen après $ms ms" | tee -a "$OUT/resultat.txt"
-  case "$seen" in app*) ;; *) dissect "$n"; stuck=$((${stuck:-0}+1)); [ "$stuck" -ge 3 ] && break;; esac
+  seen=""; cut=0
+  for k in $(seq 1 120); do
+    seen=$(state); case "$seen" in app*) break;; esac
+    ms=$(( ($(date +%s%N) - t0) / 1000000 ))
+    if [ $cut = 0 ] && [ $ms -gt 7000 ]; then cut=1; dissect "$n"; stuck=$((${stuck:-0}+1)); fi
+    sleep 0.2
+  done
+  ms=$(( ($(date +%s%N) - t0) / 1000000 )); echo "$n : $seen après $ms ms$([ $cut = 1 ] && echo ', disséqué')" | tee -a "$OUT/resultat.txt"
+  [ $cut = 1 ] && adb logcat -d -v time > "$OUT/$n-logcat-fin.txt"
+  [ "${stuck:-0}" -ge 4 ] && break
 done
-echo "bloqués : ${stuck:-0}" | tee -a "$OUT/resultat.txt"
+echo "lents : ${stuck:-0}" | tee -a "$OUT/resultat.txt"

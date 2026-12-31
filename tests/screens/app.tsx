@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { onlineManager } from '@tanstack/react-query';
-import { renderRouter } from 'expo-router/testing-library';
+import { renderRouter, screen } from 'expo-router/testing-library';
 
 import { useToast } from '@/design-system/components/toast';
 import { useSession } from '@/features/auth/session';
@@ -60,5 +60,14 @@ export async function openApp(
   // et une minuterie perdue bloquerait toutes les écritures suivantes.
   if (Object.hasOwn(setTimeout, 'clock')) await jest.advanceTimersByTimeAsync(5000);
   await AsyncStorage.removeItem('hkeya.cache.v2');
+  return renderRouter('./src/app', { initialUrl });
+}
+
+/** L'application se ferme puis se rouvre : la mémoire repart de zéro, l'appareil a tout gardé. */
+export async function reopenApp(initialUrl: string, whileClosed?: () => Promise<unknown>) {
+  screen.unmount();
+  queryClient.clear();
+  useSession.setState({ status: 'loading', session: null });
+  await whileClosed?.();
   return renderRouter('./src/app', { initialUrl });
 }

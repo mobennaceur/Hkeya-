@@ -6,9 +6,9 @@ import * as SplashScreen from 'expo-splash-screen';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Platform, View } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Button, EmptyState, Screen, ToastHost } from '@/design-system/components';
+import { FONTS } from '@/design-system/fonts';
 import { useReducedMotion } from '@/design-system/motion';
 import { ThemeProvider, useColors } from '@/design-system/theme';
 import { watchSession } from '@/features/auth/session';
@@ -22,13 +22,6 @@ import { connectQueryToDevice, isPersistable, persister, queryClient } from '@/s
 
 void SplashScreen.preventAutoHideAsync();
 
-const FONTS = {
-  'Zain-Regular': require('@/assets/fonts/Zain-Regular.ttf'),
-  'Zain-Bold': require('@/assets/fonts/Zain-Bold.ttf'),
-  'Zain-Black': require('@/assets/fonts/Zain-Black.ttf'),
-  'ArefRuqaa-Bold': require('@/assets/fonts/ArefRuqaa-Bold.ttf'),
-};
-
 const PERSIST = {
   persister,
   maxAge: 7 * 86_400_000,
@@ -38,6 +31,9 @@ const PERSIST = {
       query.state.status === 'success' && isPersistable(query.queryKey),
   },
 };
+
+/** La copie du disque sert à ouvrir tout de suite, pas à faire foi : elle s'écrit avec un temps de retard, la source est relue derrière. */
+const checkSource = () => queryClient.invalidateQueries();
 
 /** Réglages relus et polices prêtes. Un stockage défaillant ne doit pas bloquer l'ouverture : on part alors des réglages par défaut. */
 function useReady(): boolean {
@@ -82,36 +78,34 @@ export default function RootLayout() {
 
   if (!ready) return null;
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <PersistQueryClientProvider client={queryClient} persistOptions={PERSIST}>
-        <SessionWatcher />
-        <ThemeProvider colors={colors}>
-          <BrowserBar />
-          <BrowserInsets>
-            <LocaleProvider direction={direction}>
-              <View {...directionProps(direction)} style={{ flex: 1, direction, backgroundColor: colors.background }}>
-                <Stack
-                  screenOptions={{
-                    headerShown: false,
-                    // Réglée écran par écran : sur iOS, un écran présenté par-dessus décide seul de sa barre d'état.
-                    statusBarStyle: colors.scheme === 'night' ? 'light' : 'dark',
-                    contentStyle: { backgroundColor: colors.background, direction },
-                    animation: reduced ? 'fade' : 'default',
-                  }}
-                >
-                  <Stack.Screen name="(tabs)" />
-                  <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: 'fade' }} />
-                  {/* Des pages ordinaires qui montent du bas. En fenêtre modale, iOS refuserait de les ouvrir pendant qu'une feuille se referme. */}
-                  <Stack.Screen name="outing/new" options={{ animation: reduced ? 'fade' : 'slide_from_bottom' }} />
-                  <Stack.Screen name="suggest" options={{ animation: reduced ? 'fade' : 'slide_from_bottom' }} />
-                </Stack>
-                <ToastHost />
-              </View>
-            </LocaleProvider>
-          </BrowserInsets>
-        </ThemeProvider>
-      </PersistQueryClientProvider>
-    </GestureHandlerRootView>
+    <PersistQueryClientProvider client={queryClient} persistOptions={PERSIST} onSuccess={checkSource}>
+      <SessionWatcher />
+      <ThemeProvider colors={colors}>
+        <BrowserBar />
+        <BrowserInsets>
+          <LocaleProvider direction={direction}>
+            <View {...directionProps(direction)} style={{ flex: 1, direction, backgroundColor: colors.background }}>
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  // Réglée écran par écran : sur iOS, un écran présenté par-dessus décide seul de sa barre d'état.
+                  statusBarStyle: colors.scheme === 'night' ? 'light' : 'dark',
+                  contentStyle: { backgroundColor: colors.background, direction },
+                  animation: reduced ? 'fade' : 'default',
+                }}
+              >
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: 'fade' }} />
+                {/* Des pages ordinaires qui montent du bas. En fenêtre modale, iOS refuserait de les ouvrir pendant qu'une feuille se referme. */}
+                <Stack.Screen name="outing/new" options={{ animation: reduced ? 'fade' : 'slide_from_bottom' }} />
+                <Stack.Screen name="suggest" options={{ animation: reduced ? 'fade' : 'slide_from_bottom' }} />
+              </Stack>
+              <ToastHost />
+            </View>
+          </LocaleProvider>
+        </BrowserInsets>
+      </ThemeProvider>
+    </PersistQueryClientProvider>
   );
 }
 

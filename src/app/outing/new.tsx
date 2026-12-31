@@ -20,6 +20,7 @@ import { road } from '@/features/places/travel';
 import { useI18n } from '@/i18n';
 import { addDays, nextSaturday, today } from '@/lib/days';
 import type { Outing, Place } from '@/lib/domain';
+import { haptics } from '@/lib/haptics';
 import { newId } from '@/lib/id';
 import { hourNow, useClock } from '@/lib/useClock';
 
@@ -81,6 +82,7 @@ export default function NewOutingScreen() {
       updatedAt: new Date().toISOString(),
     };
     save.mutate(outing);
+    haptics.success();
     toast(t.outing.created, 'check');
     router.replace({ pathname: '/outing/[id]', params: { id: outing.id } });
   };

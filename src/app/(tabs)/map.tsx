@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Button,
   Chip,
+  dismissOnDrag,
   EmptyState,
   IconButton,
   SearchField,
@@ -51,9 +52,11 @@ export default function MapScreen() {
 
   useEffect(() => {
     if (!typing) return;
-    useBrowse.setState({ typing: false });
-    // Une fois l'onglet affiché : avant, le navigateur refuserait d'ouvrir le clavier.
-    const timer = setTimeout(() => field.current?.focus(), 60);
+    // Une fois l'onglet affiché : un champ encore caché ne prend pas le focus.
+    const timer = setTimeout(() => {
+      useBrowse.setState({ typing: false });
+      field.current?.focus();
+    }, 60);
     return () => clearTimeout(timer);
   }, [typing]);
 
@@ -72,7 +75,7 @@ export default function MapScreen() {
           keyExtractor={(place) => place.id}
           renderItem={({ item }) => <PlaceRow place={item} />}
           keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
+          keyboardDismissMode={dismissOnDrag}
           contentContainerStyle={[
             styles.list,
             { paddingTop: insets.top + TOP + space.sm, paddingBottom: tabs + space.huge + space.xxl },

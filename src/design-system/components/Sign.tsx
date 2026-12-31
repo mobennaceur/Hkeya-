@@ -13,6 +13,10 @@ interface SignProps {
   ink: 'light' | 'deep';
 }
 
+/** Les points sous le « ب » et la hampe de « الجم » dépassent de la ligne : elle s'élargit, et la marge reprend ce qu'elle a pris. */
+const LINE = 1.95;
+const SPARE = 0.225;
+
 /** Nom d'un lieu calligraphié sur son image. Un dessin plus qu'un texte : le titre, à côté, dit la même chose à voix haute. */
 export function Sign({ children, size, room, width, ink }: SignProps) {
   const fontSize = Math.floor(Math.min(size, room / width));
@@ -25,7 +29,8 @@ export function Sign({ children, size, room, width, ink }: SignProps) {
       style={{
         fontFamily: fonts.sign,
         fontSize,
-        lineHeight: Math.round(fontSize * 1.5),
+        lineHeight: Math.round(fontSize * LINE),
+        marginVertical: -Math.round(fontSize * SPARE),
         color: ink === 'light' ? palette.offWhite : palette.deep,
         writingDirection: 'rtl',
       }}

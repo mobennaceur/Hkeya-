@@ -58,6 +58,19 @@ write(
 /** L'écran de démarrage du téléphone, dessiné avant tout script. L'application l'enlève quand elle est prête. */
 const SPLASH = `<div id="splash" aria-hidden="true"><svg viewBox="0 0 ${MARK.width} ${MARK.height}" width="91" height="120"><path fill="${palette.blue}" d="${MARK.gate}"/><path fill="${palette.terracotta}" d="${MARK.sun}"/></svg></div>`;
 
+/**
+ * Demandés dès la page, en même temps que le code : sinon le téléphone ne les découvre qu'une fois ce code lu, et chaque découverte
+ * coûte un aller et retour. Les polices, le cadre de l'application et l'accueil.
+ */
+const early = walk(OUT)
+  .map((file) => `${base}/${relative(OUT, file)}`)
+  .filter((file) => /\.woff2$|\/(_layout|index)-[0-9a-f]+\.js$/.test(file))
+  .map((file) =>
+    file.endsWith('.js')
+      ? `<link rel="preload" href="${file}" as="script">`
+      : `<link rel="preload" href="${file}" as="font" type="font/woff2" crossorigin>`,
+  );
+
 const html = `<!doctype html>
 <html lang="fr">
 <head>
@@ -74,6 +87,7 @@ const html = `<!doctype html>
 <meta name="apple-mobile-web-app-title" content="HKEYA">
 <link rel="apple-touch-icon" href="${base}/icone-180.png">
 <link rel="icon" href="${base}/icone-192.png">
+${early.join('\n')}
 <style>
 html, body { height: 100%; margin: 0; }
 body { overflow: hidden; overscroll-behavior: none; background: ${palette.offWhite}; -webkit-tap-highlight-color: transparent; }

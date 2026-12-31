@@ -1,0 +1,56 @@
+# Première ouverture sur un téléphone simulé : choisir sa langue, dire d'où l'on part, ouvrir un lieu, la carte, puis passer en arabe.
+#   maestro test tests/mobile/decouvrir.yaml
+appId: app.hkeya.mobile
+name: Découvrir
+---
+- launchApp:
+    clearState: true
+    permissions: { all: deny }
+- extendedWaitUntil: { visible: 'Français', timeout: 120000 }
+- tapOn: 'Français'
+- extendedWaitUntil: { visible: 'Trouver une sortie', timeout: 20000 }
+- waitForAnimationToEnd
+- takeScreenshot: 01-ouverture
+- tapOn: 'Trouver une sortie'
+- extendedWaitUntil: { visible: 'Tu pars d’où ?', timeout: 20000 }
+- takeScreenshot: 02-depart
+- tapOn: 'Continuer'
+- extendedWaitUntil: { visible: 'Désert', timeout: 20000 }
+- tapOn: 'Désert'
+- takeScreenshot: 03-envies
+- tapOn: 'Voir mes idées'
+- extendedWaitUntil: { visible: 'Où on va ?', timeout: 30000 }
+- waitForAnimationToEnd
+- takeScreenshot: 04-accueil
+- tapOn: 'Carte'
+- extendedWaitUntil: { visible: 'Liste', timeout: 20000 }
+- waitForAnimationToEnd
+- takeScreenshot: 05-carte
+- tapOn: 'Liste'
+- tapOn: 'Chercher un lieu'
+- inputText: 'djerba'
+- pressKey: Enter
+- extendedWaitUntil: { visible: 'Djerba.*de route.*', timeout: 20000 }
+- takeScreenshot: 06-recherche
+- tapOn: 'Djerba.*de route.*'
+- extendedWaitUntil: { visible: 'Organiser la sortie', timeout: 20000 }
+- waitForAnimationToEnd
+- takeScreenshot: 07-lieu
+- tapOn: 'Garder, Djerba'
+- tapOn: 'Retour'
+- tapOn: 'Carnet'
+- extendedWaitUntil: { visible: 'Gardés 1', timeout: 20000 }
+- takeScreenshot: 08-carnet
+- tapOn: 'Réglages'
+- extendedWaitUntil: { visible: 'Langue de l’application.*', timeout: 20000 }
+- tapOn: 'Langue de l’application.*'
+- tapOn: 'عربي'
+- waitForAnimationToEnd
+- takeScreenshot: 09-reglages-ar
+- tapOn: 'رجوع'
+- tapOn: 'اكتشف'
+- waitForAnimationToEnd
+- takeScreenshot: 10-accueil-ar
+- tapOn: 'الخريطة'
+- waitForAnimationToEnd
+- takeScreenshot: 11-carte-ar

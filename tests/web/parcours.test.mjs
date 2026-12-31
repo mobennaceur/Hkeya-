@@ -1,8 +1,9 @@
-/** Parcours complets dans un vrai navigateur, avec un vrai lecteur audio, un vrai enregistreur et un vrai stockage. */
+/** Parcours complets dans un vrai navigateur, avec un vrai stockage, de vrais gestes sur la carte et un vrai clavier. */
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { after, before, describe, it } from 'node:test';
 
-import { device, launch, serveDist } from './navigateur.mjs';
+import { day, device, launch, OUTING, serveDist } from './navigateur.mjs';
 
 let server, browser;
 before(async () => {
@@ -14,223 +15,166 @@ after(async () => {
   server?.close();
 });
 
-const button = (page, name) => page.getByRole('button', { name, exact: typeof name === 'string' });
-
-/** Nombre d'enregistrements gardés par le navigateur. */
-const recordingsLeft = (page) =>
-  page.evaluate(
-    () =>
-      new Promise((resolve, reject) => {
-        const request = indexedDB.open('hkeya-recordings');
-        request.onerror = () => reject(request.error);
-        request.onsuccess = () => {
-          const count = request.result.transaction('audio').objectStore('audio').count();
-          count.onsuccess = () => resolve(count.result);
-        };
-      }),
-  );
+const shown = (locator) => locator.filter({ visible: true }).first();
+const button = (page, name) => shown(page.getByRole('button', { name, exact: typeof name === 'string' }));
+const heading = (page, name) => shown(page.getByRole('heading', { name }));
+const saved = (page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem('hkeya.local.v2') ?? '{"spaces":{}}').spaces.guest);
 
 describe('parcours', () => {
-  it('première ouverture, écoute réelle, texte qui suit, carreau posé et retrouvé après une fermeture', async () => {
+  it('première ouverture, une idée, une sortie créée, réglée, et retrouvée après une fermeture', async () => {
     const { page, errors, open, close } = await device(browser, server.url, { onboarded: false });
     await open('/');
     await page.waitForURL('**/onboarding');
+    await button(page, 'Trouver une sortie').click();
+    await shown(page.getByLabel('Chercher un gouvernorat')).fill('sous');
+    await page.getByRole('radio', { name: 'Sousse' }).click();
     await button(page, 'Continuer').click();
-    for (let i = 0; i < 5; i++) await button(page, 'Appuie sur le carreau.').click();
-    await button(page, 'Continuer').click();
-    await button(page, 'Commencer à écouter').click();
-    await page.waitForURL((u) => u.pathname === '/');
+    await page.getByRole('checkbox', { name: 'Mer' }).click();
+    await button(page, 'Voir mes idées').click();
+    await heading(page, 'Où on va ?').waitFor();
 
-    await button(page, 'Écouter').click();
-    await button(page, /^Ouvrir le lecteur/).click();
-    const slider = page.getByRole('slider', { name: 'Position dans l’histoire' });
-    await page.waitForFunction(
-      () => Number(document.querySelector('[role=slider]')?.getAttribute('aria-valuenow')) > 1500,
-    );
-    const max = Number(await slider.getAttribute('aria-valuemax'));
-    assert.ok(max > 50_000, `durée lue : ${max}`);
+    await button(page, 'Propose-moi une journée').click();
+    await button(page, 'Une autre idée').click();
+    await button(page, 'Créer la sortie').click();
+    await page.waitForURL('**/outing/*-*');
+    await shown(page.getByText('Départ de Sousse', { exact: true })).waitFor();
 
-    // Aller près de la fin au clavier, puis laisser finir pour de vrai.
-    await slider.focus();
-    await page.keyboard.press('End');
-    await page.getByText('Un carreau de plus sur ton mur').waitFor({ timeout: 15_000 });
-    await button(page, 'Fermer').first().click();
-    await page.getByRole('tab', { name: 'Mon mur' }).click();
-    await page.getByText('1 carreau posé').waitFor();
+    // Une note tapée d'une traite : aucune lettre ne se perd entre deux dessins de l'écran.
+    const note = 'Rendez-vous à 8 h 45 devant la pharmacie, chez Leïla. Code 4512.';
+    await shown(page.getByLabel('Note')).pressSequentially(note);
+    assert.equal(await shown(page.getByLabel('Note')).inputValue(), note);
+    await shown(page.getByLabel('Ajouter un prénom')).fill('Youssef');
+    await page.keyboard.press('Enter');
+    await button(page, 'De l’eau').click();
+    // On ferme sans attendre la demi-seconde de l'enregistrement.
+    await page.waitForTimeout(700);
     await page.reload();
-    await page.getByText('1 carreau posé').waitFor();
+    await shown(page.getByText('Youssef', { exact: true })).waitFor();
+    assert.equal(await shown(page.getByLabel('Note')).inputValue(), note);
+    const { outings } = await saved(page);
+    assert.equal(outings.length, 1);
+    assert.deepEqual([outings[0].from, outings[0].people, outings[0].pack.map((p) => p.text)], ['sousse', ['Youssef'], ['De l’eau']]); // prettier-ignore
     assert.deepEqual(errors, []);
     await close();
   });
 
-  it('enregistrer sa voix, compléter, publier, réécouter, retrouver après une fermeture, puis supprimer', async () => {
+  it('la carte : s’approcher, ouvrir un groupe, toucher un repère, glisser sans rien ouvrir', async () => {
     const { page, errors, open, close } = await device(browser, server.url);
-    await open('/record');
-    await button(page, 'Commencer l’enregistrement').click();
-    await page.getByText('On t’écoute').waitFor();
-    await page.waitForTimeout(2500);
-    await button(page, 'Mettre en pause').click();
-    await page.getByText('En pause').waitFor();
-    await button(page, 'Reprendre l’enregistrement').click();
-    await page.waitForTimeout(2500);
-    await button(page, 'Terminer').click();
-    await page.waitForURL('**/publish/*');
+    await open('/map');
+    const map = page.getByRole('group', { name: 'Carte de la Tunisie' });
+    const pins = map.getByRole('button', { name: /sur la carte/ });
+    const groups = map.getByRole('button', { name: /^\d+ lieux$/ });
+    await groups.first().waitFor();
+    const [alone, together] = [await pins.count(), await groups.count()];
+    const total = async () => {
+      const names = await groups.evaluateAll((all) => all.map((el) => parseInt(el.getAttribute('aria-label'), 10)));
+      return (await pins.count()) + names.reduce((sum, n) => sum + n, 0);
+    };
+    assert.equal(await total(), 31);
+    // Un groupe s'ouvre : on s'en approche, et ses repères se séparent.
+    await groups.first().click();
+    await page.waitForTimeout(500);
+    await button(page, 'Réduire').click();
+    for (let i = 0; i < 6; i++) await button(page, 'Réduire').click();
+    await page.waitForTimeout(500);
+    assert.deepEqual([await pins.count(), await groups.count()], [alone, together], 'on revient au pays entier');
 
-    // Le brouillon survit à une fermeture en pleine saisie.
-    await page.getByLabel('Titre').fill('La radio sur le toit');
-    await page.getByRole('radio', { name: 'Souvenirs' }).click();
-    await page.waitForTimeout(900);
-    await page.reload();
-    await page.getByText(/^Brouillon retrouvé/).waitFor();
-    assert.equal(await page.getByLabel('Titre').inputValue(), 'La radio sur le toit');
+    // Glisser déplace la carte et n'ouvre rien, même en partant d'un repère.
+    const pin = map.getByRole('button', { name: /Sbeïtla/ });
+    const from = await pin.boundingBox();
+    await button(page, 'Agrandir').click();
+    await page.waitForTimeout(500);
+    const start = await pin.boundingBox();
+    assert.ok(start.x !== from.x || start.y !== from.y, 'la carte s’est approchée');
+    await page.mouse.move(start.x + 16, start.y + 16);
+    await page.mouse.down();
+    await page.mouse.move(start.x - 60, start.y - 40, { steps: 8 });
+    await page.mouse.up();
+    const end = await pin.boundingBox();
+    assert.ok(Math.abs(end.x - start.x + 76) < 6 && Math.abs(end.y - start.y + 56) < 6, JSON.stringify({ start, end }));
+    assert.equal(await button(page, /Sbeïtla.*de route/).count(), 0);
 
-    // La prise se réécoute avant même la publication.
-    await button(page, 'Réécouter ma prise').click();
-    await page.waitForFunction(
-      () => Number(document.querySelector('[role=slider]')?.getAttribute('aria-valuenow')) > 800,
-    );
-
-    await page.getByRole('checkbox').click();
-    await button(page, 'Publier').click();
-    await page.waitForURL('**/auth/sign-up*');
-    await page.getByLabel('Ton nom sur HKEYA').fill('Ben');
-    await page.getByLabel('Adresse e-mail').fill('ben@exemple.tn');
-    await page.getByLabel('Mot de passe', { exact: true }).fill('couscous1');
-    await button(page, 'Créer mon compte').click();
-    // La publication demandée avant l'inscription part toute seule.
-    await page.waitForURL('**/story/*');
-    await page.getByText('Ton histoire est publiée').waitFor();
-    await page.reload();
-    await page.getByRole('heading', { name: 'La radio sur le toit' }).waitFor();
-    await button(page, 'Écouter').click();
-    await button(page, /^Ouvrir le lecteur/).click();
-    await page.waitForFunction(
-      () => Number(document.querySelector('[role=slider]')?.getAttribute('aria-valuenow')) > 800,
-    );
-    await button(page, 'Fermer').first().click();
-
-    assert.equal(await recordingsLeft(page), 1);
-    await button(page, 'Autres actions').click();
-    await button(page, 'Supprimer l’histoire').click();
-    await page.getByText('Personne ne pourra plus l’écouter.').waitFor();
-    await button(page, 'Supprimer l’histoire').last().click();
-    await page.getByText('Histoire supprimée').waitFor();
-    await open('/profile');
-    await page.getByText('Tu n’as encore rien raconté').waitFor();
-    assert.equal(await recordingsLeft(page), 0, 'l’enregistrement supprimé ne doit pas rester sur l’appareil');
+    // Un appui montre le lieu, un second appui mène à sa page.
+    await pin.click();
+    await button(page, /Sbeïtla.*de route/).click();
+    await page.waitForURL('**/place/sbeitla');
+    await heading(page, /Sbeïtla/).waitFor();
     assert.deepEqual(errors, []);
     await close();
   });
 
-  it('une feuille se ferme au clavier et rend la main à la page', async () => {
+  it('chercher depuis l’accueil : le clavier s’ouvre dans le champ, le résultat mène au lieu', async () => {
     const { page, open, close } = await device(browser, server.url);
-    await open('/explore');
-    await button(page, 'Région').click();
-    await page.getByRole('dialog', { name: 'Région' }).waitFor();
+    await open('/');
+    await shown(page.getByRole('search')).click();
+    await page.waitForURL('**/map');
+    await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Chercher un lieu');
+    await page.keyboard.type('flamants');
+    await button(page, /^Le lac Ichkeul, .+, 1 h 35/).click();
+    await page.waitForURL('**/place/ichkeul');
+    await close();
+  });
+
+  it('au clavier : Entrée ouvre une feuille, Échap la ferme, et le focus revient d’où il venait', async () => {
+    const { page, open, close } = await device(browser, server.url);
+    await open('/map');
+    await button(page, 'Filtres').focus();
+    await page.keyboard.press('Enter');
+    await page.getByRole('dialog', { name: 'Filtres' }).waitFor();
     await page.keyboard.press('Escape');
     await page.getByRole('dialog').first().waitFor({ state: 'detached' });
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Filtres');
     await close();
   });
 
-  it('micro refusé, puis accordé : l’écran l’explique, et « Réessayer » enregistre pour de bon', async () => {
-    const { page, open, close } = await device(browser, server.url);
-    await page.addInitScript(() => {
-      const { mediaDevices } = navigator;
-      const real = mediaDevices.getUserMedia.bind(mediaDevices);
-      window.allowed = false;
-      mediaDevices.getUserMedia = (wanted) =>
-        window.allowed ? real(wanted) : Promise.reject(new DOMException('refusé', 'NotAllowedError'));
-    });
-    await open('/record');
-    await button(page, 'Commencer l’enregistrement').click();
-    await page.getByText(/Le navigateur n’a pas ouvert le micro/).waitFor();
-    await page.evaluate(() => {
-      window.allowed = true;
-    });
-    await button(page, 'Réessayer').click();
-    await page.getByText('On t’écoute').waitFor();
+  it('envoyer le programme et le mettre au calendrier', async () => {
+    const { page, context, open, close } = await device(browser, server.url, { full: true });
+    await page.addInitScript(() => Object.defineProperty(navigator, 'share', { value: undefined }));
+    await open(`/outing/${OUTING}`);
+    await button(page, 'Envoyer le programme').click();
+    await page.getByText('Programme copié. Colle-le dans ton message.').first().waitFor();
+    const message = await page.evaluate(() => navigator.clipboard.readText());
+    assert.match(message, /^Zaghouan, /);
+    assert.match(message, /9 h : départ de Tunis\n10 h : Zaghouan/);
+    // Les prénoms et la note restent sur l'appareil.
+    assert.doesNotMatch(message, /Youssef|pharmacie/);
+
+    await button(page, 'Mettre au calendrier').click();
+    const [download] = await Promise.all([page.waitForEvent('download'), button(page, 'Celui du téléphone').click()]);
+    const file = await readFile(await download.path(), 'utf8');
+    assert.match(file, new RegExp(`DTSTART:${day(1).replaceAll('-', '')}T090000`));
+    await button(page, 'Mettre au calendrier').click();
+    await context.route('https://calendar.google.com/**', (route) => route.fulfill({ body: 'Google' }));
+    const [tabOpened] = await Promise.all([context.waitForEvent('page'), button(page, 'Google Agenda').click()]);
+    const asked = new URL(tabOpened.url());
+    assert.equal(asked.searchParams.get('text'), 'Zaghouan');
     await close();
   });
 
-  it('au clavier : Entrée suit un lien, et le focus revient sur le bouton qui avait ouvert une feuille', async () => {
-    const { page, open, close } = await device(browser, server.url);
-    await open('/story/demo-elyssa');
-    await button(page, 'Autres actions').focus();
-    await page.keyboard.press('Enter');
-    await page.getByRole('dialog').first().waitFor();
-    await page.keyboard.press('Escape');
-    await page.getByRole('dialog').first().waitFor({ state: 'detached' });
-    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Autres actions');
-    await page.getByRole('link', { name: /^Dar HKEYA/ }).focus();
-    await page.keyboard.press('Enter');
-    await page.waitForURL('**/teller/*');
+  it('la position du navigateur donne le départ, sans quitter l’appareil', async () => {
+    const { page, open, close } = await device(browser, server.url, { here: { latitude: 35.83, longitude: 10.63 } });
+    const asked = [];
+    page.on('request', (request) => asked.push(request.url()));
+    await open('/');
+    await button(page, /depuis Tunis$/).click();
+    await button(page, 'Utiliser ma position').click();
+    await button(page, /depuis Ma position$/).waitFor();
+    assert.deepEqual(asked.filter((url) => /35\.8|10\.6/.test(url) || !url.startsWith(server.url)), []); // prettier-ignore
     await close();
   });
 
-  it('au clavier : le curseur se laisse atteindre, se cerne, et les flèches déplacent l’écoute', async () => {
+  it('changer de langue retourne la page sur-le-champ, et le choix reste après une fermeture', async () => {
     const { page, open, close } = await device(browser, server.url);
-    await open('/story/demo-elyssa');
-    await button(page, 'Écouter').click();
-    await button(page, /^Ouvrir le lecteur/).click();
-    const slider = page.getByRole('slider', { name: 'Position dans l’histoire' });
-    await slider.waitFor();
-    await button(page, 'Mettre en pause').click();
-    const ring = () => slider.evaluate((el) => getComputedStyle(el.lastElementChild).boxShadow);
-    const now = async () => Number(await slider.getAttribute('aria-valuenow'));
-    assert.equal(await ring(), 'none');
-    for (let i = 0; i < 15 && !(await slider.evaluate((el) => el === document.activeElement)); i++)
-      await page.keyboard.press('Shift+Tab');
-    assert.notEqual(await ring(), 'none');
-    const before = await now();
-    await page.keyboard.press('ArrowRight');
-    await page.waitForTimeout(400);
-    assert.ok((await now()) - before >= 4900, `de ${before} à ${await now()}`);
-    await page.keyboard.press('Tab');
-    assert.equal(await ring(), 'none');
-    await close();
-  });
-
-  it('un son qui ne vient pas par morceaux, refusé ou sans réponse, se demande d’un bloc', async () => {
-    for (const treat of [(route) => route.abort(), () => undefined]) {
-      const { page, open, close } = await device(browser, server.url);
-      let blocks = 0;
-      await page.route('**/*.mp3', (route) => {
-        if (route.request().headers().range) return treat(route);
-        blocks++;
-        return route.continue();
-      });
-      await open('/story/demo-harissa');
-      await button(page, 'Écouter').first().click();
-      await button(page, /^Ouvrir le lecteur/).click();
-      await page.waitForFunction(
-        () => Number(document.querySelector('[role=slider]')?.getAttribute('aria-valuenow')) > 1000,
-        undefined,
-        { timeout: 15_000 },
-      );
-      assert.equal(blocks, 1);
-      await page.unrouteAll({ behavior: 'ignoreErrors' });
-      await close();
-    }
-  });
-
-  it('reprend une histoire commencée depuis n’importe quelle liste', async () => {
-    const { page, open, close } = await device(browser, server.url);
-    await open('/story/demo-elyssa');
-    await button(page, 'Écouter').click();
-    await button(page, /^Ouvrir le lecteur/).click();
-    const slider = page.getByRole('slider', { name: 'Position dans l’histoire' });
-    await slider.focus();
-    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+    await open('/settings');
+    await button(page, /^Langue de l’application/).click();
+    await page.getByRole('radio', { name: 'عربي' }).click();
+    await page.waitForFunction(() => document.documentElement.dir === 'rtl');
+    await page.reload();
     await page.waitForFunction(
-      () => Number(document.querySelector('[role=slider]')?.getAttribute('aria-valuenow')) > 20_000,
+      () => document.documentElement.dir === 'rtl' && document.documentElement.lang.startsWith('ar'),
     );
-    await button(page, 'Mettre en pause').last().click();
-    await open('/explore?theme=ousoura');
-    await button(page, /^Reprendre à 0:2\d, La peau de bœuf/).click();
-    await button(page, /^Ouvrir le lecteur/).click();
-    await page.waitForFunction(
-      () => Number(document.querySelector('[role=slider]')?.getAttribute('aria-valuenow')) > 20_000,
-    );
+    await heading(page, 'الإعدادات').waitFor();
     await close();
   });
 });

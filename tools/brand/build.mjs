@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { MARK, WORDMARK } from '../../src/design-system/brand/paths.ts';
+import { MARK, MOTIF, WORDMARK } from '../../src/design-system/brand/paths.ts';
 import { palette as p } from '../../src/design-system/palette.ts';
 
 const out = fileURLToPath(new URL('../../assets/brand/', import.meta.url));
@@ -67,4 +67,12 @@ save('logo-principal-clair', svg(WORDMARK.width, WORDMARK.height, word(0, 0, 100
 save('symbole', svg(100, 100, centred(100, 100, p.blue, p.terracotta)));
 save('symbole-clair', svg(100, 100, centred(100, 100, p.offWhite, p.terracotta)));
 save('symbole-monochrome', svg(100, 100, centred(100, 100, p.deep, p.deep)));
+save(
+  'motif',
+  svg(
+    MOTIF.side,
+    MOTIF.side,
+    `<g fill="none" stroke="${p.deep}" stroke-width="1.6" stroke-linejoin="round"><path d="${MOTIF.star}"/><path d="${MOTIF.heart}"/></g>`,
+  ),
+);
 console.log('Images de marque écrites dans assets/brand');

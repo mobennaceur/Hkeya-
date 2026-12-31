@@ -10,6 +10,7 @@ import { makeStyles } from '../theme';
 import { MAX_WIDTH, space, TAB_BAR } from '../tokens';
 
 import { IconButton } from './IconButton';
+import { dismissOnDrag } from './keyboard';
 import { Text } from './Text';
 
 /** Retour, avec l'accueil en secours quand l'écran a été ouvert par un lien. */
@@ -90,7 +91,7 @@ export function Screen({
           style={styles.fill}
           contentContainerStyle={{ paddingBottom: padBottom, flexGrow: 1 }}
           keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
+          keyboardDismissMode={dismissOnDrag}
           refreshControl={refreshControl}
         >
           {body}

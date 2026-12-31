@@ -57,5 +57,3 @@ export const palette = {
   scrimNight: 'rgba(0, 0, 0, 0.6)',
   shadow: 'rgba(15, 37, 48, 0.16)',
 } as const;
-
-export type PaletteColor = keyof typeof palette;

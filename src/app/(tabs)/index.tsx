@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { Chip, IconButton, Screen, Text, Touchable } from '@/design-system/components';
+import { Motif } from '@/design-system/brand/Motif';
 import { Icon } from '@/design-system/icons/Icon';
 import { makeStyles, useColors } from '@/design-system/theme';
 import { radius, space } from '@/design-system/tokens';
@@ -123,6 +124,7 @@ function Discover() {
           onPress={() => router.push({ pathname: '/outing/new', params: { idea: '1' } })}
           style={styles.surprise}
         >
+          <Motif color={colors.onBar} side={84} fade={colors.accentStrong} />
           <View style={styles.fill}>
             <Text variant="item" color="onBar">
               {t.home.surprise}
@@ -210,6 +212,7 @@ const useStyles = makeStyles((c) => ({
     paddingStart: space.xl,
     borderRadius: radius.card,
     backgroundColor: c.accentStrong,
+    overflow: 'hidden',
   },
   sun: {
     width: 54,

@@ -56,8 +56,8 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
   'palais-de-la-rose': {
     large: require('@/assets/places/palais-de-la-rose.webp'),
     small: require('@/assets/places/small/palais-de-la-rose.webp'),
-    sky: '#92AFC2',
-    ink: 'deep',
+    sky: '#69A2C1',
+    ink: 'light',
     width: 3.33,
     open: true,
   },
@@ -129,9 +129,9 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     large: require('@/assets/places/kesra.webp'),
     small: require('@/assets/places/small/kesra.webp'),
     sky: '#B3BAB7',
-    ink: 'light',
+    ink: 'deep',
     width: 1.82,
-    open: true,
+    open: false,
   },
   takrouna: {
     large: require('@/assets/places/takrouna.webp'),
@@ -192,10 +192,10 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
   gafsa: {
     large: require('@/assets/places/gafsa.webp'),
     small: require('@/assets/places/small/gafsa.webp'),
-    sky: '#B2C1C9',
+    sky: '#AEBFC9',
     ink: 'deep',
     width: 1.57,
-    open: true,
+    open: false,
   },
   tozeur: {
     large: require('@/assets/places/tozeur.webp'),
@@ -227,7 +227,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     sky: '#549BBD',
     ink: 'light',
     width: 1.33,
-    open: true,
+    open: false,
   },
   matmata: {
     large: require('@/assets/places/matmata.webp'),
@@ -248,8 +248,8 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
   'ksar-ouled-soltane': {
     large: require('@/assets/places/ksar-ouled-soltane.webp'),
     small: require('@/assets/places/small/ksar-ouled-soltane.webp'),
-    sky: '#8FA8B8',
-    ink: 'deep',
+    sky: '#83A4B9',
+    ink: 'light',
     width: 3.67,
     open: true,
   },

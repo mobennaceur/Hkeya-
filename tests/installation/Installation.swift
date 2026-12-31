@@ -208,49 +208,32 @@ final class Installation: XCTestCase {
     web.terminate()
     rest(2)
   }
-  /// L'autorisation du micro se demande une ou deux fois, par le téléphone puis par la page.
-  func allowMicrophone() {
-    for _ in 0..<4 {
-      let asked = within(4) {
-        for app in [home, web] {
-          for name in ["Allow", "OK", "Autoriser"] where app.buttons[name].firstMatch.exists {
-            app.buttons[name].firstMatch.tap()
-            return true
-          }
-        }
-        return false
-      }
-      if !asked { return }
-      rest(1)
+  /// La sortie prévue, sur l'accueil : la preuve que HKEYA a gardé ce que la personne a préparé.
+  var next: XCUIElement { button(web, "Ta prochaine sortie") }
+  /// Ouvre la sortie prévue et lit son déroulé.
+  func readPlan(_ tag: String) {
+    XCTAssertTrue(tap(web, next, 60), "pas de prochaine sortie : \(texts(web))")
+    let leaves = web.webViews.staticTexts["Départ de Tunis"].firstMatch
+    XCTAssertTrue(leaves.waitForExistence(timeout: 30), "le déroulé ne vient pas : \(texts(web))")
+    rest(2)
+    shot("sortie-\(tag)")
+    say("\(tag) : la sortie s'ouvre avec son déroulé")
+  }
+  /// Ce que fait ce téléphone d'un fichier de calendrier. Selon la version d'iOS, il ouvre la fiche ou demande quoi en faire :
+  /// l'essai le montre en photo et ne juge pas.
+  func tryCalendar() {
+    guard tap(web, button(web, "Mettre au calendrier"), 20), tap(web, button(web, "Celui du téléphone"), 20) else {
+      return say("le calendrier ne se propose pas : \(texts(web))")
     }
-  }
-  /// Le bouton de l'histoire du jour : « Écouter », ou « Reprendre » quand elle est commencée.
-  var play: XCUIElement {
-    web.webViews.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", "Écouter", "Reprendre")).firstMatch
-  }
-  /// Lance l'histoire du jour et vérifie que le son avance.
-  func listen(_ tag: String) {
-    XCTAssertTrue(tap(web, play, 60), "pas de bouton « Écouter » : \(texts(web))")
-    XCTAssertTrue(tap(web, button(web, "Ouvrir le lecteur"), 30), "le lecteur ne vient pas")
-    let position = web.webViews.sliders["Position dans l’histoire"].firstMatch
-    XCTAssertTrue(position.waitForExistence(timeout: 20), "pas de curseur")
-    func seconds() -> Int { Int((position.value as? String ?? "").prefix { $0.isNumber }) ?? 0 }
-    // Une machine chargée met parfois plusieurs secondes à ouvrir sa sortie audio.
-    let (first, asked) = (seconds(), Date())
-    let starts = within(60) { seconds() > first }
-    let delay = Int(Date().timeIntervalSince(asked))
     rest(6)
-    let last = seconds()
-    shot("lecteur-\(tag)")
-    say("\(tag) : le son part en \(delay) s et passe de \(first) à \(last) s")
-    XCTAssertTrue(starts && last >= first + 4, "le son n'avance pas")
-    tap(web, button(web, "Mettre en pause"), 5)
-    tap(web, button(web, "Fermer"), 10)
+    shot("calendrier")
+    let front = [web, safari, XCUIApplication(bundleIdentifier: "com.apple.mobilecal")].first { $0.state == .runningForeground }
+    say("calendrier : premier plan \(front?.label ?? "inconnu"), boutons \(front.map { $0.buttons.allElementsBoundByIndex.prefix(12).map(\.label).joined(separator: ", ") } ?? "")")
   }
 
   // MARK: Essais
 
-  /// Du lien à l'icône, puis une écoute et un récit dans la version installée.
+  /// Du lien à l'icône, puis une sortie organisée dans la version installée.
   func testInstaller() throws {
     continueAfterFailure = true
     guard let add = follow() else { return }
@@ -258,61 +241,57 @@ final class Installation: XCTestCase {
     rest(4)
     shot("ecran-d-accueil")
     XCTAssertTrue(openIcon(), "pas d'icône HKEYA sur l'écran d'accueil")
-    XCTAssertTrue(button(web, "Continuer").waitForExistence(timeout: 90), "la version installée ne s'ouvre pas")
+    XCTAssertTrue(button(web, "Trouver une sortie").waitForExistence(timeout: 90), "la version installée ne s'ouvre pas")
     rest(1)
     shot("installee")
     XCTAssertFalse(button(web, "Installer HKEYA").exists, "la version installée propose encore de s'installer")
     say("ouverte depuis son icône, cadre \(web.webViews.firstMatch.frame), écran \(web.frame)")
 
+    tap(web, button(web, "Trouver une sortie"))
     tap(web, button(web, "Continuer"))
-    tap(web, button(web, "Passer"))
-    tap(web, button(web, "Commencer à écouter"))
-    XCTAssertTrue(play.waitForExistence(timeout: 40), "l'accueil ne vient pas : \(texts(web))")
-    rest(1)
+    tap(web, button(web, "Voir mes idées"))
+    let idea = button(web, "Propose-moi une journée")
+    XCTAssertTrue(idea.waitForExistence(timeout: 40), "l'accueil ne vient pas : \(texts(web))")
+    rest(2)
     shot("accueil")
-    listen("en ligne")
+    // La proposition est un peu plus bas que le premier écran.
+    for _ in 0..<4 where !tap(web, idea, 3) { web.swipeUp(velocity: .slow) }
+    XCTAssertTrue(tap(web, button(web, "Créer la sortie"), 30), "pas de sortie à créer : \(texts(web))")
+    XCTAssertTrue(web.webViews.staticTexts["Départ de Tunis"].firstMatch.waitForExistence(timeout: 30), "la sortie ne s'ouvre pas")
+    rest(2)
+    shot("sortie")
 
-    tap(web, tab("Raconter"))
-    XCTAssertTrue(tap(web, button(web, "Commencer l’enregistrement"), 30), "pas de porte pour enregistrer : \(texts(web))")
-    allowMicrophone()
-    if button(web, "Terminer").waitForExistence(timeout: 20) {
-      rest(5)
-      shot("on-t-ecoute")
-      tap(web, button(web, "Terminer"))
-      let title = web.webViews.textFields["Titre"].firstMatch
-      XCTAssertTrue(title.waitForExistence(timeout: 30), "la prise ne mène pas à la publication : \(texts(web))")
-      shot("publier")
-      say("une prise de voix est gardée")
-    } else {
-      shot("micro")
-      say("le micro ne s'ouvre pas sur ce téléphone simulé : \(texts(web))")
-    }
-
-    // Fermée puis rouverte, elle retrouve la personne. Ses paramètres disent quand elle s'ouvrira et s'écoutera sans réseau.
+    // Fermée puis rouverte, elle retrouve la sortie. Ses réglages disent quand elle s'ouvrira sans réseau.
     var ready = false
     for opening in 2...4 where !ready {
       close()
       XCTAssertTrue(openIcon(), "l'icône ne rouvre pas HKEYA")
-      XCTAssertTrue(tap(web, tab("Profil"), 60), "elle ne se rouvre pas sur l'accueil : \(texts(web))")
-      XCTAssertTrue(tap(web, button(web, "Paramètres"), 30), "pas de paramètres")
+      XCTAssertTrue(next.waitForExistence(timeout: 60), "elle ne retrouve pas la sortie : \(texts(web))")
+      if opening == 2 { shot("retrouvee") }
+      XCTAssertTrue(tap(web, tab("Carnet"), 60), "pas de carnet : \(texts(web))")
+      XCTAssertTrue(tap(web, button(web, "Réglages"), 30), "pas de réglages")
       ready = web.webViews.staticTexts["Prête"].firstMatch.waitForExistence(timeout: 40)
-      shot("parametres-\(opening)")
-      say("ouverture \(opening) : écoute sans réseau \(ready ? "prête" : "pas encore prête")")
+      shot("reglages-\(opening)")
+      say("ouverture \(opening) : usage sans réseau \(ready ? "prêt" : "pas encore prêt")")
     }
-    XCTAssertTrue(ready, "l'écoute sans réseau n'est jamais prête : \(texts(web))")
+    XCTAssertTrue(ready, "l'usage sans réseau n'est jamais prêt : \(texts(web))")
+    close()
+    XCTAssertTrue(openIcon(), "l'icône ne rouvre pas HKEYA")
+    readPlan("en-ligne")
+    tryCalendar()
     close()
   }
 
-  /// La même version, le serveur arrêté : elle s'ouvre depuis son icône, se souvient de la personne, et la voix se lit.
+  /// La même version, le serveur arrêté : elle s'ouvre depuis son icône et montre la sortie prévue.
   /// iOS oublie parfois, en ouvrant, qu'il garde la page. On fait alors ce que ferait une personne : fermer, puis rouvrir.
   func testSansReseau() throws {
     continueAfterFailure = true
     for attempt in 1...4 {
       XCTAssertTrue(openIcon(), "pas d'icône HKEYA")
-      let opened = play.waitForExistence(timeout: 40)
+      let opened = next.waitForExistence(timeout: 40)
       shot("sans-reseau-\(attempt)")
       say("sans réseau, ouverture \(attempt) : \(opened ? "réussie" : texts(web))")
-      if opened { return listen("sans réseau") }
+      if opened { return readPlan("sans-reseau") }
       close()
     }
     XCTFail("elle ne s'ouvre pas sans réseau")

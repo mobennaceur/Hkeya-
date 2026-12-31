@@ -170,6 +170,6 @@ const useStyles = makeStyles((c) => ({
   under: { height: 3, borderRadius: 2, marginTop: 1 },
   underOn: { backgroundColor: c.warm },
   question: { paddingTop: space.xxl, gap: space.md },
-  promise: { maxWidth: 300 },
+  promise: { maxWidth: 312 },
   step: { gap: space.xs, paddingBottom: space.xl },
 }));

@@ -1,103 +1,97 @@
 # Lancement
 
-Proposition à valider. Rien n'a été publié, programmé ni envoyé.
+Proposition à valider. Rien n'a été publié, programmé ni envoyé en dehors de l'adresse web.
 
 ## L'ordre compte
 
-Une application d'histoires sans histoires ne se rattrape pas. Les voix passent donc avant les publications.
-
-1. **Trente histoires, dix conteurs.** Enregistrées par des proches, relues, publiées avant l'ouverture. Les voix de synthèse disparaissent.
-2. **Vingt personnes en essai**, avec la version installable sur iPhone et l'APK sur Android. Aucun magasin n'est nécessaire à ce stade. Une question : reviens-tu le lendemain ?
-3. **Ouverture**, avec un rendez-vous fixe : la question de la semaine.
+1. **Dix familles en essai**, avec l'adresse web. Aucun magasin n'est nécessaire. Une question à la fin de chaque week-end : êtes-vous sortis, et avec HKEYA ?
+2. **Cent lieux**, vérifiés un par un, dont une part proposée par ces familles.
+3. **Ouverture** avant un long week-end ou les vacances de printemps, quand la question « où on va ? » se pose d'elle-même.
 
 Passer à l'étape suivante quand la précédente tient, pas à une date.
 
 ## Calendrier des quatre premières semaines
 
-Le jour 1 est l'ouverture publique.
+Le jour 1 est l'ouverture publique, un jeudi : la sortie du samedi se décide ce jour-là.
 
-| Jour | Où                  | Format        | Sujet                                       | Visuel                             |
-| ---- | ------------------- | ------------- | ------------------------------------------- | ---------------------------------- |
-| −7   | Instagram, Facebook | Publication   | On cherche des voix                         | `reseaux/3-voix`                   |
-| −3   | TikTok, Instagram   | Vidéo de 30 s | Une grand-mère raconte, le carreau se peint | À filmer dans le lecteur           |
-| 1    | Partout             | Publication   | L'application est là                        | `reseaux/1-annonce`                |
-| 2    | Instagram           | Publication   | Une histoire, un carreau                    | `reseaux/4-carreaux`               |
-| 5    | Partout             | Publication   | La question de la semaine                   | `reseaux/2-question`               |
-| 9    | TikTok              | Vidéo de 30 s | Les trois meilleures réponses               | À monter, avec l'accord de chacun  |
-| 12   | Partout             | Publication   | Nouvelle question                           | `reseaux/2-question`, texte changé |
-| 16   | Facebook            | Publication   | Portrait d'un conteur                       | Sa porte, pas sa photo             |
-| 19   | Partout             | Publication   | Nouvelle question                           | `reseaux/2-question`, texte changé |
-| 23   | Instagram, TikTok   | Vidéo de 30 s | Le même souvenir en derja et en français    | À monter                           |
-| 26   | Partout             | Publication   | Nouvelle question                           | `reseaux/2-question`, texte changé |
-
-Huit questions sont déjà écrites dans l'application, en trois langues.
+| Jour | Où                  | Format        | Sujet                                     | Visuel                     |
+| ---- | ------------------- | ------------- | ----------------------------------------- | -------------------------- |
+| 1    | Partout             | Publication   | Où on va ce week-end ?                    | `reseaux/1-annonce`        |
+| 2    | TikTok, Instagram   | Vidéo de 20 s | Une journée préparée en deux appuis       | À filmer                   |
+| 5    | Instagram, Facebook | Publication   | Combien de gouvernorats connais-tu ?      | `reseaux/4-carnet`         |
+| 8    | Partout             | Publication   | Une journée à El Jem, heure par heure     | `reseaux/2-journee`        |
+| 12   | TikTok              | Vidéo de 20 s | Une famille, son samedi                   | À monter, avec leur accord |
+| 15   | Partout             | Publication   | Le lieu du week-end                       | Une image de lieu          |
+| 19   | Instagram           | Publication   | Le désert se prépare                      | `reseaux/3-desert`         |
+| 22   | Partout             | Publication   | Propose-nous un lieu                      | Une image de lieu          |
+| 26   | Partout             | Publication   | Les premiers lieux proposés sont en ligne | Une image de lieu          |
 
 ## Textes
 
 **Annonce**
 
-> HKEYA est ouverte. Des histoires tunisiennes, en derja, en arabe et en français. Tu écoutes, un carreau se pose sur ton mur. Et si tu en as une, raconte-la : dix minutes, un téléphone.
+> Où on va ce week-end ? HKEYA te propose un lieu, calcule la route et organise la journée. Partout en Tunisie, en français, en arabe et en derja.
 
-> حكاية حلّت بيبانها. حكايات تونسية بالدارجة وبالعربي وبالفرنساوي. اسمع حكاية للآخر، وجليزتها تتحطّ في حيطك. وكان عندك حكاية، احكيها بصوتك.
+> وين نمشيو الويكاند هذا؟ HKEYA تقترح عليك بلاصة، تحسبلك الثنية وترتّبلك النهار. في تونس الكل.
 
-**On cherche des voix**
+**Combien de gouvernorats ?**
 
-> Qui raconte le mieux chez toi ? Une grand-mère, un oncle pêcheur, une cousine drôle. On cherche dix voix pour ouvrir HKEYA. Écris-nous.
+> Vingt-quatre gouvernorats. Tu en connais combien ? Colorie ta carte.
 
-> شكون في عايلتكم يعرف يحكي؟ جدّتك، خالك البحّار، بنت خالتك اللي تضحّك. نلوّجو على عشرة أصوات باش نحلّو تطبيقة «حكاية». اكتبلنا.
+> أربعة وعشرين ولاية. قدّاش تعرف منهم؟ لوّن خريطتك.
 
-**La question de la semaine**
+**Une journée à El Jem**
 
-> Quelle odeur te ramène chez ta grand-mère ? Réponds avec ta voix, on écoute tout.
+> Départ de Tunis à 9 h, l'amphithéâtre avant midi, un déjeuner, et retour avant la nuit. L'horaire est déjà fait.
 
-> آش من ريحة ترجّعك لدار جدّتك؟ جاوبنا بصوتك.
+> تخرج من تونس التسعة، قصر الجم قبل نصف النهار، فطور، وترجع قبل الليل. الوقت محسوب.
 
-**Une histoire, un carreau**
+**Propose-nous un lieu**
 
-> Neuf thèmes, 81 carreaux, tous dessinés pour HKEYA. Le tien dépend de ce que tu écoutes.
+> Un endroit que tu aimes et que personne ne connaît ? Propose-le dans HKEYA, on va le voir.
 
-> تسعة مواضيع، و81 جليزة مرسومة لتطبيقة «حكاية». جليزتك على حسب آش تسمع.
+> بلاصة تحبّها وما يعرفها حد؟ اقترحها في HKEYA.
 
-Mots-clés, trois au plus par publication : #hkeya #tunisie #derja, #تونس #حكاية.
+Mots-clés, trois au plus par publication : #hkeya #tunisie #weekend, #تونس.
 
 ## Fiche des magasins
 
-| Champ                          | Français                                                                            | Arabe                                                        |
-| ------------------------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Nom (30 caractères)            | HKEYA, histoires de Tunisie                                                         | حكاية، قصص من تونس                                           |
-| Sous-titre Apple (30)          | Écoute, raconte, garde la voix                                                      | اِستمع، اِحكِ، واحفظ الصوت                                      |
-| Description courte Google (80) | Des histoires tunisiennes à écouter et à raconter, avec ta voix.                    | حكايات تونسيّة تستمع إليها وترويها بصوتك.                     |
-| Mots-clés Apple (100)          | conte,podcast,derja,arabe,audio,souvenir,famille,grand-mère,légende,culture,maghreb | خرافات,دارجة,بودكاست,صوت,ذكريات,جدّتي,تراث,أساطير,تونسي,عائلة |
+| Champ                          | Français                                                                 | Arabe                                              |
+| ------------------------------ | ------------------------------------------------------------------------ | -------------------------------------------------- |
+| Nom (30 caractères)            | HKEYA, sorties en Tunisie                                                | HKEYA، خرجات في تونس                               |
+| Sous-titre Apple (30)          | Trouver, organiser, partir                                               | ابحث، رتّب، وانطلق                                  |
+| Description courte Google (80) | Des idées de sorties partout en Tunisie, avec la route et les horaires.  | أفكار للخروج في كلّ تونس، مع الطريق والمواعيد.      |
+| Mots-clés Apple (100)          | voyage,weekend,famille,plage,désert,médina,carte,itinéraire,musée,nature | سفر,عائلة,بحر,صحراء,آثار,خريطة,طبيعة,نهاية الأسبوع |
 
 **Description, français**
 
-> HKEYA fait entendre des histoires tunisiennes : contes, souvenirs, histoires de quartier, de mer, de cuisine ou de match. En derja, en arabe, en français.
+> Où on va ? HKEYA répond, partout en Tunisie.
 >
-> Écoute. Le texte suit la voix. À la fin, un carreau se pose sur ton mur.
+> Trouve. Des lieux classés selon ton point de départ, la saison et tes envies : mer, villages, monuments, nature, désert, artisanat.
 >
-> Raconte. Ouvre la porte, parle, réécoute-toi, puis choisis qui peut écouter. Une histoire privée reste à toi.
+> Organise. Un lieu, un déjeuner, un deuxième arrêt. HKEYA calcule la route, les heures et le retour. Envoie le programme à ceux qui viennent.
 >
-> Retrouve. Cherche par thème, langue, région ou durée.
+> Garde la trace. Ta carte se colorie, gouvernorat par gouvernorat.
 >
-> Sans publicité. Sans inscription pour écouter.
+> Sans publicité. Sans inscription. Même sans réseau.
 
 **Description, arabe**
 
-> « حكاية » تطبيق للاستماع إلى قصص من تونس: خرافات وذكريات وحكايات الحيّ والبحر والمطبخ والملعب، بالدارجة والعربيّة والفرنسيّة.
+> إلى أين نذهب؟ HKEYA تجيبك، في كلّ تونس.
 >
-> استمع، والنصّ يتبع الصوت. وعند النهاية تستقرّ زليجة على جدارك.
+> ابحث. أماكن مرتّبة حسب مكان انطلاقك والموسم ورغباتك: بحر وقرى ومعالم وطبيعة وصحراء وحِرف.
 >
-> اِحكِ بصوتك، ثمّ اختر من يسمعك. والقصّة الخاصّة تبقى لك وحدك.
+> رتّب. مكان وغداء ومحطّة ثانية. تحسب HKEYA الطريق والمواعيد والعودة. أرسل البرنامج إلى من يرافقك.
 >
-> ابحث حسب الموضوع أو اللغة أو الجهة أو المدّة.
+> احتفظ بالأثر. تتلوّن خريطتك ولاية بعد ولاية.
 >
-> بلا إعلانات، وبلا حساب لمن يريد الاستماع فقط.
+> بلا إعلانات، بلا تسجيل، وحتّى بلا شبكة.
 
 « Sans publicité » engage : retirer la phrase si le modèle change.
 
 ## Visuels
 
-Dans `assets/launch`, fabriqués par `npm run launch` à partir de l'application et des tracés de la marque.
+Dans `assets/launch`, fabriqués par `npm run launch` à partir de l'application.
 
 | Dossier           | Format                                     | Usage                                                                    |
 | ----------------- | ------------------------------------------ | ------------------------------------------------------------------------ |
@@ -108,22 +102,17 @@ Dans `assets/launch`, fabriqués par `npm run launch` à partir de l'application
 
 Cinq écrans par magasin, en français et en arabe. Ils viennent de la version web : avant l'envoi, les refaire sur un vrai téléphone.
 
-À partir d'avril 2027, Apple demandera aussi des captures pour l'iPhone Duo aux applications construites avec le SDK iOS 27.1 ou plus récent.
+## Gagner de l'argent plus tard
 
-## Ce qui manque
-
-- De vraies voix, avec l'accord écrit de chacun.
-- Trois vidéos de 30 secondes.
-- L'adresse du site, la politique de confidentialité et une adresse de contact : les deux magasins les exigent.
-- La relecture de l'arabe et du derja par quelqu'un dont c'est la langue.
-- La vérification du nom HKEYA : marques déposées, noms de domaine, magasins. Une recherche web rapide n'a trouvé aucune application de ce nom, ce qui ne prouve rien.
+Trois pistes compatibles avec une application gratuite et sans publicité, à étudier quand l'usage existe : une commission sur la réservation d'un guide ou d'une nuit, une page payée par une délégation du tourisme et signalée comme telle, un pack de circuits détaillés vendu à l'unité.
 
 ## Mesurer
 
-Deux chiffres suffisent au début, et les deux se lisent dans la base :
+Trois chiffres suffisent au début, et tous se lisent dans la base une fois le serveur branché :
 
-- **Histoires écoutées jusqu'au bout par personne et par semaine.** Dit si les histoires valent le détour.
-- **Part des auditeurs qui publient.** Dit si l'application donne envie de parler.
+- **Sorties créées par personne et par mois.**
+- **Sorties suivies d'une visite dans le carnet.** Dit si l'on est vraiment parti.
+- **Propositions reçues, et part acceptée.**
 
 ## Sources
 

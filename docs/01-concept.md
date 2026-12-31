@@ -1,56 +1,69 @@
-# Concept et hypothèses
+# Concept
 
-## Le problème posé
+## Ce qui est su, ce qui est supposé
 
-Le brief demande une application complète nommée HKEYA, à l'identité tunisienne contemporaine. Il décrit l'exigence de qualité, la palette, les langues et la technique. Il renvoie à une « proposition initiale » pour la fonction du produit. Cette proposition n'était pas jointe et n'a pas été retrouvée.
+Le brief décrit l'identité, la palette, les trois langues, la technique et la qualité attendue. Pour la fonction du produit, il renvoie à une « proposition initiale » qui n'était pas jointe.
 
-**Su.** Le nom (حكاية, une histoire, un conte), la palette, les trois langues, la technologie, l'exigence d'une vraie application et d'un mode démonstration explicite.
+**Su.** Le nom HKEYA, une application mobile iOS et Android, le marché tunisien, une identité « Tounsi Premium » sans folklore, un usage quotidien, une commercialisation à terme.
 
-**Supposé.** Le nom dit la fonction : HKEYA sert à écouter et à raconter des histoires. Le public visé est tunisien, en Tunisie et à l'étranger. Le premier contact doit fonctionner sans compte et sans contenu fourni par un tiers.
+**Supposé.** HKEYA répond à une question posée chaque semaine dans toutes les familles : **« Win nemchiw ? », où on va ?** Une première version de l'application, bâtie sur l'idée d'écouter et de raconter, a été écartée par le demandeur.
 
 **Inconnu.** Le modèle économique, les partenaires, le nom de domaine, l'existence d'une marque déposée.
 
-## Le choix retenu
+Si HKEYA doit servir à autre chose, le changement touche `src/content`, `src/features/places`, `src/features/outings` et les tables correspondantes. Le design system, les comptes, les langues, la version installable et les essais restent.
 
-HKEYA est une application **audio d'abord**. On écoute des histoires tunisiennes, courtes, dites par ceux qui les portent, avec un texte synchronisé quand il existe. On raconte la sienne en appuyant sur une porte.
+## La proposition de valeur
 
-Trois objets portent l'identité et la fonction à la fois :
+Trouver une sortie en Tunisie, savoir comment la journée va se passer, et partir. L'application remplace trois recherches séparées : quoi voir, combien de route, à quelle heure partir et rentrer.
 
-- **une histoire est un carreau** de céramique. Il se peint pièce par pièce pendant l'écoute, puis se pose sur « Mon mur ». L'avancement devient visible sans barre ni score ;
-- **une personne est une porte** cloutée, générée à partir de son compte. Aucune photo à téléverser, aucune image à modérer ;
-- **un lieu est une plaque de rue** émaillée, en arabe et en français.
+## Pour qui
 
-## Les autres lectures étudiées
+- **Une famille ou un groupe d'amis** qui a une voiture et un samedi devant soi. C'est le public principal.
+- **Un Tunisien de l'étranger** en vacances, qui veut montrer son pays et n'a plus les habitudes de route.
+- **Un visiteur** francophone ou arabophone qui prépare son séjour.
 
-| Lecture du nom                        | Atout                                                    | Raison de l'écarter en premier                                 |
-| ------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------- |
-| Écouter et raconter de vive voix      | Fidèle au nom, à la tradition orale et aux trois langues | Retenue                                                        |
-| Mémoire familiale privée              | Émotion forte, peu de modération                         | Usage rare, vide à l'ouverture. **Solution de repli**          |
-| Carte des histoires d'un lieu         | Bel objet, tourisme                                      | Demande beaucoup de contenus localisés dès le départ           |
-| Contes du soir pour enfants           | Usage quotidien                                          | Règles strictes sur les données des mineurs                    |
-| Réseau social de textes               | Simple à produire                                        | Marché encombré, perd la voix et le derja, peu écrit           |
-| Conteur par intelligence artificielle | Contenu illimité                                         | Contredit la promesse : des histoires portées par des gens     |
-| Agrégateur de podcasts                | Contenu existant                                         | Droits à négocier, peu de différence avec les lecteurs actuels |
+## Fonctionnalités
 
-**Quand basculer sur le repli.** Si les premiers testeurs écoutent mais ne racontent que pour leur famille. Le lecteur, l'enregistreur, les brouillons et le modèle de données restent identiques. Il suffit de rendre « Moi uniquement » le choix par défaut et d'ajouter le partage à un cercle.
+**Principales**, sans lesquelles le produit n'existe pas :
 
-## Ce qui a été mis à l'épreuve
+1. Des idées classées selon le point de départ, la saison et les envies.
+2. Une carte, une recherche et des filtres.
+3. La page d'un lieu : quoi y faire, quand, combien de temps, à quel tarif.
+4. L'organisation d'une journée, avec les horaires calculés.
+5. Le carnet : lieux gardés, lieux vus, carte des gouvernorats.
 
-| Affirmation                                                                                  | Essai                                               | Résultat                                                                                              |
-| -------------------------------------------------------------------------------------------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| On écoute une histoire en quatre appuis après la première ouverture, sans compte             | Parcours automatique dans le moteur de Safari       | Validé : trois appuis jusqu'à l'accueil, un pour écouter                                              |
-| Une histoire privée reste inaccessible à un autre compte, même en appelant l'API directement | 41 essais d'intrusion contre la base et le stockage | Validé sur un backend local compatible, à rejouer sur le vrai projet                                  |
-| L'interface arabe et derja tient sans débordement de 320 à 820 points                        | Tous les écrans, trois langues, texte très grand    | Validé                                                                                                |
-| Une prise de dix minutes pèse moins de 25 Mo                                                 | Calcul : 64 kbit/s pendant 600 s donnent 4,8 Mo     | Calculé, à mesurer sur téléphone                                                                      |
-| L'application démarre, joue et enregistre sur un iPhone et un Android réels                  | Impossible ici : ni Mac, ni SDK Android             | **À faire**, voir [05-publier.md](05-publier.md)                                                      |
-| Les gens ont envie de raconter, pas seulement d'écouter                                      | Aucun utilisateur interrogé                         | **À faire** : dix testeurs pendant une semaine. Seuil proposé : quatre publient au moins une histoire |
+**Secondaires**, qui rendent l'usage durable : le compte, les avis de départ, l'envoi du programme, le calendrier, la proposition d'un lieu, les réglages.
 
-## Si le projet échouait dans six mois
+Chacune est décrite dans [08-fonctionnalites.md](08-fonctionnalites.md).
 
-1. **Personne ne raconte.** La question de la semaine donne un point de départ, le mode « Moi uniquement » enlève la peur du public. Il faudra tout de même vingt à trente vraies histoires avant l'ouverture, enregistrées avec des proches ou une association.
-2. **Un contenu blessant ou illégal circule.** Trois signalements retirent une histoire en attendant une vérification humaine. Quelqu'un doit être chargé de cette vérification chaque jour.
-3. **La voix de synthèse déçoit.** Elle lit l'arabe standard et approche le derja. Elle sert de démonstration. Les douze histoires d'exemple doivent être remplacées par de vraies voix avant toute ouverture publique.
+## Parcours
 
-## Voisins repérés
+- **Première ouverture.** Une image, un point de départ, des envies : trois écrans, et des idées à portée de route. Les deux derniers peuvent se passer.
+- **Une journée en deux appuis.** « Propose-moi une journée », puis « Créer la sortie ». Un lieu, un déjeuner et un deuxième arrêt sont posés, avec leurs heures.
+- **Un lieu précis.** Recherche ou carte, page du lieu, « Organiser la sortie ».
+- **Le jour même.** L'avis rappelle l'heure du départ, « Ouvrir l'itinéraire » lance Plans, Google Maps ou Waze avec les étapes.
+- **Le lendemain.** L'avis propose d'ajouter les lieux vus au carnet. Le gouvernorat se colorie.
 
-Inkyfada (« Ija Ya Zmen », podcasts d'histoire), Livox (livres audio) et Hakawati (contes) couvrent des terrains proches. Aucune application nommée HKEYA n'est apparue dans les recherches. Une vérification auprès de l'INNORPI et des magasins d'applications reste nécessaire avant de communiquer sur le nom.
+## Contraintes tenues
+
+- Tout s'ouvre et s'utilise sans réseau : une sortie se passe souvent loin d'une antenne.
+- Rien n'est demandé avant d'avoir donné quelque chose. Le compte sert à retrouver son carnet sur un autre téléphone.
+- Un temps de route est une estimation et se présente comme telle. Un tarif ou un horaire qui change n'est pas affirmé : la page dit de vérifier.
+- La sécurité passe avant l'envie : frontière, désert, neige, sol qui ne porte pas, chaque page concernée le dit.
+- La position du téléphone ne quitte pas l'appareil.
+
+## Pistes écartées
+
+- **Un guide de restaurants et d'hôtels.** Demande des données fraîches chaque semaine, et le terrain est occupé.
+- **Un réseau social de sorties.** Vide à l'ouverture, et il faut une modération quotidienne.
+- **La réservation d'excursions.** Demande des contrats avec des prestataires. C'est la suite commerciale la plus naturelle une fois l'usage installé.
+
+## Ce qui reste à prouver
+
+L'application n'a encore été montrée à aucun utilisateur. Essai proposé : dix familles pendant trois week-ends. Le concept tient si quatre d'entre elles font au moins une sortie préparée dans HKEYA, et si deux y reviennent d'elles-mêmes.
+
+## Ce qui pourrait échouer
+
+1. **Trente et un lieux s'épuisent vite.** Il en faut une centaine avant une ouverture large. Le parcours « Proposer un lieu » en apporte, une personne doit les vérifier.
+2. **Une information fausse gâche une journée.** Chaque affirmation chiffrée a une source dans [10-lieux.md](10-lieux.md). Il faut une relecture par saison.
+3. **On prépare la sortie dans un groupe de messages, pas dans l'application.** Le programme part donc en texte simple, lisible sans HKEYA.

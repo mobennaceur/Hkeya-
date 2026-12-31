@@ -8,7 +8,7 @@ export PATH="$PATH:$HOME/.maestro/bin" MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DRIVER
 command -v maestro > /dev/null || curl -fsSL https://get.maestro.mobile.dev | bash > /dev/null
 failed=0
 cd "$OUT"
-for flow in ecouter raconter; do
+for flow in decouvrir organiser; do
   # Une machine chargée met parfois trop de temps à répondre : un second essai, pas davantage.
   for try in 1 2; do
     maestro ${2:+--device "$2"} test --debug-output "$OUT/$flow" --flatten-debug-output "$HERE/tests/mobile/$flow.yaml" 2>&1 | tee "$flow.txt" | tail -60

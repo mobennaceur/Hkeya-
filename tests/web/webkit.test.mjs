@@ -1,8 +1,7 @@
 /**
- * Le moteur de Safari, par WebKitGTK : ce que Chrome ne voit pas, surtout ses règles de lecture du son.
- * Ce n'est pas Safari lui-même, ni un iPhone.
+ * Le moteur de Safari, par WebKitGTK : ce que Chrome ne voit pas. Ce n'est pas Safari lui-même, ni un iPhone.
  *
- *   sudo apt install webkit2gtk-driver gstreamer1.0-libav gstreamer1.0-plugins-good xvfb
+ *   sudo apt install webkit2gtk-driver xvfb
  *   npm run export:web && npm run export:pages && npm run test:webkit
  */
 import assert from 'node:assert/strict';
@@ -31,15 +30,9 @@ const run = (script, ...args) =>
   call('POST', `${session}/execute/sync`, { script: `return (${script}).apply(null, arguments)`, args });
 const visit = (url) => call('POST', `${session}/url`, { url });
 const open = (path) => visit(server.url + path);
-/** Accès au haut-parleur, pour mesurer la lecture et sauter à la fin sans toucher l'écran. */
-const hear = () =>
-  run(
-    `() => { const Real = window.Audio; window.sounds = []; window.Audio = function (s) { const a = new Real(s); sounds.push(a); return a; }; }`,
-  );
-const sounding = () => run(`() => sounds.some((a) => a.currentTime > 1 && !a.paused)`);
 
 /** Commandes visibles, hors des écrans recouverts. */
-const FIND = `(name) => [...document.querySelectorAll('[role=button],[role=tab],[role=radio],[role=link]')]
+const FIND = `(name) => [...document.querySelectorAll('[role=button],[role=tab],[role=radio],[role=checkbox],[role=search],textarea,input')]
   .filter((e) => e.offsetParent && !e.closest('[inert]') && ((e.getAttribute('aria-label') || e.textContent || '').trim()).startsWith(name))[0]`;
 const until = async (what, test, seconds = 8) => {
   for (let i = 0; i < seconds * 10; i++) {
@@ -49,9 +42,13 @@ const until = async (what, test, seconds = 8) => {
   }
   assert.fail(`${what} : rien après ${seconds} secondes`);
 };
-const see = (name) => until(name, () => run(FIND, name));
-/** Appui réel : le navigateur le compte comme un geste. */
-const press = async (name) => call('POST', `${session}/element/${Object.values(await see(name))[0]}/click`, {});
+const see = (name, seconds) => until(name, () => run(FIND, name), seconds);
+const reads = (text, seconds) =>
+  until(text, () => run(`(text) => document.body.innerText.includes(text)`, text), seconds);
+const id = (element) => Object.values(element)[0];
+/** Appui et frappe réels : le navigateur les compte comme des gestes. */
+const press = async (name) => call('POST', `${session}/element/${id(await see(name))}/click`, {});
+const type = async (name, text) => call('POST', `${session}/element/${id(await see(name))}/value`, { text });
 
 before(async () => {
   server = await serveDist();
@@ -69,64 +66,63 @@ after(async () => {
   server?.close();
 });
 
-const title = () =>
-  run(
-    `() => [...document.querySelectorAll('[role=button]')].map((e) => e.getAttribute('aria-label') ?? '').filter((l) => l.startsWith('Ouvrir le lecteur')).pop()`,
-  );
 const preferences = (change) =>
   run(
     `(change) => { const key = 'hkeya.preferences', saved = JSON.parse(localStorage.getItem(key)); Object.assign(saved.state, change); localStorage.setItem(key, JSON.stringify(saved)); }`,
     change,
   );
-
-it('ouvre l’application, fait choisir une langue et arrive à l’accueil', async () => {
-  await open('/');
+const meet = async () => {
+  await press('Trouver une sortie');
   await press('Continuer');
-  await press('Passer');
-  await press('Commencer à écouter');
-  await see('Raconter');
-});
+  await press('Voir mes idées');
+  await reads('L’idée du jour');
+};
 
-it('lit une histoire, puis la suivante, sans nouveau geste', async () => {
-  await preferences({ autoNext: true });
+it('ouvre l’application, montre ses images et mène à l’accueil', async () => {
   await open('/');
-  await see('Écouter');
-  await hear();
-  await press('Écouter');
-  await until('le son avance', sounding);
-  const first = await title();
-  // Le navigateur oublie un geste au bout de quelques secondes.
-  await wait(6000);
-  await run(`() => { const a = sounds.at(-1); a.currentTime = a.duration - 1; }`);
-  await until(
-    'la suivante joue',
-    async () =>
-      (await title()) !== first && (await run(`() => sounds.at(-1).currentTime > 1 && !sounds.at(-1).paused`)),
+  await meet();
+  await until('les images', () =>
+    run(`() => [...document.images].filter((i) => i.complete && i.naturalWidth > 300).length > 3`),
   );
-  assert.equal(await run(FIND, 'Réessayer'), null);
 });
 
-it('garde le carreau gagné après un redémarrage', async () => {
-  await open('/wall');
-  await until('le mur', () => run(`() => document.body.innerText.includes('1 carreau posé')`));
+it('organise une sortie, garde la note lettre pour lettre, et la retrouve après un redémarrage', async () => {
+  await open('/place/zaghouan');
+  await press('Organiser la sortie');
+  await press('Créer la sortie');
+  await reads('Départ de Tunis');
+  const note = 'Rendez-vous à 8 h 45 devant la pharmacie. Code 4512.';
+  await type('Note', note);
+  await wait(900);
+  const { pathname } = new URL(await call('GET', `${session}/url`));
+  await open(pathname);
+  assert.equal(await until('la note', () => run(`() => document.querySelector('textarea')?.value`)), note);
 });
 
-it('dit que le micro est fermé quand le navigateur le refuse', async () => {
-  await open('/record');
-  await press('Commencer');
-  await until('le refus', () => run(`() => /micro/i.test(document.body.innerText) && document.body.innerText.length`));
+it('dessine la carte et ses repères, et une recherche depuis l’accueil ouvre le champ', async () => {
+  await open('/map');
+  await until('31 lieux sur la carte', () =>
+    run(`() => {
+      const map = document.querySelector('[aria-label="Carte de la Tunisie"]');
+      const labels = [...(map?.querySelectorAll('[role=button]') ?? [])].map((e) => e.getAttribute('aria-label') ?? '');
+      return labels.reduce((sum, l) => sum + (/sur la carte$/.test(l) ? 1 : Number(/^(\\d+) lieux$/.exec(l)?.[1] ?? 0)), 0) === 31;
+    }`),
+  );
+  await open('/');
+  await press('Un lieu, une ville, une envie');
+  await until('le champ', () => run(`() => document.activeElement?.getAttribute('aria-label') === 'Chercher un lieu'`));
 });
 
 it('se lit de droite à gauche en arabe, sans rien qui dépasse', async () => {
   await preferences({ locale: 'ar' });
   for (const path of [
     '/',
-    '/explore',
-    '/wall',
-    '/profile',
+    '/map',
+    '/outings',
+    '/notebook',
     '/settings',
-    '/story/demo-sissi',
-    '/record',
+    '/place/el-jem',
+    '/outing/new',
     '/auth/sign-up',
   ]) {
     await open(path);
@@ -142,29 +138,23 @@ it('se lit de droite à gauche en arabe, sans rien qui dépasse', async () => {
   }
 });
 
-it('la version installable s’ouvre, se lit et se parcourt une fois le serveur arrêté', async () => {
+it('la version installable s’ouvre et sert à organiser une sortie une fois le serveur arrêté', async () => {
   const pages = await servePages();
   try {
     await visit(`${pages.url}/`);
-    await press('Continuer');
-    await press('Passer');
-    await press('Commencer à écouter');
-    // Tout de suite, pendant que les voix se rangent encore.
-    await hear();
-    await press('Écouter');
-    await until('le son avance dès la première visite', sounding);
+    await meet();
     await visit(`${pages.url}/settings`);
-    await until('les voix sont gardées', () => run(`() => document.body.innerText.includes('Prête')`), 30);
+    await reads('Prête', 30);
   } finally {
     pages.close();
   }
   // Page vide entre les deux : l'accueil de tout à l'heure ne doit pas passer pour le nouveau.
   await visit('about:blank');
-  await visit(`${pages.url}/`);
-  await see('Écouter');
-  await hear();
-  await press('Écouter');
-  await until('le son avance', sounding);
-  await run(`() => { const a = sounds.at(-1); a.currentTime = a.duration - 5; }`);
-  await until('la fin de l’histoire', () => run(`() => sounds.at(-1).currentTime > sounds.at(-1).duration - 4`));
+  await visit(`${pages.url}/place/djerba`);
+  await until('la grande image', () =>
+    run(`() => [...document.images].some((i) => /djerba/.test(i.src) && i.naturalWidth === 960)`),
+  );
+  await press('Organiser la sortie');
+  await press('Créer la sortie');
+  await reads('Départ de Tunis');
 });

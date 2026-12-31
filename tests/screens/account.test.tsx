@@ -11,7 +11,7 @@ import { backend } from '@/services';
 import { AppError } from '@/services/errors';
 import { isPersistable, keys, queryClient } from '@/services/query';
 
-import { MEMBER, openApp, outing } from './app';
+import { MEMBER, openApp, outing, reopenApp } from './app';
 import { advance, button, clear, eventually, fr, go, header, hold, press, router, signedIn, signedOut, startingWith, switched, tab, toastText, type } from './helpers'; // prettier-ignore
 
 afterEach(() => {
@@ -297,17 +297,107 @@ describe('réglages d’une sortie', () => {
     expect(await backend.outings.list()).toMatchObject([{ startsAt: '10:30', day: addDays(today(), 1) }]);
   });
 
-  it('un réglage refusé par la source revient à ce qu’elle connaît', async () => {
-    await openApp(`/outing/${outing().id}`, { before: () => backend.outings.save(outing({ title: 'Avant' })) });
+  it('une réponse partie avant un geste ne l’efface pas, et le geste suivant s’y ajoute', async () => {
+    await openApp(`/outing/${outing().id}`, { before: () => backend.outings.save(outing()) });
+    await header(startingWith(placeById('zaghouan')!.fr.name));
+    const send = jest.spyOn(backend.outings, 'save');
+    const list = hold(backend.outings, 'list');
+    await act(async () => void queryClient.invalidateQueries({ queryKey: keys.outings }));
+    await type(fr.outing.addPerson, 'Youssef');
+    await press(button(fr.actions.add));
+    // La liste demandée avant ce geste arrive après lui : elle ne connaît pas Youssef.
+    await act(async () => list.waiting.shift()!.accept());
+    await press(button(fr.outing.packIdeas[0]!));
+    await advance(1000);
+    expect(send.mock.lastCall![0]).toMatchObject({ people: ['Youssef'], pack: [{ text: fr.outing.packIdeas[0] }] });
+  });
+
+  it('une réponse arrivée pendant l’envoi ne ramène pas l’ancienne version', async () => {
+    await openApp(`/outing/${outing().id}`, { before: () => backend.outings.save(outing()) });
+    await header(startingWith(placeById('zaghouan')!.fr.name));
+    const send = hold(backend.outings, 'save');
+    await type(fr.outing.addPerson, 'Youssef');
+    await press(button(fr.actions.add));
+    await advance(600);
+    expect(send.waiting).toHaveLength(1);
+    // Le téléphone retrouve le réseau et relit tout, alors que l'envoi n'est pas arrivé.
+    await act(async () => void queryClient.invalidateQueries({ queryKey: keys.outings }));
+    await advance(100);
+    await press(button(fr.outing.packIdeas[0]!));
+    await advance(600);
+    await send.accept();
+    await send.accept();
+    expect(await backend.outings.list()).toMatchObject([
+      { people: ['Youssef'], pack: [{ text: fr.outing.packIdeas[0] }] },
+    ]);
+  });
+
+  it('fermée puis rouverte aussitôt, l’application montre le dernier réglage, pas sa copie d’avant', async () => {
+    const url = `/outing/${outing().id}`;
+    await openApp(url, { before: () => backend.outings.save(outing()) });
+    await header(startingWith(placeById('zaghouan')!.fr.name));
+    await advance(3000);
+    const copy = (await AsyncStorage.getItem(CACHE))!;
+    expect(copy).toContain(outing().id);
+    await type(fr.outing.addPerson, 'Youssef');
+    await press(button(fr.actions.add));
+    await advance(700);
+    // La copie s'écrit avec un temps de retard : la fermeture l'a devancée.
+    await reopenApp(url, () => AsyncStorage.setItem(CACHE, copy));
+    expect(await screen.findByText('Youssef')).toBeOnTheScreen();
+  });
+
+  /** Change le nom de la sortie, de « Avant » à « Après ». */
+  const rename = async () => {
     await press(button(startingWith('Avant')));
-    jest.spyOn(backend.outings, 'save').mockRejectedValue(new AppError('network'));
     await clear(fr.outing.name);
     await type(fr.outing.name, 'Après');
     await press(button(fr.actions.save));
     expect(await header('Après')).toBeOnTheScreen();
     await advance(1000);
-    expect(toastText()).toBe(fr.errors.network);
+  };
+
+  it('un réglage refusé par la source revient à ce qu’elle connaît', async () => {
+    await openApp(`/outing/${outing().id}`, { before: () => backend.outings.save(outing({ title: 'Avant' })) });
+    jest.spyOn(backend.outings, 'save').mockRejectedValue(new AppError('tooMany'));
+    await rename();
+    expect(toastText()).toBe(fr.errors.tooMany);
     expect(await header('Avant')).toBeOnTheScreen();
+  });
+
+  it('sans réseau, un réglage reste à l’écran et part au retour du réseau', async () => {
+    await openApp(`/outing/${outing().id}`, { before: () => backend.outings.save(outing({ title: 'Avant' })) });
+    await header('Avant');
+    await act(async () => backend.demo!.setOffline(true));
+    await act(async () => onlineManager.setOnline(false));
+    await rename();
+    expect(toastText()).toBe(fr.errors.outingWaits);
+    expect(await header('Après')).toBeOnTheScreen();
+    await act(async () => backend.demo!.setOffline(false));
+    expect(await backend.outings.list()).toMatchObject([{ title: 'Avant' }]);
+    await act(async () => onlineManager.setOnline(true));
+    await eventually(async () => expect(await backend.outings.list()).toMatchObject([{ title: 'Après' }]));
+    expect(await header('Après')).toBeOnTheScreen();
+  });
+
+  it('ce qui attendait le réseau ne suit pas la personne suivante', async () => {
+    await openApp(`/outing/${outing().id}`, {
+      member: true,
+      before: () => backend.outings.save(outing({ title: 'Avant' })),
+    });
+    await signedIn();
+    jest.spyOn(backend.outings, 'save').mockRejectedValue(new AppError('network'));
+    await rename();
+    await go('/settings');
+    await press(button(fr.settings.signOut));
+    await signedOut();
+    await act(async () => {
+      onlineManager.setOnline(false);
+      onlineManager.setOnline(true);
+    });
+    await advance(1000);
+    expect(queryClient.getQueryData(keys.outings) ?? []).toEqual([]);
+    expect(await backend.outings.list()).toEqual([]);
   });
 });
 

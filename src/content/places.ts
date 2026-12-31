@@ -23,7 +23,7 @@ export const PLACES: readonly Place[] = [
       name: 'Sidi Bou Saïd',
       hook: 'Le village bleu et blanc, posé au-dessus du golfe.',
       about:
-        'Des murs à la chaux, des portes cloutées et la mer au bout de chaque ruelle. Un décret protège le village depuis 1915, et c’est pour cela qu’il a gardé ses deux couleurs.',
+        'Des murs à la chaux, des portes cloutées et la mer au bout de chaque ruelle. Un décret protège le village depuis 1915. L’Unesco l’a inscrit au patrimoine mondial en juillet 2026.',
       todo: [
         'Descendre l’escalier jusqu’au petit port',
         'Voir le palais Ennejma Ezzahra et ses instruments de musique',
@@ -35,7 +35,7 @@ export const PLACES: readonly Place[] = [
       name: 'سيدي بوسعيد',
       hook: 'قرية زرقاء وبيضاء تطلّ على الخليج.',
       about:
-        'جدران مطلية بالجير وأبواب مرصّعة بالمسامير، وفي آخر كلّ زقاق بحر. يحمي القرية مرسوم صدر سنة 1915، ولذلك احتفظت بلونيها.',
+        'جدران مطلية بالجير وأبواب مرصّعة بالمسامير، وفي آخر كلّ زقاق بحر. يحمي القرية مرسوم صدر سنة 1915، وأدرجتها اليونسكو في التراث العالمي في جويلية 2026.',
       todo: ['انزل الدرج حتى الميناء الصغير', 'زر قصر النجمة الزهراء وآلاته الموسيقية', 'ذق البمبالوني وهو ساخن'],
       tip: 'خذ القطار من تونس البحرية: في نهاية الأسبوع، إيجاد مكان للسيارة أطول من الطريق.',
     },
@@ -43,7 +43,7 @@ export const PLACES: readonly Place[] = [
       name: 'سيدي بوسعيد',
       hook: 'الحومة الزرقاء والبيضاء، فوق البحر طول.',
       about:
-        'حيوط مجيّرة وبيبان بالمسامير، وفي آخر كل زنقة تلقى البحر. مرسوم من عام 1915 يحمي الحومة، على هذاكا قعدت بلونيها.',
+        'حيوط مجيّرة وبيبان بالمسامير، وفي آخر كل زنقة تلقى البحر. مرسوم من عام 1915 يحمي الحومة، واليونسكو قيّدتها في التراث العالمي في جويلية 2026.',
       todo: ['اهبط الدروج حتى للبور الصغير', 'شوف قصر النجمة الزهراء وآلات الموسيقى متاعو', 'كول بمبالوني سخون'],
       tip: 'اركب التي جي آم من تونس مارين: في الويكاند تبركن أطول ملّي تجي.',
     },
@@ -891,7 +891,7 @@ export const PLACES: readonly Place[] = [
       name: 'Les îles Kerkennah',
       hook: 'Des îles plates où l’on plante des palmes dans la mer.',
       about:
-        'La charfia, une haie de palmes qui guide le poisson, est inscrite depuis 2020 au patrimoine immatériel de l’Unesco. Ici, on marche dans l’eau longtemps avant d’avoir pied perdu.',
+        'La charfia, une haie de palmes qui guide le poisson, est inscrite depuis 2020 au patrimoine immatériel de l’Unesco. Ici, on marche longtemps dans l’eau avant de perdre pied.',
       todo: ['Sortir en felouque voir les charfias', 'Louer un vélo : tout est plat', 'Goûter le poulpe séché'],
       tip: 'On traverse en bac depuis Sfax, environ une heure. En été, arrive bien avant le départ.',
     },

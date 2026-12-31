@@ -9,6 +9,5 @@ const run = (fn: () => Promise<void>) => {
 export const haptics = {
   select: () => run(() => Haptics.selectionAsync()),
   press: () => run(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)),
-  door: () => run(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)),
   success: () => run(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)),
 };

@@ -1,0 +1,42 @@
+# Organiser une sortie sur un téléphone simulé : une idée, la sortie, une pause, une note, puis on ferme l'application et on la retrouve.
+appId: app.hkeya.mobile
+name: Organiser
+---
+- launchApp:
+    clearState: true
+    permissions: { all: deny }
+- extendedWaitUntil: { visible: 'Français', timeout: 120000 }
+- tapOn: 'Français'
+- tapOn: 'Trouver une sortie'
+- tapOn: 'Continuer'
+- tapOn: 'Voir mes idées'
+- extendedWaitUntil: { visible: 'Où on va ?', timeout: 30000 }
+- scrollUntilVisible: { element: 'Propose-moi une journée', direction: DOWN }
+- tapOn: 'Propose-moi une journée'
+- extendedWaitUntil: { visible: 'Créer la sortie', timeout: 20000 }
+- waitForAnimationToEnd
+- takeScreenshot: 12-idee
+- tapOn: 'Créer la sortie'
+- extendedWaitUntil: { visible: 'Départ de Tunis', timeout: 20000 }
+- waitForAnimationToEnd
+- takeScreenshot: 13-sortie
+- scrollUntilVisible: { element: 'Ajouter une pause', direction: DOWN }
+- tapOn: 'Ajouter une pause'
+- extendedWaitUntil: { visible: 'Café', timeout: 20000 }
+- tapOn: 'Café'
+- takeScreenshot: 14-pause
+- tapOn: 'Ajouter'
+- scrollUntilVisible: { element: 'Note', direction: DOWN }
+- tapOn: 'Note'
+- inputText: 'Code 4512'
+- waitForAnimationToEnd
+- takeScreenshot: 15-note
+# L'enregistrement suit d'une demi-seconde le dernier geste.
+- stopApp
+- launchApp
+- extendedWaitUntil: { visible: 'Ta prochaine sortie.*', timeout: 60000 }
+- takeScreenshot: 16-prochaine-sortie
+- tapOn: 'Ta prochaine sortie.*'
+- extendedWaitUntil: { visible: 'Départ de Tunis', timeout: 20000 }
+- scrollUntilVisible: { element: 'Code 4512', direction: DOWN, timeout: 40000 }
+- takeScreenshot: 17-retrouvee

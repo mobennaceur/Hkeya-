@@ -6,6 +6,7 @@ import { space } from '@/design-system/tokens';
 import { useI18n } from '@/i18n';
 import { addDays, today } from '@/lib/days';
 import { LIMITS, type Place, type Visit } from '@/lib/domain';
+import { haptics } from '@/lib/haptics';
 import { useClock } from '@/lib/useClock';
 
 import { useRemoveVisit, useSaveVisit } from '../queries';
@@ -42,6 +43,7 @@ export function VisitSheet({ place, visit, visible, onClose }: VisitSheetProps) 
           title={t.visit.save}
           onPress={() => {
             save.mutate({ placeId: place.id, day, note });
+            haptics.success();
             onClose();
             toast(t.visit.saved, 'check');
           }}

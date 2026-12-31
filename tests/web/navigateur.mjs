@@ -12,7 +12,7 @@ const TYPES = {
   '.html': 'text/html',
   '.js': 'text/javascript',
   '.css': 'text/css',
-  '.ttf': 'font/ttf',
+  '.woff2': 'font/woff2',
   '.png': 'image/png',
   '.webp': 'image/webp',
   '.ico': 'image/x-icon',
@@ -87,9 +87,15 @@ export const day = (offset) => {
 };
 const visit = (id, placeId, minutes, label = '') => ({ id, placeId, label, minutes });
 
+/** Ce que la personne a écrit de sa main. Une interface arabe avec des mots français dedans : c'est courant, et c'est ce que les essais montrent. */
+const HAND = {
+  fr: { lunch: 'Déjeuner', water: 'De l’eau', hat: 'Chapeau', note: 'Rendez-vous à 8 h 45 devant la pharmacie.' },
+  ar: { lunch: 'الغداء', water: 'ماء', hat: 'قبّعة', note: 'الموعد 8:45 أمام الصيدليّة.' },
+};
+
 /** Un appareil qui a déjà servi : deux sorties à venir, une passée, trois visites, trois lieux gardés, une proposition. */
 export const OUTING = '11111111-1111-4111-8111-111111111111';
-const used = () => {
+const used = (hand) => {
   const now = new Date().toISOString();
   const outing = (id, over) => ({ id, title: '', startsAt: '09:00', from: 'tunis', people: [], pack: [], note: '', updatedAt: now, ...over }); // prettier-ignore
   return {
@@ -108,13 +114,13 @@ const used = () => {
         outings: [
           outing(OUTING, {
             day: day(1),
-            stops: [visit('a', 'zaghouan', 180), visit('b', null, 60, 'Déjeuner'), visit('c', 'takrouna', 90)],
+            stops: [visit('a', 'zaghouan', 180), visit('b', null, 60, hand.lunch), visit('c', 'takrouna', 90)],
             people: ['Leïla', 'Youssef', 'مريم'],
             pack: [
-              { id: 'p1', text: 'De l’eau', done: true },
-              { id: 'p2', text: 'Chapeau', done: false },
+              { id: 'p1', text: hand.water, done: true },
+              { id: 'p2', text: hand.hat, done: false },
             ],
-            note: 'Rendez-vous à 8 h 45 devant la pharmacie.',
+            note: hand.note,
           }),
           outing('22222222-2222-4222-8222-222222222222', {
             title: 'Djerba en famille, trois jours',
@@ -140,13 +146,13 @@ const used = () => {
   };
 };
 
-/** Ouvre un appareil neuf, ou un appareil qui a déjà servi (`full`). Les erreurs de la console s'accumulent dans `errors`. */
+/** Ouvre un appareil neuf, ou un appareil qui a déjà servi (`full`, `written` pour la langue de la main). Les erreurs de la console s'accumulent dans `errors`. */
 export async function device(browser, url, options = {}) {
-  const { width = 390, height = 844, full = false, here = null, ...wanted } = options;
+  const { width = 390, height = 844, full = false, written = 'fr', here = null, density = 1, ...wanted } = options;
   const preferences = { locale: 'fr', appearance: 'light', textScale: 'normal', onboarded: true, installLater: true, ...wanted }; // prettier-ignore
   const context = await browser.newContext({
     viewport: { width, height },
-    deviceScaleFactor: 1,
+    deviceScaleFactor: density,
     reducedMotion: 'reduce',
     hasTouch: true,
     locale: 'fr-FR',
@@ -162,7 +168,7 @@ export async function device(browser, url, options = {}) {
     (entries) => entries.forEach(([key, value]) => localStorage.getItem(key) ?? localStorage.setItem(key, value)),
     [
       ['hkeya.preferences', JSON.stringify({ state: preferences, version: 2 })],
-      ...(full ? [['hkeya.local.v2', JSON.stringify(used())]] : []),
+      ...(full ? [['hkeya.local.v2', JSON.stringify(used(HAND[written]))]] : []),
     ],
   );
   const open = async (path) => {

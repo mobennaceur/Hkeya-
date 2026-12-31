@@ -1,107 +1,98 @@
 # Identité et design system
 
-Le catalogue vivant se trouve dans l'application : Paramètres, À propos, Catalogue des composants. Il montre le code réel, dans la langue, le thème et la taille de texte choisis.
+Le code fait foi : `src/design-system` contient les jetons, les composants, les icônes et la marque. Une planche illustrée accompagne le projet.
 
-## Direction
+## Direction : Tounsi Premium
 
-**La Tunisie par ses objets, sans carte postale.** Pas de jasmin en filigrane, pas de dôme en fond d'écran, pas de drapeau. L'identité vient de trois objets du quotidien qui servent à quelque chose dans l'application : le carreau, la porte, la plaque de rue.
+**La Tunisie par ses lieux et sa lumière.** Pas de dôme en filigrane, pas de jasmin, pas de drapeau. L'identité tient à quatre choses, et chacune sert à quelque chose dans l'application.
 
-L'audace est placée à un seul endroit, les carreaux. Tout le reste se tait : fonds clairs, filets fins, une seule forme de bouton.
+- **L'image d'un lieu.** Chaque lieu a la sienne, dessinée en 3D pour HKEYA avec la même lumière rasante, les mêmes matières et la même palette. Elle dit où l'on va avant tout texte.
+- **Le nom calligraphié.** Posé dans le ciel de l'image, en arabe dans toutes les langues, comme une enseigne.
+- **La porte.** Le H du logo est une porte, un soleil terracotta dans l'ouverture.
+- **L'étoile et la croix.** Le motif des carreaux tunisiens, réduit à un trait. Il reste derrière la marque ou au bout d'une carte, jamais sous une phrase.
+
+Tout le reste se tait : fonds clairs, grands blancs, une seule forme de bouton, aucun filet décoratif.
 
 ## Marque
 
-- **Symbole.** Une porte qui parle : l'arc outrepassé, la queue d'une bulle, une lumière chaude dans l'ouverture. Il se lit à 16 points.
-- **Lettrage HKEYA.** Dessiné pour la marque. Le H, le Y et le A partagent la même arche.
-- **Lettrage حكاية.** Coufique, d'après Reem Kufi Bold. L'interface arabe l'emploie à la place du lettrage latin.
-- **Fichiers.** `assets/brand` contient l'icône, les couches Android, l'écran de démarrage et les logos SVG : principal, clair, arabe, bilingue, symbole, monochrome. `npm run assets` les régénère depuis les tracés du code.
+- **Logo principal.** HKEYA, lettres dessinées pour la marque. Le H, l'Y et le A partagent la même arche.
+- **Symbole.** Le H seul, pour l'icône et les petites tailles. Il se lit à 16 points.
+- **Fichiers.** `assets/brand` : logo et symbole en version foncée, claire et monochrome, motif, icône iOS, couches Android, écran de démarrage. `npm run assets` les refabrique depuis les tracés de `src/design-system/brand/paths.ts`.
 
-Espace libre autour du symbole : la largeur de la porte. Pas d'ombre, pas de dégradé, pas de rotation. Sur le bleu, la bulle passe au blanc cassé et la porte reste terracotta.
+Garder autour du logo un espace égal à la largeur du H. Ne pas l'incliner, ne pas l'ombrer. Sur un fond foncé, les lettres passent au blanc cassé et le soleil reste terracotta.
 
 ## Couleurs
 
-| Nom                | Valeur    | Emploi                                       |
-| ------------------ | --------- | -------------------------------------------- |
-| Bleu Sidi Bou Saïd | `#287FA5` | Identité, sélection, avancement, plaques     |
-| Bleu profond       | `#173D52` | Navigation, commande principale, lecteur     |
-| Blanc cassé        | `#F8F5EF` | Fond                                         |
-| Sable              | `#E8D9C3` | Surfaces secondaires, carreaux nus           |
-| Terracotta         | `#C76D4B` | La voix : porte « Raconter », enregistrement |
-| Vert olive         | `#75836A` | Carreaux, confirmations                      |
-| Noir charbon       | `#252525` | Texte                                        |
+| Nom                | Valeur    | Emploi                                              |
+| ------------------ | --------- | --------------------------------------------------- |
+| Bleu Sidi Bou Saïd | `#287FA5` | Identité : gouvernorats visités, liens, carte bleue |
+| Bleu profond       | `#173D52` | Navigation, titres, commande principale, repères    |
+| Blanc cassé        | `#F8F5EF` | Fond principal                                      |
+| Sable tunisien     | `#E8D9C3` | Terre sur la carte, commande secondaire             |
+| Terracotta         | `#C76D4B` | Accent : lieu choisi, nouveauté, soleil du logo     |
+| Vert olive         | `#75836A` | Confirmations                                       |
+| Noir charbon       | `#252525` | Texte principal                                     |
 
-Les autres teintes sont des dérivés, assombris pour le texte ou éclaircis pour la nuit. Un exemple : le blanc sur la terracotta officielle donne 3,7 pour 1. C'est assez pour une icône, trop peu pour un texte. Les boutons terracotta emploient donc `#B35B3B`, à 4,7 pour 1.
+Les autres teintes sont des dérivés, assombris pour le texte ou éclaircis pour la nuit. Le blanc sur la terracotta officielle donne 3,7 pour 1 : assez pour une icône, trop peu pour un texte. Un texte emploie donc `#B35B3B`.
 
-`src/design-system/palette.ts` est le seul fichier où une couleur s'écrit. Le linter refuse les autres, en hexadécimal, en `rgb()` ou par leur nom. Un composant demande un rôle (`textSoft`, `warm`, `control`), jamais une couleur.
-
-Le contour d'une commande (champ, case, pastille) emploie `control`, à 3 pour 1 au moins sur son fond. Un simple filet entre deux blocs emploie `line`, plus discret.
-
-Trois thèmes : clair (par défaut), nuit, lecteur. Les tests mesurent vingt-et-un couples de texte et huit couples graphiques dans chacun.
+`palette.ts` est le seul fichier où une couleur s'écrit, le linter refuse les autres. Un composant demande un rôle (`textSoft`, `warm`, `control`), jamais une couleur. Deux thèmes, clair et nuit. Les tests mesurent 29 couples de texte à 4,5 pour 1 et 10 couples graphiques à 3 pour 1 dans chacun.
 
 ## Typographie
 
-**Reem Kufi** pour les titres : un coufique moderne, dont le latin a la même ossature. **Readex Pro** pour tout le reste : latin et arabe dessinés ensemble, donc de même gris.
+**Zain** pour l'interface : latin et arabe dessinés ensemble, donc de même gris, en trois graisses. **Aref Ruqaa** pour les noms de lieux calligraphiés, et rien d'autre.
 
-Les deux polices sont réduites à l'utile et complétées avec « ڨ » et « پ », qui manquaient. L'arabe reçoit 16 % d'interligne en plus pour loger voyelles et points. Onze styles, de `hero` (36) à `tab` (11,5), plus `caption` pour les deux chiffres posés dans une icône. Le réglage « Taille du texte » s'ajoute à celui du téléphone.
+Douze styles, de `hero` (56) à `tab` (13). L'arabe reçoit 12 % d'interligne en plus pour ses voyelles et ses points. Le réglage « Taille du texte » s'ajoute à celui du téléphone, jusqu'à 1,3.
 
 ## Formes, espaces, mouvement
 
 - Rythme de 4 points : 2, 4, 8, 12, 16, 20, 24, 32, 48.
-- Le rayon dit ce qu'est un objet : 5 pour un carreau, 6 pour une plaque, 12 pour un champ, 26 pour une feuille, pastille pour une commande.
-- Joint de 3 points entre deux carreaux, partout.
-- Cible tactile : 48 points pour une commande. Un filtre ou un bouton compact descend à 44. Le curseur de lecture en fait 40 de haut sur toute la largeur.
-- Durées : 100, 150, 200 ou 300 ms. Entrée en décélération, sortie en accélération, sans rebond. Seules la transformation et l'opacité s'animent. Une exception : le battement des formes en attente dure 900 ms, car il dit que le chargement continue.
-- Le réglage « réduire les animations » du téléphone est respecté.
-- Retour tactile : léger pour lire et garder, moyen pour la porte, succès pour un carreau posé.
+- Rayons : 14 pour un champ, 22 pour une image ou une carte, 28 pour une feuille, pastille pour une commande.
+- Une seule ombre, très légère, sous ce qui flotte : barre de navigation, fiche de la carte, message.
+- Cible tactile : 48 points pour une commande, 44 pour un filtre.
+- Durées : 100, 150, 200 ou 300 ms. Entrée en décélération, sortie en accélération, sans rebond. Le réglage « réduire les animations » du téléphone est respecté.
+- Retour tactile : léger pour choisir et ouvrir, succès pour une sortie créée ou une visite ajoutée.
 
-## Carreaux
+## Icônes
 
-Neuf motifs, un par thème. Trois dessins et trois cuissons par motif, soit 81 carreaux. L'identifiant de l'histoire choisit le sien : le même sur tous les téléphones, sans image à télécharger.
-
-| Thème        | Motif                                                    |
-| ------------ | -------------------------------------------------------- |
-| Contes       | Étoile à huit branches                                   |
-| Souvenirs    | Rosace à huit pétales                                    |
-| Le quartier  | Quatre portes ouvertes sur une place                     |
-| Cuisine      | Quatre rameaux d’olivier                                 |
-| La mer       | Écailles, du large vers le rivage                        |
-| Loin du pays | Rose des vents                                           |
-| Légendes     | Patte de lion des céramiques de Qallaline                |
-| Pour rire    | Losanges du margoum                                      |
-| Football     | Octogones et cabochons, comme un ballon sur le carrelage |
+Cinquante icônes dessinées pour HKEYA. Un trait de 1,8 sur une grille de 24, extrémités rondes. L'onglet actif reçoit un détail terracotta. Une icône qui porte une direction se retourne en arabe.
 
 ## Composants
 
-| Composant                                  | Rôle                         | Variantes et états                                                                                   |
-| ------------------------------------------ | ---------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `Button`                                   | Une action, un verbe         | `primary`, `secondary`, `warm`, `quiet`, `danger` ; compact, large, en cours, inactif                |
-| `IconButton`                               | Action répétée               | Rempli, avec point de nouveauté ou chiffres au centre ; nom lu obligatoire                           |
-| `Chip`                                     | Filtre ou choix court        | Bouton, case, choix unique ; sélectionné                                                             |
-| `TextField`                                | Saisie                       | Étiquette toujours visible, aide, erreur, compteur, plusieurs lignes                                 |
-| `SelectField`                              | Choix dans une longue liste  | Valeur visible, liste dans une feuille                                                               |
-| `Options`                                  | Choix unique ou multiple     | Avec aide et image                                                                                   |
-| `Row`, `SwitchRow`, `Section`              | Réglages et menus            | Chevron si la ligne mène ailleurs                                                                    |
-| `Sheet`, `useSheetSteps`, `Confirm`        | Feuille du bas, confirmation | Une seule feuille à la fois, qui change de contenu ; ferme par le fond, la croix, Échap ou le retour |
-| `ToastHost`                                | Message bref                 | Passe devant les feuilles et le lecteur ; annoncé aux lecteurs d'écran                               |
-| `Banner`                                   | Information dans la page     | Avec icône et action                                                                                 |
-| `EmptyState`, `ErrorState`, `ListSkeleton` | Vide, panne, attente         | Toujours un geste pour en sortir                                                                     |
-| `Scrubber`                                 | Curseur de lecture           | De gauche à droite dans toutes les langues ; clavier                                                 |
-| `Plate`                                    | Un lieu                      | Une ou deux langues                                                                                  |
-| `Tile`, `PaintingTile`                     | Une histoire                 | Peint, en cours, nu                                                                                  |
-| `Door`, `BlankDoor`                        | Une personne                 | 48 portes ; vierge pour un visiteur                                                                  |
+| Composant                                         | Rôle                              | Variantes et états                                                                    |
+| ------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------- |
+| `Button`                                          | Une action, un verbe              | Principal, secondaire, discret, sur image, danger ; compact, large, en cours, inactif |
+| `IconButton`                                      | Action répétée                    | Avec point de nouveauté ; nom lu obligatoire                                          |
+| `Chip`                                            | Filtre ou raccourci               | Case, choix unique ou simple action ; sélectionné                                     |
+| `TextField`, `SearchField`, `SelectField`         | Saisie et choix                   | Étiquette toujours visible, aide, erreur, compteur                                    |
+| `DayPicker`, `Stepper`                            | Jour, heure, durée                | Aujourd'hui, choisi, passé ; bornes                                                   |
+| `Row`, `Rows`, `SwitchRow`, `Options`, `Section`  | Réglages, menus, choix            | Chevron si la ligne mène ailleurs                                                     |
+| `Sheet`, `Confirm`                                | Feuille du bas, confirmation      | Ferme par le fond, la croix, Échap ou le retour                                       |
+| `ToastHost`, `Banner`                             | Message bref, information de page | Annoncés aux lecteurs d'écran                                                         |
+| `EmptyState`, `ErrorState`, `Skeleton`, `Spinner` | Vide, panne, attente              | Toujours un geste pour en sortir                                                      |
+| `Sign`                                            | Nom calligraphié                  | Se réduit pour tenir dans la place donnée                                             |
+| `Motif`, `BrandPanel`                             | Motif et marque                   | Fondu du côté du texte                                                                |
+| `PlaceCard`, `PlaceTile`, `PlaceRow`              | Un lieu                           | Grande carte, vignette, ligne                                                         |
+| `OutingCard`, `Timeline`                          | Une sortie                        | À venir, passée ; route, lieu, pause, retour                                          |
+| `Passport`                                        | Carte des gouvernorats visités    | Vide, en cours, complète                                                              |
 
 ## Rédaction
 
 - On tutoie. Phrases courtes, présent, verbes concrets.
-- Un bouton dit ce qui va se passer : « Garder pour moi », jamais « OK ».
+- Un bouton dit ce qui va se passer : « Créer la sortie », jamais « OK ».
 - Une erreur dit la cause, puis le geste : « Pas de connexion. Vérifie ton réseau, puis réessaie. »
-- Le genre de la personne n'est jamais supposé.
-- Le derja est écrit comme il se parle, avec ses mots : « حيطي », « ابعثها ».
+- Une estimation se dit comme telle : « environ 55 km ».
+- Le derja est écrit comme il se parle.
+
+## Les images des lieux
+
+Rendues avec Blender à partir de scènes écrites pour HKEYA, 960 × 1200, ciel en haut et sujet en bas pour laisser la place au nom. `tools/images/build.py` les prépare en deux tailles WebP et mesure pour chacune la couleur du ciel, l'encre la plus lisible et la largeur du nom. L'ensemble pèse 2,3 Mo.
+
+Ce sont des dessins, et la page d'un lieu le dit : « Image dessinée pour HKEYA », avec un lien vers de vraies photos.
 
 ## Ajouter un composant
 
-1. Chercher d'abord dans le catalogue. Trois usages au moins avant d'en créer un.
+1. Chercher d'abord dans la liste. Trois usages au moins avant d'en créer un.
 2. Styles par `makeStyles`, couleurs par rôle, espaces par `space`.
 3. `start` et `end`, jamais gauche et droite.
-4. Nom lu, rôle et état exposés avec les attributs `aria-*`, compris par iOS, Android et le navigateur.
-5. Son annonce dit tout ce qu'il montre. Les morceaux s'assemblent avec `join`, qui met la virgule de la bonne écriture.
-6. L'ajouter au catalogue, puis lancer `npm run test:web`.
+4. Nom lu, rôle et état exposés avec les attributs `aria-*`.
+5. Lancer `npm run test:web` : chaque écran passe en trois langues, de 320 à 820 points, avec le texte très grand et l'audit d'accessibilité.

@@ -1,14 +1,14 @@
 # Installer Supabase
 
-Compte une vingtaine de minutes. Aucun outil à installer si tu passes par le site.
+Compter une vingtaine de minutes. Sans cette étape, l'application reste en démonstration : tout marche, et tout reste sur l'appareil.
 
 ## 1. Créer le projet
 
-Sur supabase.com, crée un projet. Choisis une région proche des utilisateurs (Paris ou Francfort). Garde le mot de passe de la base dans un gestionnaire de mots de passe.
+Sur supabase.com, créer un projet dans une région proche des utilisateurs (Paris ou Francfort). Garder le mot de passe de la base dans un gestionnaire de mots de passe.
 
 ## 2. Créer les tables et les règles
 
-**Avec la ligne de commande :**
+Avec la ligne de commande :
 
 ```bash
 npx supabase login
@@ -16,31 +16,47 @@ npx supabase link --project-ref <référence du projet>
 npx supabase db push
 ```
 
-**Ou à la main :** ouvre SQL Editor et exécute les fichiers de `supabase/migrations`, un par un, dans l'ordre de leur nom.
+Ou à la main : ouvrir SQL Editor et exécuter les fichiers de `supabase/migrations`, un par un, dans l'ordre de leur nom.
 
-| Fichier             | Contenu                                                                                  |
-| ------------------- | ---------------------------------------------------------------------------------------- |
-| `…090000_tables`    | Tables, contraintes, index, fonction de recherche                                        |
-| `…090100_rules`     | Création du profil, limites par jour, compteurs, notifications, signalements, modération |
-| `…090200_access`    | Droits par colonne et politiques par ligne                                               |
-| `…090300_functions` | Requêtes de l'application, annonce d'un envoi, suppression du compte, ménage             |
-| `…090400_storage`   | Compartiment audio privé et ses règles                                                   |
-| `…090500_reference` | Thèmes et régions, générés depuis les traductions                                        |
+| Fichier             | Contenu                                                                                 |
+| ------------------- | --------------------------------------------------------------------------------------- |
+| `…090000_tables`    | Lieux, profils, carnet, sorties et leurs étapes, propositions ; nettoyage des textes    |
+| `…090100_functions` | Création du profil, limite par jour, enregistrement d'une sortie, suppression du compte |
+| `…090200_access`    | Droits par colonne et politiques par ligne                                              |
+| `…090300_places`    | Les 31 lieux, générés depuis `src/content/places.ts`                                    |
 
-## 3. Régler les comptes
+## 3. Le modèle
+
+```mermaid
+erDiagram
+  profiles ||--o{ saves : garde
+  profiles ||--o{ visits : visite
+  profiles ||--o{ outings : prépare
+  profiles ||--o{ suggestions : propose
+  places ||--o{ saves : ""
+  places ||--o{ visits : ""
+  outings ||--|{ outing_stops : "étapes"
+  outings ||--o{ outing_people : "prénoms"
+  outings ||--o{ outing_pack : "à emporter"
+  places ||--o{ outing_stops : ""
+```
+
+Chaque ligne appartient à une personne, et elle seule la lit. Les lieux sont publics, en lecture seule. Une sortie ne s'écrit que par la fonction `save_outing`, qui vérifie le propriétaire et enregistre tout ou rien. Supprimer un compte efface tout ce qui en dépend.
+
+## 4. Régler les comptes
 
 Dans Authentication, rubrique URL Configuration :
 
-- Site URL : `hkeya://auth/callback`
-- Redirect URLs : `hkeya://auth/callback` et `hkeya://auth/recovery`. Ajoute `http://localhost:8081/auth/callback` et `http://localhost:8081/auth/recovery` pour le développement dans un navigateur.
+- Site URL : `https://mobennaceur.github.io/Hkeya-/`
+- Redirect URLs : `hkeya://auth/callback`, `hkeya://auth/recovery`, `https://mobennaceur.github.io/Hkeya-/auth/callback` et `https://mobennaceur.github.io/Hkeya-/auth/recovery`. Pour le développement dans un navigateur, ajouter `http://localhost:8081/auth/callback` et `http://localhost:8081/auth/recovery`.
 
-Dans Sign In / Providers, rubrique Email : garde la confirmation d'adresse active, huit caractères au minimum, lettres et chiffres, et active « Secure password change ».
+Dans Sign In / Providers, rubrique Email : garder la confirmation d'adresse, huit caractères au minimum, lettres et chiffres, et activer « Secure password change ».
 
-L'envoi d'e-mails intégré à Supabase est limité à quelques messages par heure. Avant l'ouverture, branche un service d'envoi (SMTP) et traduis les deux modèles : confirmation et nouveau mot de passe.
+L'envoi d'e-mails intégré à Supabase est limité à quelques messages par heure. Avant l'ouverture, brancher un service d'envoi (SMTP) et traduire les deux modèles : confirmation et nouveau mot de passe.
 
-## 4. Brancher l'application
+## 5. Brancher l'application
 
-Dans Project Settings, rubrique API Keys, copie l'adresse du projet et la clé **publishable** dans `.env` :
+Dans Project Settings, rubrique API Keys, copier l'adresse du projet et la clé **publishable** dans `.env` :
 
 ```
 EXPO_PUBLIC_DATA_SOURCE=supabase
@@ -48,55 +64,33 @@ EXPO_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxx
 ```
 
-Relance avec `npx expo start --clear`. Paramètres, rubrique Données, doit afficher « Serveur joignable ». L'écran interroge vraiment le serveur avant de l'écrire.
+Relancer avec `npx expo start --clear`. Réglages, rubrique Données, doit afficher « Serveur joignable ». L'écran interroge vraiment le serveur avant de l'écrire.
+
+Pour l'application en ligne, déclarer les deux dernières variables dans le dépôt GitHub : Settings, Secrets and variables, Actions, onglet Variables. L'envoi suivant sur `main` les emploie.
 
 La clé secrète (`service_role` ou `sb_secret_…`) contourne toutes les règles. Elle ne va ni dans `.env`, ni dans le code, ni dans un message. Placée par erreur dans une variable `EXPO_PUBLIC_…`, elle arrête la construction.
 
-## 5. Vérifier
+## 6. Vérifier
 
-1. Crée deux comptes sur deux appareils.
-2. Avec le premier, publie une histoire publique et une histoire « Moi uniquement ».
-3. Avec le second, vérifie que seule la première apparaît, qu'elle se joue, et que le merci arrive.
-4. Dans Supabase, ouvre Advisors, rubrique Security, et traite chaque alerte.
+1. Sans compte, créer une sortie et garder un lieu. Ouvrir un compte : les deux doivent y être.
+2. Se connecter sur un second appareil : même carnet, même sortie.
+3. Ouvrir un second compte : il ne voit rien du premier.
+4. Dans Supabase, ouvrir Advisors, rubrique Security, et traiter chaque alerte.
 
-## Modérer
+## Répondre aux propositions
 
-Trois signalements de personnes différentes, venus de comptes ouverts depuis plus d'un jour, retirent une histoire du public. Son auteur la voit encore et en est prévenu. La décision revient à un humain, depuis SQL Editor :
-
-```sql
--- Ce qui attend une décision : histoires et personnes, avec les motifs et les précisions.
--- La colonne « avant » montre le titre ou le nom signalé, s'il a changé depuis.
-select * from private.moderation;
-
--- Rien à reprocher : l'histoire revient, et de nouveaux signalements ne la retireront plus tant qu'elle n'est pas réécrite
-select private.keep_story('<story_id>');
-
--- Contraire aux règles : elle disparaît pour tous, auteur compris, et son enregistrement sera effacé
-select private.remove_story('<story_id>');
-
--- Signalements contre une personne, une fois la décision prise (true : fondés, false : infondés)
-select private.close_reports('<person_id>', true);
-```
-
-Seul l'accès au tableau de bord Supabase ouvre ces commandes. L'application ne peut pas les appeler. Un signalement reste même si la personne qui l'a envoyé supprime son compte : il perd alors son nom.
-
-## Faire le ménage
-
-Un envoi interrompu, un compte supprimé en pleine coupure ou une histoire retirée laissent un fichier audio que plus rien n'utilise. Supabase n'efface un fichier que par son API, donc un petit script s'en charge :
-
-```bash
-SUPABASE_URL=https://xxxx.supabase.co SUPABASE_SECRET_KEY=sb_secret_xxxx node tools/backend/clean.mjs
-```
-
-`.github/workflows/menage.yml` le lance chaque nuit. Il lui faut, dans les réglages du dépôt GitHub, la variable `EXPO_PUBLIC_SUPABASE_URL` et le secret `SUPABASE_SECRET_KEY`. Sans la première, il ne fait rien.
-
-## Ajouter le texte d'une histoire
-
-La colonne `segments` contient les phrases et leurs bornes en millisecondes. Elle n'est modifiable que par le serveur :
+Une proposition attend une décision humaine, depuis SQL Editor :
 
 ```sql
-update stories set segments = '[{"s":0,"e":3200,"t":"Première phrase."},{"s":3200,"e":7400,"t":"La suite."}]' where id = '<id>';
+-- Ce qui attend, la plus ancienne en tête
+select id, name, region, kind, text, created_at from public.suggestions where status = 'received' order by created_at;
+
+-- Acceptée ou non retenue : la personne en est prévenue dans ses avis
+update public.suggestions set status = 'accepted' where id = '<id>';
+update public.suggestions set status = 'declined' where id = '<id>';
 ```
+
+L'application ne peut pas changer cet état. Un lieu accepté s'ajoute ensuite au catalogue, avec ses textes, son image et ses sources.
 
 ## Développer sans projet
 

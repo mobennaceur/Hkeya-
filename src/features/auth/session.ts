@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 
+import { dropUnsentOutings } from '@/features/outings/queries';
 import { usePreferences } from '@/features/preferences/store';
 import { backend, type Session } from '@/services';
 import { keys, persister, queryClient } from '@/services/query';
@@ -12,11 +13,11 @@ interface SessionState {
 
 export const useSession = create<SessionState>()(() => ({ status: 'loading', session: null }));
 
-export const isMember = () => useSession.getState().status === 'member';
 export const useIsMember = () => useSession((s) => s.status === 'member');
 
 /** Efface ce qui a été reçu pour un compte, en mémoire et sur l'appareil. Les écrans repartent chercher leur contenu. */
 function forgetAccount() {
+  dropUnsentOutings();
   void queryClient.resetQueries({ queryKey: keys.me });
   void persister.removeClient();
   usePreferences.getState().set({ seen: [] });

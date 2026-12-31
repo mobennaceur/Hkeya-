@@ -38,27 +38,6 @@ interface SheetProps {
   onClose: () => void;
 }
 
-export interface SheetSteps<S extends string> {
-  readonly visible: boolean;
-  readonly step: S;
-  open(step?: S): void;
-  close(): void;
-}
-
-/**
- * Une feuille à plusieurs étapes : un menu, puis la question qu'il pose. Une seule fenêtre pour toutes,
- * car iOS refuse d'en ouvrir une seconde pendant que la première se ferme.
- */
-export function useSheetSteps<S extends string>(first: S): SheetSteps<S> {
-  const [state, setState] = useState({ visible: false, step: first });
-  return {
-    ...state,
-    open: (step: S = first) => setState({ visible: true, step }),
-    /** L'étape reste en place pendant que la feuille redescend. */
-    close: () => setState((s) => ({ ...s, visible: false })),
-  };
-}
-
 /** Feuille qui monte du bas : choix, menus et confirmations. Se ferme par le fond, la croix, Échap ou le geste retour. */
 export function Sheet({ visible, title, content, onClose, children }: PropsWithChildren<SheetProps>) {
   const styles = useStyles();

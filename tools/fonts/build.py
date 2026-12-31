@@ -2,6 +2,7 @@
 
 Usage : python tools/fonts/build.py <dossier node_modules/@expo-google-fonts> assets/fonts
 Sources : Zain et Aref Ruqaa, licence SIL OFL 1.1 (voir assets/fonts/OFL-*.txt).
+Chaque police sort en TTF pour les téléphones et en WOFF2 pour les navigateurs, deux fois plus léger (demande le module brotli).
 """
 import copy, glob, os, sys
 
@@ -103,10 +104,12 @@ def save(font, name, codes, must):
     path = os.path.join(OUT, name)
     font.save(path)
     cmap = font.getBestCmap()
+    font.flavor = 'woff2'
+    font.save(os.path.join(OUT, 'web', name.replace('.ttf', '.woff2')))
     print(name, os.path.getsize(path) // 1024, 'Ko', font['name'].getDebugName(6), 'manquants :', [c for c in must if ord(c) not in cmap] or 'aucun')
 
 
-os.makedirs(OUT, exist_ok=True)
+os.makedirs(os.path.join(OUT, 'web'), exist_ok=True)
 source = lambda pattern: TTFont(glob.glob(os.path.join(SRC, pattern), recursive=True)[0])
 everything = [c for a, b in LATIN + ARABIC for c in range(a, b + 1)]
 for weight in ('Regular', 'Bold', 'Black'):

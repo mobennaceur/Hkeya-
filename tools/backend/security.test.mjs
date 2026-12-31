@@ -77,14 +77,27 @@ before(async () => {
 after(() => backend.close());
 
 describe('vie privée', () => {
-  const OWNED = ['profiles', 'saves', 'visits', 'outings', 'outing_stops', 'outing_people', 'outing_pack', 'suggestions'];
+  const OWNED = [
+    'profiles',
+    'saves',
+    'visits',
+    'outings',
+    'outing_stops',
+    'outing_people',
+    'outing_pack',
+    'suggestions',
+  ];
 
   it('rien de ce qu’une personne garde ne se lit chez une autre, ni pour un visiteur', async () => {
     for (const table of OWNED) {
       assert.ok(granted(await leila.db.from(table).select('*')).length, `${table} : sa propriétaire la lit`);
       denied(await client().from(table).select('*'));
       const others = await karim.db.from(table).select('*');
-      if (table === 'profiles') assert.deepEqual(granted(others).map((p) => p.id), [karim.id]);
+      if (table === 'profiles')
+        assert.deepEqual(
+          granted(others).map((p) => p.id),
+          [karim.id],
+        );
       else denied(others);
     }
   });
@@ -175,9 +188,7 @@ describe('contourner les règles', () => {
     const who = await join('Coupée');
     const row = suggestion(who);
     for (let i = 0; i < 12; i++)
-      granted(
-        await who.db.from('suggestions').upsert(row, { ignoreDuplicates: true, onConflict: 'id' }).select('id'),
-      );
+      granted(await who.db.from('suggestions').upsert(row, { ignoreDuplicates: true, onConflict: 'id' }).select('id'));
     assert.equal(granted(await who.db.from('suggestions').select('id')).length, 1);
   });
 
@@ -215,7 +226,16 @@ describe('contourner les règles', () => {
   });
 
   it('personne ne parle au nom de HKEYA', async () => {
-    for (const name of ['HKEYA', 'Équipe Hkéya', 'حِكاية', 'فريق حكاية', 'HK\u200bEYA', 'H\u00adKEYA', 'x', 'x'.repeat(41)])
+    for (const name of [
+      'HKEYA',
+      'Équipe Hkéya',
+      'حِكاية',
+      'فريق حكاية',
+      'HK\u200bEYA',
+      'H\u00adKEYA',
+      'x',
+      'x'.repeat(41),
+    ])
       assert.ok((await karim.db.from('profiles').update({ name }).eq('id', karim.id)).error, name);
     const { db, id } = await join('HKEYA');
     assert.match(granted(await db.from('profiles').select('name').eq('id', id))[0].name, /^Visiteur \d{4}$/);
@@ -270,7 +290,11 @@ describe('textes', () => {
         .eq('id', karim.id)
         .select(),
     );
-    granted(await karim.db.rpc('save_outing', { p_outing: outing({ title: `\u202eZaghouan${blank}`, people: ['Sami\n\nB.'] }) }));
+    granted(
+      await karim.db.rpc('save_outing', {
+        p_outing: outing({ title: `\u202eZaghouan${blank}`, people: ['Sami\n\nB.'] }),
+      }),
+    );
     const [row] = granted(await karim.db.from('outings').select('title, outing_people(name)'));
     assert.deepEqual(row, { title: 'Zaghouan', outing_people: [{ name: 'Sami B.' }] });
     assert.equal(granted(await karim.db.from('profiles').select('name'))[0].name, 'Karim');
@@ -279,8 +303,9 @@ describe('textes', () => {
   it('les gouvernorats et les envies de la base sont ceux de l’application', async () => {
     const values = async (domain) =>
       [
-        ...(await sql(`select pg_get_constraintdef(oid) as rule from pg_constraint where contypid = $1::regtype`, domain))[0]
-          .rule.matchAll(/'([a-z]+)'/g),
+        ...(
+          await sql(`select pg_get_constraintdef(oid) as rule from pg_constraint where contypid = $1::regtype`, domain)
+        )[0].rule.matchAll(/'([a-z]+)'/g),
       ].map((m) => m[1]);
     assert.deepEqual(await values('public.region'), [...REGIONS]);
     assert.deepEqual(await values('public.kind'), [...KINDS]);

@@ -71,6 +71,8 @@ export function MapCanvas({ places, picked, onPick, region, origin, margins }: M
   /** Cadre choisi par la personne. Tant qu'elle n'a rien touché, la carte montre celui des filtres. */
   const [chosen, setCamera] = useState<Camera | null>(null);
   const touch = useRef<Touch | null>(null);
+  /** À la souris, un repère suit le pointeur : le navigateur croit alors qu'on a cliqué dessus. */
+  const dragged = useRef(false);
   const flight = useRef<number | null>(null);
   const corner = useRef<XY>({ x: 0, y: 0 });
 
@@ -158,6 +160,7 @@ export function MapCanvas({ places, picked, onPick, region, origin, margins }: M
     const [dx, dy] = [at.x - start.at.x, at.y - start.at.y];
     if (!start.moved && points.length < 2 && Math.hypot(dx, dy) < SLOP) return;
     start.moved = true;
+    dragged.current = true;
     const from = { x: start.at.x - corner.current.x, y: start.at.y - corner.current.y };
     const scaled =
       start.spread > 0 ? zoomAt(start.camera, spreadOf(points) / start.spread, from, size, whole.k) : start.camera;
@@ -189,6 +192,7 @@ export function MapCanvas({ places, picked, onPick, region, origin, margins }: M
       // Un appui sur un repère lui revient ; dès que le doigt glisse, la carte prend la main.
       onStartShouldSetResponderCapture={(event) => {
         touch.current = null;
+        dragged.current = false;
         begin(event);
         return event.nativeEvent.touches.length > 1;
       }}
@@ -230,6 +234,7 @@ export function MapCanvas({ places, picked, onPick, region, origin, margins }: M
                   feedback="select"
                   hitSlop={6}
                   onPress={() =>
+                    dragged.current ||
                     fly(
                       hold(fit(group.items, size, { top: top + 40, bottom: bottom + 40, side: 70 }, CLOSER), whole!.k),
                     )
@@ -249,7 +254,7 @@ export function MapCanvas({ places, picked, onPick, region, origin, margins }: M
                 aria-pressed={on}
                 feedback="select"
                 hitSlop={6}
-                onPress={() => onPick(on ? null : first.id)}
+                onPress={() => dragged.current || onPick(on ? null : first.id)}
                 style={[styles.pin, on && styles.picked, at({ x, y }, on ? 46 : PIN)]}
               >
                 <Icon name={first.place.kinds[0]!} size={on ? 24 : 18} color={on ? colors.onWarm : colors.onPin} />

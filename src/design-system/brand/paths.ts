@@ -20,3 +20,14 @@ export const WORDMARK = {
     { x: 341, d: 'M0 100V38A38 38 0 0 1 76 38V100H54V80H22V100ZM22 60H54V38A16 16 0 0 0 22 38Z' },
   ],
 } as const;
+
+/**
+ * Motif de fond : l'étoile et la croix des carreaux tunisiens, réduites à un trait. Un carreau de 96 se répète sans couture.
+ * Toujours en arrière-plan, à peine visible : l'image et le texte passent devant.
+ */
+export const MOTIF = {
+  side: 96,
+  star: 'M48 0L62.06 14.06L81.94 14.06L81.94 33.94L96 48L81.94 62.06L81.94 81.94L62.06 81.94L48 96L33.94 81.94L14.06 81.94L14.06 62.06L0 48L14.06 33.94L14.06 14.06L33.94 14.06Z',
+  heart:
+    'M48.00 31.00L52.98 35.98L60.02 35.98L60.02 43.02L65.00 48.00L60.02 52.98L60.02 60.02L52.98 60.02L48.00 65.00L43.02 60.02L35.98 60.02L35.98 52.98L31.00 48.00L35.98 43.02L35.98 35.98L43.02 35.98Z',
+} as const;

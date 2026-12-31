@@ -22,7 +22,7 @@ for (const file of walk(FROM)) {
   const type = extname(file);
   const [, stem, hash] = /^(.+?)[.-]([0-9a-f]{32})\.\w+$/.exec(basename(file)) ?? [, basename(file, type), ''];
   if (type === '.html' || type === '.json') continue;
-  const folder = { '.js': 'js', '.mp3': 'audio', '.ttf': 'fonts', '.ico': '' }[type] ?? 'img';
+  const folder = { '.js': 'js', '.woff2': 'fonts', '.ico': '' }[type] ?? 'img';
   const name = `${stem.replace(/[^\w-]+/g, '') || 'page'}${hash && `-${hash.slice(0, 8)}`}${type}`;
   places.set(url, folder ? `${folder}/${name}` : name);
 }
@@ -84,7 +84,7 @@ writeFileSync(
 <head>
 <meta charset="utf-8">
 <title>HKEYA</title>
-<meta name="claude:search" content="HKEYA, application mobile pour écouter et raconter des histoires tunisiennes, version de démonstration">
+<meta name="claude:search" content="HKEYA, application mobile : idées de sorties en Tunisie, journée organisée, carnet des lieux vus. Version de démonstration">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#173D52">
 <link rel="icon" href="favicon.ico">

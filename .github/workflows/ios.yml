@@ -54,7 +54,7 @@ jobs:
         id: deja
         with:
           path: HKEYA.app.tgz
-          key: iphone-${{ runner.arch }}-${{ hashFiles('package-lock.json', 'app.json', 'app.config.js', 'src/**', 'assets/brand/**', 'assets/fonts/**', 'assets/demo/**', 'assets/locales/**') }}-${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+          key: iphone-${{ runner.arch }}-${{ hashFiles('package-lock.json', 'app.json', 'app.config.js', 'src/**', 'assets/brand/**', 'assets/fonts/**', 'assets/places/**', 'assets/*.webp', 'assets/locales/**') }}-${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - uses: actions/setup-java@v5 # pour Maestro
@@ -80,7 +80,7 @@ jobs:
       - if: steps.deja.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with: { path: HKEYA.app.tgz, key: '${{ steps.deja.outputs.cache-primary-key }}' }
-      - name: Ouvrir, écouter, raconter
+      - name: Ouvrir, découvrir, organiser
         run: tar xzf HKEYA.app.tgz && tools/mobile/essai-ios.sh HKEYA.app construit/captures
       - name: Garder les captures dans la branche « captures-iphone »
         if: always()

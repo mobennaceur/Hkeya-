@@ -56,7 +56,7 @@ export const isPersistable = (key: readonly unknown[]) => key[0] === 'me' && !ME
 export const persister = createAsyncStoragePersister({
   storage: AsyncStorage,
   key: 'hkeya.cache.v2',
-  throttleTime: 2000,
+  throttleTime: 500,
 });
 
 /** Branche TanStack Query sur l'état réel du réseau et du premier plan. Renvoie de quoi se débrancher. */

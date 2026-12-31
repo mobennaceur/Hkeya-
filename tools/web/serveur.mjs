@@ -1,4 +1,4 @@
-/** npm run test:server : exporte l'application branchée sur un Supabase local, puis rejoue une histoire entre deux personnes. */
+/** npm run test:server : exporte l'application branchée sur un Supabase local, puis suit un carnet d'un appareil à l'autre. */
 import { spawn, spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
 

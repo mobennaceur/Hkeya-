@@ -116,7 +116,7 @@ export const fr = {
 
   onboarding: {
     title: 'Où on va ?',
-    text: 'Des idées de sorties partout en Tunisie. Choisis un lieu, organise la journée, pars.',
+    text: 'Des idées de sorties partout en Tunisie. Choisis un lieu et organise la journée.',
     start: 'Trouver une sortie',
     haveAccount: 'J’ai déjà un compte',
     language: 'Langue de l’application',
@@ -258,7 +258,6 @@ export const fr = {
     until: (clock: string) => `jusqu’à ${clock}`,
     addPlace: 'Ajouter un lieu',
     addPlaceTitle: 'Quel lieu ajouter ?',
-    nearFirst: 'Les plus proches d’abord',
     addBreak: 'Ajouter une pause',
     breakName: 'Que ferez-vous ?',
     breaks: ['Déjeuner', 'Café', 'Baignade', 'Courses au marché'],
@@ -321,7 +320,6 @@ export const fr = {
     passportCount: (n: number) => (n < 2 ? 'gouvernorat sur 24' : 'gouvernorats sur 24'),
     passportEmpty: 'Dis où tu es déjà allé : la carte se remplit, gouvernorat par gouvernorat.',
     passportDone: 'Les vingt-quatre. Tu connais la Tunisie entière.',
-    regionSeen: (name: string) => `${name}, visité`,
     saved: 'Gardés',
     visited: 'Visités',
     suggested: 'Proposés',
@@ -486,7 +484,6 @@ export const fr = {
   errors: {
     authRequired: 'Connecte-toi pour continuer.',
     network: 'Pas de connexion. Vérifie ton réseau, puis réessaie.',
-    networkShort: 'Pas de connexion',
     credentials: 'Adresse ou mot de passe incorrect.',
     emailTaken: 'Un compte existe déjà avec cette adresse. Connecte-toi.',
     emailNotConfirmed: 'Confirme d’abord ton adresse avec le lien reçu par e-mail.',
@@ -495,6 +492,7 @@ export const fr = {
     notFoundTitle: 'Cette porte ne mène nulle part',
     notFound: 'Ce contenu n’est plus disponible.',
     notFoundPage: 'La page demandée n’existe pas.',
+    outingWaits: 'Pas de connexion. Garde HKEYA ouverte : ton changement partira au retour du réseau.',
     outingGone: 'Cette sortie a été supprimée.',
     forbidden: 'Cette action ne t’est pas permise.',
     dailyLimit: 'Tu as envoyé beaucoup de propositions aujourd’hui. Reviens demain.',

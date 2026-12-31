@@ -7,6 +7,7 @@ import { Icon } from '@/design-system/icons/Icon';
 import type { IconName } from '@/design-system/icons/paths';
 import { makeStyles, useColors } from '@/design-system/theme';
 import { MAX_WIDTH, radius, TAB_BAR } from '@/design-system/tokens';
+import { usePreferences } from '@/features/preferences/store';
 import { useI18n } from '@/i18n';
 import { haptics } from '@/lib/haptics';
 
@@ -23,6 +24,9 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const { t } = useI18n();
   const colors = useColors();
+  const onboarded = usePreferences((s) => s.onboarded);
+  // Première ouverture : l'accueil laisse la place à la présentation. La barre ne doit pas se voir entre les deux.
+  if (!onboarded && state.routes[state.index]?.name === 'index') return null;
   return (
     <View pointerEvents="box-none" style={[styles.frame, { paddingBottom: barBottom(insets.bottom) }]}>
       <View role="tablist" style={styles.bar}>

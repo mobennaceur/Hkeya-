@@ -1,14 +1,15 @@
 export { Button, type ButtonKind } from './Button';
 export { Chip } from './Chip';
-export { Confirm, ConfirmBody } from './Confirm';
+export { Confirm } from './Confirm';
 export { DayPicker } from './DayPicker';
 export { FieldError } from './FieldError';
 export { IconButton } from './IconButton';
+export { dismissOnDrag } from './keyboard';
 export { type Option, Options, Row, Rows, Section, SwitchRow } from './Rows';
 export { barBottom, goBack, Header, Screen, useTabSpace } from './Screen';
 export { SearchField } from './SearchField';
 export { SelectField } from './SelectField';
-export { Sheet, type SheetSteps, useSheetSteps } from './Sheet';
+export { Sheet } from './Sheet';
 export { CardSkeleton, ListSkeleton, Skeleton } from './Skeleton';
 export { Sign } from './Sign';
 export { Spinner } from './Spinner';

@@ -1,24 +1,29 @@
 # HKEYA
 
-Application pour écouter et raconter des histoires tunisiennes, de vive voix. Interface en français, en arabe et en derja.
+**Où on va ?** HKEYA donne des idées de sorties partout en Tunisie, organise la journée et garde la trace des lieux vus. En français, en arabe et en derja.
 
 **L'application s'ouvre à cette adresse : https://mobennaceur.github.io/Hkeya-/**
 
-Chaque histoire a son carreau de céramique, qui se peint pendant l'écoute et se pose sur « Mon mur » à la fin. Chaque personne a sa porte cloutée. Chaque lieu a sa plaque de rue.
+![Accueil, page d'un lieu, journée organisée et carnet](docs/apercu.jpg)
 
-![Accueil, lecteur, enregistreur et recherche, photographiés sur un Android simulé](docs/apercu.jpg)
+- **Trouver.** 31 lieux dans les 24 gouvernorats, classés selon le point de départ, la saison et les envies. Une carte, une recherche, des filtres.
+- **Organiser.** Un lieu, un déjeuner, un deuxième arrêt : HKEYA calcule la route, les heures d'arrivée, le retour et le coucher du soleil. Le programme part dans un message ou dans le calendrier.
+- **Garder la trace.** Les lieux gardés, les lieux vus, et une carte de la Tunisie qui se colorie gouvernorat par gouvernorat.
+
+Tout fonctionne sans compte et sans réseau.
 
 ## La poser sur l'écran d'accueil
 
-- **iPhone.** Ouvre l'adresse dans Safari et touche « Installer HKEYA ». L'application montre les gestes à faire, avec les mots de ton téléphone. Elle s'ouvre ensuite depuis son icône, et ses douze histoires s'écoutent sans réseau : Paramètres, « Écoute sans réseau », dit quand c'est prêt.
-- **Android et ordinateur.** La même adresse, dans Chrome ou Edge, puis « Installer HKEYA ».
+- **iPhone.** Ouvrir l'adresse dans Safari et toucher « Installer HKEYA ». L'application montre les gestes à faire, avec les mots des menus du téléphone.
+- **Android et ordinateur.** La même adresse dans Chrome ou Edge, puis « Installer ».
 
-L'adresse demande un seul réglage, une fois, au propriétaire du dépôt : dans [Settings, Pages](https://github.com/mobennaceur/Hkeya-/settings/pages), choisir « GitHub Actions » sous Source. La mise en ligne part ensuite toute seule, puis à chaque envoi sur `main`.
+Une nouvelle version remplace l'ancienne toute seule, à l'ouverture suivante avec du réseau.
 
-**À savoir avant de commencer**
+## À savoir avant de commencer
 
-- La fonction du produit est une hypothèse. Le brief renvoyait à une proposition initiale qui n'était pas jointe : [docs/01-concept.md](docs/01-concept.md) explique le choix et le repli possible.
-- L'application n'a encore jamais tourné sur un vrai téléphone. Elle est vérifiée par des tests, dans Chrome et dans le moteur de Safari. Des essais sur téléphones simulés se rejouent à chaque envoi. [docs/06-etat.md](docs/06-etat.md) sépare ce qui est prouvé de ce qui ne l'est pas.
+- Le brief renvoyait à une proposition de départ qui n'était pas jointe. La fonction de l'application est donc une hypothèse : [docs/01-concept.md](docs/01-concept.md) l'explique.
+- Sans serveur, l'application tourne en **démonstration** : les lieux sont réels, et ce que la personne crée reste sur son appareil. L'écran Réglages, rubrique Données, le dit.
+- Ce qui est vérifié, et ce qui ne l'est pas encore, figure dans [docs/06-etat.md](docs/06-etat.md).
 
 ## Lancer le projet
 
@@ -29,81 +34,69 @@ npm install
 npx expo start
 ```
 
-Puis, au choix :
+Puis `i` pour le simulateur iPhone (Mac avec Xcode), `a` pour l'émulateur Android (Android Studio), `w` pour un navigateur.
 
-- `i` ouvre le simulateur iPhone (Mac avec Xcode) ;
-- `a` ouvre l'émulateur Android (Android Studio) ;
-- `w` ouvre un navigateur ;
-- le QR code ouvre l'application dans Expo Go, si la version publiée sur ton téléphone prend en charge le SDK 58.
-
-Pour une vraie application installée, avec écran de démarrage, icône et lecture en arrière-plan :
+L'application native complète, avec son icône et son écran de démarrage :
 
 ```bash
-npx expo run:android   # Android Studio et un appareil ou un émulateur
 npx expo run:ios       # Mac avec Xcode
+npx expo run:android   # Android Studio et un appareil ou un émulateur
 ```
 
-Les dossiers `ios/` et `android/` sont générés par Expo. On ne les modifie pas à la main : tout passe par `app.json`.
+Les dossiers `ios/` et `android/` sont générés par Expo : le natif se règle dans `app.json`.
 
-## Données : démonstration ou serveur
-
-Sans configuration, l'application démarre en **démonstration**. Douze histoires d'exemple, lues par une voix de synthèse, sont livrées avec elle. Les comptes, les enregistrements et le mur sont réels mais restent sur l'appareil. Rien n'est envoyé. L'écran Paramètres, rubrique Données, l'affiche.
-
-Pour brancher un projet Supabase :
+## Brancher un serveur
 
 ```bash
 cp .env.example .env
 ```
 
-Renseigne `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, puis suis [docs/04-supabase.md](docs/04-supabase.md). La clé publique peut figurer dans l'application : les droits sont tenus par la base. La clé secrète ne doit jamais s'y trouver, et `app.config.js` arrête la construction si elle y est.
+| Variable                               | Rôle                                                                                    |
+| -------------------------------------- | --------------------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_DATA_SOURCE`              | `demo` ou `supabase`. Vide, l'application choisit d'après les deux variables suivantes. |
+| `EXPO_PUBLIC_SUPABASE_URL`             | Adresse du projet Supabase.                                                             |
+| `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Clé publique. Elle peut figurer dans l'application : la base tient les droits.          |
 
-Pour essayer le mode serveur sans créer de projet, un backend compatible tourne en local, sans Docker :
+[docs/04-supabase.md](docs/04-supabase.md) donne la marche à suivre. Une clé secrète placée dans une variable `EXPO_PUBLIC_…` arrête la construction.
 
-```bash
-node tools/backend/serve.mjs 54321
-```
-
-Il affiche l'adresse et la clé à recopier dans `.env`.
+Pour essayer le mode serveur sans créer de projet, `node tools/backend/serve.mjs 54321` lance un backend compatible en local et affiche l'adresse et la clé à recopier.
 
 ## Vérifier
 
-| Commande                                     | Ce qu'elle vérifie                                                                                                               |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run typecheck`                          | Types stricts                                                                                                                    |
-| `npm run lint`                               | Règles de code, dont l'interdiction des couleurs en dur et des positions gauche et droite                                        |
-| `npm test`                                   | Tests unitaires et parcours d'écrans, avec les modules iOS puis Android                                                          |
-| `npm run test:backend`                       | Attaques contre les règles d'accès, puis contrat complet de l'adaptateur Supabase                                                |
-| `npm run export:web && npm run test:web`     | Tous les écrans en trois langues, audit d'accessibilité, écoute et enregistrement réels dans Chrome                              |
-| `npm run test:webkit`                        | Écoute, enchaînement, lecture de droite à gauche et version installable sans réseau, dans le moteur de Safari (Linux, WebKitGTK) |
-| `npm run test:server`                        | Une histoire entre deux personnes, application branchée sur le Supabase local                                                    |
-| `npm run export:pages && npm run test:pages` | La version installable : installation, écoute sans réseau, mise à jour                                                           |
-| `npm run check`                              | Les quatre premières lignes d'un coup, avec le format                                                                            |
+| Commande                                     | Ce qu'elle vérifie                                                                              |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `npm run check`                              | Types, règles de code, format, tests iOS et Android, attaques et contrat de la base             |
+| `npm run export:web && npm run test:web`     | Tous les écrans en trois langues, audit d'accessibilité, parcours complets dans Chrome          |
+| `npm run test:webkit`                        | Les mêmes gestes dans le moteur de Safari (Linux, WebKitGTK)                                    |
+| `npm run test:server`                        | L'application branchée sur un Supabase local : un carnet suit sa propriétaire, personne d'autre |
+| `npm run export:pages && npm run test:pages` | La version installable : installation, ouverture sans réseau, mise à jour                       |
 
-Les essais dans le navigateur demandent Google Chrome. S'il n'est pas à l'endroit habituel, indique son chemin dans la variable `CHROME`.
+Les essais dans un navigateur demandent Google Chrome. S'il n'est pas à l'endroit habituel, donner son chemin dans la variable `CHROME`.
 
 ## Fabriquer
 
-| Commande               | Ce qu'elle produit                                                                             |
-| ---------------------- | ---------------------------------------------------------------------------------------------- |
-| `npm run assets`       | Icônes, écran de démarrage et logos, depuis les tracés du code                                 |
-| `npm run export:web`   | La version web, dans `dist`                                                                    |
-| `npm run export:pages` | La version installable depuis un navigateur, dans `dist-pages`                                 |
-| `npm run export:demo`  | La même, posable dans n'importe quel sous-dossier et cadrée comme un téléphone sur grand écran |
-| `npm run launch`       | Captures pour les magasins et visuels de lancement, dans `assets/launch`                       |
+| Commande               | Ce qu'elle produit                                                       |
+| ---------------------- | ------------------------------------------------------------------------ |
+| `npm run assets`       | Icônes, écran de démarrage, logos et motif, depuis les tracés du code    |
+| `npm run export:web`   | La version web, dans `dist`                                              |
+| `npm run export:pages` | La version installable, dans `dist-pages`                                |
+| `npm run launch`       | Captures pour les magasins et visuels de lancement, dans `assets/launch` |
 
-À chaque envoi sur `main`, GitHub refait tout cela : l'APK, la version installable, l'application sur un iPhone simulé et sur un Android simulé. Les captures des simulateurs sont dans les branches `captures-iphone`, `captures-android` et `captures-installation`.
+À chaque envoi sur `main`, GitHub rejoue les contrôles, met l'application en ligne, compile les versions iPhone et Android et les essaie sur des téléphones simulés.
 
 ## Documentation
 
-1. [Concept et hypothèses](docs/01-concept.md)
+1. [Concept, public et parcours](docs/01-concept.md)
 2. [Architecture](docs/02-architecture.md)
 3. [Identité et design system](docs/03-design-system.md)
 4. [Installer Supabase](docs/04-supabase.md)
-5. [Construire et publier sur iOS et Android](docs/05-publier.md)
-6. [Ce qui est fait, testé, et ce qui reste](docs/06-etat.md)
+5. [Construire et publier](docs/05-publier.md)
+6. [État, essais et limites](docs/06-etat.md)
 7. [Kit de lancement](docs/07-lancement.md)
-8. [Revue du code, de la base et des textes](docs/08-revue.md)
+8. [Fonctionnalités, une par une](docs/08-fonctionnalites.md)
+9. [Exigences du brief et réponses](docs/09-exigences.md)
+10. [Les lieux et leurs sources](docs/10-lieux.md)
 
 ## Licences
 
-Le code appartient à son propriétaire et n'est pas publié sous licence libre. Polices Reem Kufi et Readex Pro : SIL Open Font License 1.1, textes dans `assets/fonts`. Voix d'exemple : Supertonic 3, licence OpenRAIL-M.
+Le code et les images appartiennent à leur propriétaire et ne sont pas publiés sous licence libre. Polices Zain et Aref Ruqaa : SIL Open Font License 1.1, textes dans `assets/fonts`. Contours des gouvernorats : geoBoundaries, d'après OpenStreetMap (ODbL). Pays voisins : Natural Earth, domaine public. Temps de route : OSRM, sur les données OpenStreetMap (ODbL).

@@ -1,45 +1,21 @@
 name: Application web
 
 # Met HKEYA en ligne à l'adresse https://<compte>.github.io/<dépôt>/ : on l'ouvre dans Safari, puis on la pose sur l'écran d'accueil.
-# Une seule fois, le propriétaire du dépôt choisit Settings > Pages > Source > GitHub Actions. La mise en ligne attend ce choix,
-# puis part toute seule.
+# Réglage du dépôt, fait une fois : Settings > Pages > Source > GitHub Actions.
 on:
   push:
     branches: [main]
   workflow_dispatch:
-  schedule:
-    # Un travail dure six heures au plus. Toutes les trois heures, une nouvelle attente prend donc le relais de la précédente,
-    # tant que l'application n'est pas en ligne.
-    - cron: '47 1-22/3 * * *'
 
 permissions:
   contents: read
 
-# Seul « publier » prend la place du précédent : le passage régulier n'interrompt donc jamais un envoi en cours.
 concurrency:
-  group: web-${{ github.event_name }}
+  group: web
   cancel-in-progress: true
 
 jobs:
-  regarder:
-    runs-on: ubuntu-latest
-    outputs:
-      faire: ${{ steps.adresse.outputs.faire }}
-    steps:
-      - name: Faut-il mettre en ligne ?
-        id: adresse
-        run: |
-          adresse="https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}/"
-          # Son manifeste distingue l'application du README, que GitHub affiche quand la source choisie est une branche.
-          if [ "$GITHUB_EVENT_NAME" = schedule ] && curl -sfo /dev/null "${adresse}manifest.webmanifest"; then
-            echo "HKEYA est déjà en ligne : rien à faire."
-          else
-            echo "faire=oui" >> "$GITHUB_OUTPUT"
-          fi
-
   fabriquer:
-    needs: regarder
-    if: needs.regarder.outputs.faire
     runs-on: ubuntu-latest
     env:
       HKEYA_BASE_URL: /${{ github.event.repository.name }}
@@ -53,7 +29,7 @@ jobs:
           # Vides, l'application s'ouvre en démonstration et le dit à l'écran.
           EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
           EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
-      # Ces essais s'appuient sur les histoires de démonstration.
+      # Ces essais s'appuient sur la démonstration, qui garde tout sur l'appareil.
       - if: vars.EXPO_PUBLIC_SUPABASE_URL == ''
         run: npm run test:pages
       - uses: actions/upload-pages-artifact@v5
@@ -62,8 +38,6 @@ jobs:
   publier:
     needs: fabriquer
     runs-on: ubuntu-latest
-    timeout-minutes: 358
-    concurrency: { group: pages, cancel-in-progress: true }
     permissions:
       pages: write
       id-token: write
@@ -71,19 +45,7 @@ jobs:
       name: github-pages
       url: ${{ steps.envoi.outputs.page_url || steps.encore.outputs.page_url }}
     steps:
-      - name: Attendre que GitHub Pages soit activé
-        id: pages
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          active() { [ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2> /dev/null)" = workflow ]; }
-          active || echo "::notice title=En attente d'un réglage::Ouvrir https://github.com/$GITHUB_REPOSITORY/settings/pages et choisir « GitHub Actions » sous Source. La mise en ligne part ensuite toute seule."
-          for _ in $(seq 1 960); do
-            if active; then echo "pret=oui" >> "$GITHUB_OUTPUT"; exit 0; fi
-            sleep 20
-          done
       - id: envoi
-        if: steps.pages.outputs.pret
         uses: actions/deploy-pages@v5
         continue-on-error: true # le service ne trouve pas toujours l'envoi du premier coup
       - if: steps.envoi.outcome == 'failure'
@@ -92,7 +54,6 @@ jobs:
         if: steps.envoi.outcome == 'failure'
         uses: actions/deploy-pages@v5
       - name: L'adresse répond
-        if: steps.pages.outputs.pret
         run: |
           adresse="https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}/"
           for _ in $(seq 1 30); do curl -sfo /dev/null "${adresse}manifest.webmanifest" && echo "HKEYA est en ligne : $adresse" >> "$GITHUB_STEP_SUMMARY" && exit 0; sleep 10; done

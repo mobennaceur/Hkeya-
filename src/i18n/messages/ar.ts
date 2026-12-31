@@ -142,7 +142,7 @@ export const ar: Messages = {
 
   home: {
     title: 'إلى أين؟',
-    from: (date, place) => `${date}، انطلاقًا من ${place}`,
+    from: (date, place) => `${date}، من ${place}`,
     search: 'مكان أو مدينة أو رغبة',
     idea: 'فكرة اليوم',
     near: 'أقلّ من ساعة ونصف',

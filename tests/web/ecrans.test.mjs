@@ -77,6 +77,26 @@ const cut = () =>
     })
     .map((el) => `texte coupé « ${el.textContent.slice(0, 60)} »`);
 
+/** Un texte limité en lignes cache ce qui sort de son cadre : un accent en haut, les points d'un « ي » en bas. */
+const trimmed = () => {
+  const pen = document.createElement('canvas').getContext('2d');
+  return [...document.querySelectorAll('#root *')]
+    .filter((el) => {
+      if (el.children.length || !el.textContent.trim() || !el.offsetParent) return false;
+      const { font, lineHeight, overflowY, paddingTop, paddingBottom } = getComputedStyle(el);
+      if (overflowY === 'visible') return false;
+      pen.font = font;
+      const ink = pen.measureText(el.textContent);
+      const line = parseFloat(lineHeight);
+      const baseline = (line + ink.fontBoundingBoxAscent - ink.fontBoundingBoxDescent) / 2;
+      return (
+        ink.actualBoundingBoxAscent - baseline > parseFloat(paddingTop) + 0.5 ||
+        baseline + ink.actualBoundingBoxDescent - line > parseFloat(paddingBottom) + 0.5
+      );
+    })
+    .map((el) => `lettres rognées « ${el.textContent.slice(0, 60)} »`);
+};
+
 /** Une feuille descend jusqu'au bord de l'écran : une bande vide couperait sa liste en l'air. */
 const hanging = () => {
   const sheet = [...document.querySelectorAll('[role=dialog]')].at(-1);
@@ -111,6 +131,7 @@ async function look({ page }, path, { audit = true, whole = true } = {}) {
   const seen = [
     ...(await page.evaluate(overflowing)),
     ...(await page.evaluate(hanging)),
+    ...(await page.evaluate(trimmed)),
     ...(whole ? await page.evaluate(cut) : []),
   ];
   const problems = seen.map((p) => `${path} : ${p}`);

@@ -10,6 +10,8 @@ export interface Picture {
   readonly width: number;
   /** Le ciel est libre aussi à gauche : le nom peut s'y poser quand on lit de droite à gauche. */
   readonly open: boolean;
+  /** Hauteur du sujet, en centièmes : un bandeau garde ce point à la même place dans son cadre. */
+  readonly focus: number;
 }
 
 export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
@@ -20,6 +22,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'deep',
     width: 4.27,
     open: true,
+    focus: 66,
   },
   'medina-de-tunis': {
     large: require('@/assets/places/medina-de-tunis.webp'),
@@ -28,6 +31,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'deep',
     width: 1.75,
     open: true,
+    focus: 56,
   },
   carthage: {
     large: require('@/assets/places/carthage.webp'),
@@ -36,6 +40,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'light',
     width: 1.87,
     open: false,
+    focus: 30,
   },
   raoued: {
     large: require('@/assets/places/raoued.webp'),
@@ -44,6 +49,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'deep',
     width: 1.43,
     open: false,
+    focus: 42,
   },
   boukornine: {
     large: require('@/assets/places/boukornine.webp'),
@@ -52,6 +58,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'light',
     width: 2.33,
     open: true,
+    focus: 54,
   },
   'palais-de-la-rose': {
     large: require('@/assets/places/palais-de-la-rose.webp'),
@@ -60,6 +67,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'light',
     width: 3.33,
     open: true,
+    focus: 66,
   },
   nabeul: {
     large: require('@/assets/places/nabeul.webp'),
@@ -68,6 +76,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'light',
     width: 1.09,
     open: true,
+    focus: 52,
   },
   zaghouan: {
     large: require('@/assets/places/zaghouan.webp'),
@@ -76,6 +85,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'light',
     width: 1.98,
     open: true,
+    focus: 56,
   },
   bizerte: {
     large: require('@/assets/places/bizerte.webp'),
@@ -84,6 +94,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'deep',
     width: 2.09,
     open: true,
+    focus: 74,
   },
   ichkeul: {
     large: require('@/assets/places/ichkeul.webp'),
@@ -92,6 +103,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'deep',
     width: 1.46,
     open: true,
+    focus: 66,
   },
   dougga: {
     large: require('@/assets/places/dougga.webp'),
@@ -100,6 +112,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'light',
     width: 0.95,
     open: true,
+    focus: 42,
   },
   tabarka: {
     large: require('@/assets/places/tabarka.webp'),
@@ -108,6 +121,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'light',
     width: 1.74,
     open: true,
+    focus: 55,
   },
   'ain-draham': {
     large: require('@/assets/places/ain-draham.webp'),
@@ -116,6 +130,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'deep',
     width: 3.17,
     open: true,
+    focus: 66,
   },
   'table-de-jugurtha': {
     large: require('@/assets/places/table-de-jugurtha.webp'),
@@ -124,6 +139,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'light',
     width: 2.34,
     open: true,
+    focus: 36,
   },
   kesra: {
     large: require('@/assets/places/kesra.webp'),
@@ -132,6 +148,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'deep',
     width: 1.82,
     open: false,
+    focus: 56,
   },
   takrouna: {
     large: require('@/assets/places/takrouna.webp'),
@@ -140,6 +157,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'light',
     width: 1.93,
     open: true,
+    focus: 50,
   },
   monastir: {
     large: require('@/assets/places/monastir.webp'),
@@ -148,6 +166,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'deep',
     width: 2.01,
     open: false,
+    focus: 42,
   },
   'el-jem': {
     large: require('@/assets/places/el-jem.webp'),
@@ -156,6 +175,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'light',
     width: 1.1,
     open: true,
+    focus: 66,
   },
   kairouan: {
     large: require('@/assets/places/kairouan.webp'),
@@ -164,6 +184,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'deep',
     width: 2.67,
     open: true,
+    focus: 66,
   },
   sbeitla: {
     large: require('@/assets/places/sbeitla.webp'),
@@ -172,6 +193,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'light',
     width: 1.91,
     open: true,
+    focus: 48,
   },
   bouhedma: {
     large: require('@/assets/places/bouhedma.webp'),
@@ -180,6 +202,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'light',
     width: 2.26,
     open: true,
+    focus: 54,
   },
   kerkennah: {
     large: require('@/assets/places/kerkennah.webp'),
@@ -188,6 +211,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'deep',
     width: 1.48,
     open: true,
+    focus: 66,
   },
   gafsa: {
     large: require('@/assets/places/gafsa.webp'),
@@ -196,6 +220,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'deep',
     width: 1.57,
     open: false,
+    focus: 48,
   },
   tozeur: {
     large: require('@/assets/places/tozeur.webp'),
@@ -204,6 +229,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'light',
     width: 1.66,
     open: true,
+    focus: 66,
   },
   chebika: {
     large: require('@/assets/places/chebika.webp'),
@@ -212,6 +238,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'deep',
     width: 1.81,
     open: true,
+    focus: 56,
   },
   'chott-el-jerid': {
     large: require('@/assets/places/chott-el-jerid.webp'),
@@ -220,6 +247,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'light',
     width: 2.93,
     open: true,
+    focus: 66,
   },
   douz: {
     large: require('@/assets/places/douz.webp'),
@@ -228,6 +256,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'light',
     width: 1.33,
     open: false,
+    focus: 20,
   },
   matmata: {
     large: require('@/assets/places/matmata.webp'),
@@ -236,6 +265,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'deep',
     width: 2.06,
     open: true,
+    focus: 66,
   },
   djerba: {
     large: require('@/assets/places/djerba.webp'),
@@ -244,6 +274,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'deep',
     width: 1.35,
     open: true,
+    focus: 56,
   },
   'ksar-ouled-soltane': {
     large: require('@/assets/places/ksar-ouled-soltane.webp'),
@@ -252,6 +283,7 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'light',
     width: 3.67,
     open: true,
+    focus: 66,
   },
   chenini: {
     large: require('@/assets/places/chenini.webp'),
@@ -260,5 +292,6 @@ export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {
     ink: 'light',
     width: 1.55,
     open: true,
+    focus: 50,
   },
 };

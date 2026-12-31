@@ -15,11 +15,14 @@ interface PictureProps {
   sign?: { size: number; room: number; top?: number; end?: number };
   /** Une commande occupe le coin du début : si le nom doit y aller, il passe dessous. */
   corner?: boolean;
-  /** Bandeau plus large que haut : le cadrage descend vers le sujet, sous le ciel. */
+  /** Bandeau plus large que haut : le cadrage va chercher le sujet, sous le ciel. */
   band?: boolean;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
 }
+
+/** Le sujet d'un bandeau, `focus` centièmes sous le haut de l'image, se cale à la même hauteur du cadre. */
+const at = (focus: number): ViewStyle => ({ top: `${focus}%`, transform: [{ translateY: `-${focus}%` }] });
 
 /** Image d'un lieu. Son ciel remplit le cadre en attendant qu'elle arrive. */
 export function Picture({ place, small, sign, corner, band, style, children }: PictureProps) {
@@ -32,7 +35,7 @@ export function Picture({ place, small, sign, corner, band, style, children }: P
   return (
     <View style={[styles.frame, { backgroundColor: picture?.sky ?? colors.placeholder }, style]}>
       {picture ? (
-        <View style={band ? styles.band : StyleSheet.absoluteFill}>
+        <View style={band ? [styles.band, at(picture.focus)] : StyleSheet.absoluteFill}>
           <Image
             source={small ? picture.small : picture.large}
             resizeMode="cover"
@@ -59,14 +62,7 @@ const styles = StyleSheet.create({
   frame: { overflow: 'hidden' },
   // Écrites en toutes lettres : sinon l'image garde sa taille d'origine.
   image: { width: '100%', height: '100%' },
-  // L'image garde ses proportions de 4 sur 5 ; le point aux deux tiers de sa hauteur se cale aux deux tiers du cadre.
-  band: {
-    position: 'absolute',
-    start: 0,
-    end: 0,
-    aspectRatio: 0.8,
-    top: '66%',
-    transform: [{ translateY: '-66%' }],
-  },
+  // L'image garde ses proportions de 4 sur 5.
+  band: { position: 'absolute', start: 0, end: 0, aspectRatio: 0.8 },
   sign: { position: 'absolute' },
 });

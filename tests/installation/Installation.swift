@@ -275,8 +275,14 @@ final class Installation: XCTestCase {
       say("ouverture \(opening) : usage sans réseau \(ready ? "prêt" : "pas encore prêt")")
     }
     XCTAssertTrue(ready, "l'usage sans réseau n'est jamais prêt : \(texts(web))")
-    close()
-    XCTAssertTrue(openIcon(), "l'icône ne rouvre pas HKEYA")
+    // Une machine lente fige parfois tout l'écran du téléphone à l'ouverture, heure comprise. Une personne fermerait et rouvrirait.
+    for attempt in 1...2 {
+      close()
+      XCTAssertTrue(openIcon(), "l'icône ne rouvre pas HKEYA")
+      if next.waitForExistence(timeout: 60) { break }
+      shot("figee-\(attempt)")
+      say("ouverture sans contenu, essai \(attempt) : \(texts(web))")
+    }
     readPlan("en-ligne")
     tryCalendar()
     close()

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { clock, duration, longDate, monthGrid, nearDate, shortDate } from '@/i18n/format';
 import { LOCALE_CODES, LOCALES, pickLocale, scriptOf } from '@/i18n/locales';
-import { typeset } from '@/lib/typeset';
+import { breakAtComma, typeset } from '@/lib/typeset';
 import { PLACES } from '@/content/places';
 
 type Tree = { [key: string]: string | string[] | Tree | ((...args: never[]) => string) };
@@ -215,4 +215,12 @@ it('un nombre garde son unité, et une heure reste entière', () => {
   expect(typeset('1 س 30 د هناك، نحو 23 كم')).toBe('1\u00a0س\u00a030\u00a0د هناك، نحو 23\u00a0كم');
   // Un mot qui commence comme une unité n'en est pas une.
   expect(typeset('2 hôtes, 3 minarets, 3 ساعات')).toBe('2 hôtes, 3 minarets, 3 ساعات');
+});
+
+it('la date et le point de départ se séparent à la virgule', () => {
+  expect(breakAtComma('dimanche 5 décembre, depuis La Manouba')).toBe(
+    'dimanche 5 décembre, depuis\u00a0La\u00a0Manouba',
+  );
+  expect(breakAtComma('الأحد 5 ديسمبر، من سيدي بوزيد')).toBe('الأحد 5 ديسمبر، من\u00a0سيدي\u00a0بوزيد');
+  expect(breakAtComma('La Manouba')).toBe('La Manouba');
 });

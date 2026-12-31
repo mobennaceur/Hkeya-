@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import { Children, type ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { useI18n } from '@/i18n';
@@ -34,7 +34,14 @@ export function EmptyState({ title, text, picture, children }: EmptyStateProps) 
           {text}
         </Text>
       </View>
-      {children ? <View style={styles.actions}>{children}</View> : null}
+      {children ? (
+        <View style={styles.actions}>
+          {/* Un bouton se cale au début de sa colonne : seul dans la sienne, il est au milieu de l'écran. */}
+          {Children.toArray(children).map((action, at) => (
+            <View key={at}>{action}</View>
+          ))}
+        </View>
+      ) : null}
     </View>
   );
 }

@@ -21,7 +21,7 @@ import { road } from '@/features/places/travel';
 import { usePreferences } from '@/features/preferences/store';
 import { useI18n } from '@/i18n';
 import { KINDS } from '@/lib/domain';
-import { capital } from '@/lib/typeset';
+import { breakAtComma, capital } from '@/lib/typeset';
 
 const NEAR = 90;
 
@@ -57,18 +57,14 @@ function Discover() {
     };
   }, [day, month, taste, tastes]);
 
+  const start = t.home.from(longDate(day, day), origin.here ? t.start.here : region(origin.region));
   return (
     <Screen bleed>
       <View style={styles.head}>
         <View style={styles.fill}>
-          <Touchable
-            onPress={() => setChoosing(true)}
-            label={t.home.from(longDate(day, day), origin.here ? t.start.here : region(origin.region))}
-            aria-haspopup="dialog"
-            style={styles.start}
-          >
-            <Text color="textSoft" numberOfLines={1} style={styles.shrink}>
-              {capital(t.home.from(longDate(day, day), origin.here ? t.start.here : region(origin.region)))}
+          <Touchable onPress={() => setChoosing(true)} label={start} aria-haspopup="dialog" style={styles.start}>
+            <Text variant="small" color="textSoft" numberOfLines={2} style={styles.shrink}>
+              {capital(breakAtComma(start))}
             </Text>
             <Icon name="down" size={16} color={colors.textSoft} />
           </Touchable>
@@ -191,7 +187,14 @@ const useStyles = makeStyles((c) => ({
     paddingEnd: space.sm,
     paddingTop: space.sm,
   },
-  start: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 32, alignSelf: 'flex-start' },
+  start: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    minHeight: 32,
+    paddingVertical: space.xs,
+    alignSelf: 'flex-start',
+  },
   bell: { marginTop: space.xs },
   search: {
     height: 52,

@@ -5,7 +5,7 @@ import { usePreferences } from '@/features/preferences/store';
 import { CONTENT_TAGS, languageProps, scriptOf, useI18n } from '@/i18n';
 import { typeset } from '@/lib/typeset';
 
-import { iphoneFrame } from '../lines';
+import { textFrame } from '../lines';
 import { useColors } from '../theme';
 import { ARABIC_LEADING, type Colors, TEXT_SCALES, type as typeScale, type TypeName } from '../tokens';
 
@@ -27,6 +27,9 @@ export interface TextProps extends Omit<ComponentProps<typeof RNText>, 'style'> 
   maxScale?: number;
   style?: TextStyle | (TextStyle | false | undefined)[];
 }
+
+/** Android accepte qu'un accent ou une jambe sorte de la ligne, à condition de le demander. */
+const WHOLE: TextStyle = { overflow: 'visible' };
 
 const TITLES: ReadonlySet<TypeName> = new Set(['hero', 'display', 'title', 'heading', 'item']);
 
@@ -72,7 +75,10 @@ export function Text({
           writingDirection: textIsRTL ? 'rtl' : 'ltr',
         },
         style,
-        Platform.OS === 'ios' && framed(style, fontSize, lineHeight, rest.maxFontSizeMultiplier ?? 1.6),
+        // iOS coupe tout ce qui sort du cadre. Un navigateur ne le fait que pour un texte limité en lignes.
+        Platform.OS === 'ios' && framed(style, fontSize, lineHeight, 'ios', rest.maxFontSizeMultiplier ?? 1.6),
+        Platform.OS === 'web' && rest.numberOfLines !== undefined && framed(style, fontSize, lineHeight, 'web'),
+        Platform.OS === 'android' && WHOLE,
       ]}
     >
       {typeof children === 'string' ? typeset(children) : children}
@@ -85,9 +91,15 @@ const physical = (align: 'start' | 'center' | 'end', isRTL: boolean) =>
   align === 'center' ? 'center' : (align === 'start') === isRTL ? 'right' : 'left';
 
 /** Les marges demandées par l'écran, plus celles du cadre. Le cadre suit la taille du texte choisie dans le téléphone. */
-function framed(style: TextProps['style'], fontSize: number, lineHeight: number, ceiling: number): TextStyle {
+function framed(
+  style: TextProps['style'],
+  fontSize: number,
+  lineHeight: number,
+  os: 'ios' | 'web',
+  ceiling = 1,
+): TextStyle {
   const zoom = Math.min(PixelRatio.getFontScale(), ceiling);
-  const frame = iphoneFrame(fontSize * zoom, lineHeight * zoom);
+  const frame = textFrame(fontSize * zoom, lineHeight * zoom, os);
   const own: TextStyle = StyleSheet.flatten(style) ?? {};
   const side = (kind: 'margin' | 'padding', edge: 'Top' | 'Bottom') =>
     Number(own[`${kind}${edge}`] ?? own[`${kind}Vertical`] ?? own[kind] ?? 0) + frame[`${kind}${edge}`];

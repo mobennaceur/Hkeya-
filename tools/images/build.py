@@ -17,6 +17,12 @@ RENDER = {
     'sidi-bou-said': 'sidibousaid', 'medina-de-tunis': 'medina', 'palais-de-la-rose': 'manouba', 'ain-draham': 'aindraham',
     'table-de-jugurtha': 'jugurtha', 'el-jem': 'eljem', 'chott-el-jerid': 'chott', 'ksar-ouled-soltane': 'ksar',
 }
+# Hauteur du sujet, en centièmes : un bandeau garde ce point à la même place dans son cadre. Aux deux tiers, sauf ici.
+FOCUS = {
+    'douz': 20, 'carthage': 30, 'table-de-jugurtha': 36, 'raoued': 42, 'monastir': 42, 'dougga': 42, 'gafsa': 48, 'sbeitla': 48,
+    'takrouna': 50, 'chenini': 50, 'nabeul': 52, 'boukornine': 54, 'bouhedma': 54, 'tabarka': 55, 'djerba': 56, 'zaghouan': 56,
+    'chebika': 56, 'medina-de-tunis': 56, 'kesra': 56, 'bizerte': 74,
+}
 places = open(os.path.join(ROOT, 'src/content/places.ts'), encoding='utf8').read()
 PLACES = re.findall(r"^    id: '([\w-]+)',[\s\S]*?^    sign: '([^']+)',", places, re.M)
 
@@ -65,7 +71,7 @@ for place, sign in PLACES:
     opened = calm(40) <= max(5.5, calm(480) * 1.5)
     rows.append(
         f"  '{place}': {{\n    large: require('@/assets/places/{place}.webp'),\n    small: require('@/assets/places/small/{place}.webp'),\n"
-        f"    sky: '{hexa(sky)}',\n    ink: '{ink}',\n    width: {measure(sign):.2f},\n    open: {str(opened).lower()},\n  }},\n"
+        f"    sky: '{hexa(sky)}',\n    ink: '{ink}',\n    width: {measure(sign):.2f},\n    open: {str(opened).lower()},\n    focus: {FOCUS.get(place, 66)},\n  }},\n"
     )
     print(f'{place:22} {hexa(sky)} {ink:6} clair {contrast(LIGHT, behind):.1f} foncé {contrast(DEEP, behind):.1f} largeur {measure(sign):.2f} gauche {calm(40):.0f} droite {calm(480):.0f} {"libre" if opened else ""}')
 
@@ -75,7 +81,8 @@ with open(os.path.join(ROOT, 'src/content/pictures.ts'), 'w', encoding='utf8') a
         "export interface Picture {\n  readonly large: number;\n  readonly small: number;\n  /** Couleur du ciel, tout en haut de l'image. */\n  readonly sky: string;\n"
         "  /** Encre du nom calligraphié, claire sur un ciel soutenu, bleu profond sur un ciel pâle. */\n  readonly ink: 'light' | 'deep';\n"
         "  /** Largeur du nom calligraphié, en cadratins. */\n  readonly width: number;\n"
-        "  /** Le ciel est libre aussi à gauche : le nom peut s'y poser quand on lit de droite à gauche. */\n  readonly open: boolean;\n}\n\n"
+        "  /** Le ciel est libre aussi à gauche : le nom peut s'y poser quand on lit de droite à gauche. */\n  readonly open: boolean;\n"
+        "  /** Hauteur du sujet, en centièmes : un bandeau garde ce point à la même place dans son cadre. */\n  readonly focus: number;\n}\n\n"
         "export const PICTURES: Readonly<Partial<Record<string, Picture>>> = {\n" + ''.join(rows) + '};\n'
     )
 print(len(rows), 'lieux,', total // 1024, 'Ko')

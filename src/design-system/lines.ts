@@ -12,13 +12,15 @@ export interface Frame {
 }
 
 /**
- * Cadre d'un texte sur iPhone. Quand l'interligne est plus court que la police, iOS pose le texte trop haut et coupe ce qui
- * dépasse de son cadre. Ici, la marge intérieure redescend le texte là où les autres plateformes le posent et laisse la place
- * des accents et des jambes ; la marge extérieure rend à la page ce que le cadre a gagné.
+ * Cadre d'un texte là où ce qui sort du cadre est coupé : l'accent d'un « À » en haut, les points d'un « ي » en bas. La marge
+ * intérieure leur fait de la place, la marge extérieure rend à la page ce que le cadre a gagné.
+ *
+ * Un navigateur pose la police au milieu de sa ligne. iOS aussi, sauf quand la ligne est plus courte que la police : il la pose
+ * alors trop haut, et le cadre la redescend.
  */
-export function iphoneFrame(fontSize: number, lineHeight: number): Frame {
+export function textFrame(fontSize: number, lineHeight: number, os: 'ios' | 'web'): Frame {
   const natural = fontSize * (ZAIN.ascent + ZAIN.descent);
-  const down = Math.max(0, (natural - lineHeight) / 2);
+  const down = os === 'ios' ? Math.max(0, (natural - lineHeight) / 2) : 0;
   const baseline = lineHeight / 2 + (fontSize * (ZAIN.ascent - ZAIN.descent)) / 2;
   const above = Math.max(0, fontSize * ZAIN.highest - baseline);
   const below = Math.max(0, fontSize * ZAIN.lowest - (lineHeight - baseline) - down);

@@ -352,6 +352,7 @@ function Details({ outing, change }: DetailsProps) {
 
         <View style={[styles.gutter, styles.section]}>
           <TextField
+            testID="note"
             label={t.outing.note}
             example={t.outing.noteHint}
             value={note}

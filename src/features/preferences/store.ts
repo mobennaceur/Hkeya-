@@ -3,11 +3,12 @@ import { getLocales } from 'expo-localization';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { type TextScale } from '@/design-system/tokens';
-import { type LocaleCode, pickLocale } from '@/i18n/locales';
-import type { Kind, Point, RegionCode } from '@/lib/domain';
+import { TEXT_SCALES, type TextScale } from '@/design-system/tokens';
+import { LOCALE_CODES, type LocaleCode, pickLocale } from '@/i18n/locales';
+import { type Kind, KINDS, type Point, type RegionCode, REGIONS } from '@/lib/domain';
 
-export type Appearance = 'light' | 'night' | 'system';
+const APPEARANCES = ['light', 'night', 'system'] as const;
+export type Appearance = (typeof APPEARANCES)[number];
 
 interface Preferences {
   locale: LocaleCode;
@@ -52,6 +53,41 @@ const defaults = (): Preferences => ({
   installLater: false,
 });
 
+type Check = (value: unknown) => boolean;
+const flag: Check = (value) => typeof value === 'boolean';
+const among =
+  (known: readonly string[]): Check =>
+  (value) =>
+    known.includes(value as string);
+const listOf =
+  (check: Check): Check =>
+  (value) =>
+    Array.isArray(value) && value.every(check);
+const point: Check = (value) =>
+  [(value as Point | undefined)?.lat, (value as Point | undefined)?.lng].every((part) => Number.isFinite(part));
+
+const CHECKS: Record<keyof Preferences, Check> = {
+  locale: among(LOCALE_CODES),
+  onboarded: flag,
+  hadAccount: flag,
+  appearance: among(APPEARANCES),
+  textScale: among(Object.keys(TEXT_SCALES)),
+  from: among(REGIONS),
+  here: (value) => value === null || point(value),
+  tastes: listOf(among(KINDS)),
+  remindBefore: flag,
+  remindAfter: flag,
+  seen: listOf((id) => typeof id === 'string'),
+  installLater: flag,
+};
+
+/**
+ * Les réglages lisibles d'une copie enregistrée. Une valeur abîmée, ou qu'une autre version écrivait autrement, est laissée de
+ * côté : gardée, elle fermerait les écrans à chaque ouverture.
+ */
+const readable = (saved: unknown): Partial<Preferences> =>
+  Object.fromEntries(Object.entries(saved ?? {}).filter(([key, value]) => CHECKS[key as keyof Preferences]?.(value)));
+
 export const PREFERENCES_KEY = 'hkeya.preferences';
 const SEEN_MAX = 200;
 
@@ -79,14 +115,9 @@ export const usePreferences = create<Preferences & PreferencesActions>()(
       // La première version portait d'autres réglages. On en garde la langue, l'apparence et la taille du texte.
       migrate: (saved) => {
         const { locale, appearance, textScale } = (saved ?? {}) as Partial<Preferences>;
-        const base = defaults();
-        return {
-          ...base,
-          locale: locale ?? base.locale,
-          appearance: appearance ?? base.appearance,
-          textScale: textScale ?? base.textScale,
-        } as Preferences & PreferencesActions;
+        return { locale, appearance, textScale };
       },
+      merge: (saved, current) => ({ ...current, ...readable(saved) }),
     },
   ),
 );

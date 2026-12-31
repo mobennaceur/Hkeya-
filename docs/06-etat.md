@@ -24,7 +24,7 @@ Le 31 décembre 2026, sous Linux avec Node 22 :
 | Contrôle                                                                                                                                 | Résultat                                |
 | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
 | Types, règles de code, format                                                                                                            | Aucune erreur                           |
-| Tests unitaires et parcours d'écrans, avec les modules iOS puis Android                                                                  | 580 réussis sur 580, 290 par plateforme |
+| Tests unitaires et parcours d'écrans, avec les modules iOS puis Android                                                                  | 608 réussis sur 608, 304 par plateforme |
 | Attaques contre la base : lire, modifier ou effacer ce qui est à un autre, dépasser une limite                                           | 22 essais, 22 repoussés                 |
 | Contrat des données, joué sur l'adaptateur Supabase à travers un serveur local, puis sur la démonstration                                | 23 réussis sur 23, puis 25 sur 25       |
 | Tous les écrans et toutes les feuilles dans Chrome : trois langues, clair et nuit, de 320 à 820 points, texte très grand, audit axe-core | 15 inspections réussies sur 15          |
@@ -56,7 +56,9 @@ La première ouverture télécharge 0,8 Mo. Les images suivent, 2,3 Mo, et serve
 - La note d'une sortie perdait des lettres quand on tapait vite.
 - Glisser la carte en partant d'un repère ouvrait ce repère.
 - Remplacer la version 1 sur un téléphone où elle était installée se bloquait.
-- Dans l'application iPhone native, le haut des titres était coupé : iOS pose trop haut un texte dont la ligne est plus courte que la police. Vu sur la capture d'un iPhone simulé.
+- En arabe et en derja, les deux points d'un « ي » final disparaissaient sous les boutons, les onglets et les noms de lieux. Une inspection compare désormais l'encre de chaque texte à son cadre, sur tous les écrans.
+- Dans les applications natives, un titre perdait ce qui sort de sa ligne : le haut des lettres sur iPhone, les points et les hamzas des titres arabes sur Android. Vu sur les captures des deux téléphones simulés.
+- Un réglage illisible gardé par le téléphone fermait l'application à chaque ouverture. Il laisse maintenant la place au réglage d'origine.
 - Sur un petit écran, le texte d'ouverture passait sur la porte. À Sidi Bou Saïd, le nom calligraphié la recouvrait : l'image a été refaite avec du mur libre au-dessus.
 - « 13 h 45 » pouvait se couper en fin de ligne.
 

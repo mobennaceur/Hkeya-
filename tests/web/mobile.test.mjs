@@ -16,15 +16,20 @@ const stepsOf = (name) =>
     .filter((line) => line.trim() && !line.trim().startsWith('#') && !/^ {4}/.test(line))
     .map((line) => {
       const [, command, rest = ''] = /^- (\w+)(?:: *(.*))?$/.exec(line) ?? assert.fail(`ligne inconnue : ${line}`);
-      return { command, text: /'([^']+)'/.exec(rest)?.[1] ?? rest };
+      const id = /id: '([^']+)'/.exec(rest)?.[1];
+      return { command, text: id ? `#${id}` : (/'([^']+)'/.exec(rest)?.[1] ?? rest) };
     });
 
-/** Comme Maestro : un motif qui couvre tout le nom ou tout le texte d'un élément visible, sans tenir compte des majuscules. */
+/**
+ * Comme Maestro : un motif qui couvre tout le nom ou tout le texte d'un élément visible, sans tenir compte des majuscules, ou un
+ * identifiant précédé d'un dièse.
+ */
 const find = (pattern) => {
-  const match = new RegExp(`^(?:${pattern})$`, 'is');
+  const match = pattern.startsWith('#') ? null : new RegExp(`^(?:${pattern})$`, 'is');
   for (const el of document.querySelectorAll('#root *, [role=dialog] *')) {
     const own = [...el.childNodes].filter((node) => node.nodeType === 3).map((node) => node.data).join(''); // prettier-ignore
-    if (![el.getAttribute('aria-label'), el.placeholder, el.value, own].some((name) => name && match.test(name.trim())))
+    const names = [el.getAttribute('aria-label'), el.placeholder, el.value, own];
+    if (match ? !names.some((name) => name && match.test(name.trim())) : el.dataset.testid !== pattern.slice(1))
       continue;
     const { left, top, width, height } = el.getBoundingClientRect();
     const [x, y] = [left + width / 2, top + height / 2];

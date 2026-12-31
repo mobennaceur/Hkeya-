@@ -26,9 +26,9 @@ name: Organiser
 - tapOn: 'Café'
 - takeScreenshot: 14-pause
 - tapOn: 'Ajouter'
-# L'exemple grisé, et pas l'étiquette « Note » : c'est le champ qu'il faut toucher.
-- scrollUntilVisible: { element: 'Un numéro, une adresse.*', direction: DOWN }
-- tapOn: 'Un numéro, une adresse.*'
+# Par son identifiant : l'iPhone ne montre pas l'exemple grisé d'un champ sur plusieurs lignes, et « Note » est aussi son étiquette.
+- scrollUntilVisible: { element: { id: 'note' }, direction: DOWN }
+- tapOn: { id: 'note' }
 - inputText: 'Code 4512'
 - waitForAnimationToEnd
 - takeScreenshot: 15-note

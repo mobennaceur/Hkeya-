@@ -41,7 +41,7 @@ Les autres teintes sont des dérivés, assombris pour le texte ou éclaircis pou
 
 **Zain** pour l'interface : latin et arabe dessinés ensemble, donc de même gris, en trois graisses. **Aref Ruqaa** pour les noms de lieux calligraphiés, et rien d'autre.
 
-Douze styles, de `hero` (56) à `tab` (13). L'arabe reçoit 12 % d'interligne en plus pour ses voyelles et ses points. Le réglage « Taille du texte » s'ajoute à celui du téléphone, jusqu'à 1,3. Sur iPhone, `lines.ts` donne à chaque texte un cadre assez grand pour ses accents : sans lui, iOS coupe le haut des titres.
+Douze styles, de `hero` (56) à `tab` (13). L'arabe reçoit 12 % d'interligne en plus pour ses voyelles et ses points. Le réglage « Taille du texte » s'ajoute à celui du téléphone, jusqu'à 1,3. Un téléphone coupe un texte au bord de sa ligne, donc l'accent d'un « À » ou la jambe d'un « ج ». `Text` les laisse sortir : par un cadre calculé dans `lines.ts` sur iPhone, par un réglage de débordement sur Android.
 
 ## Formes, espaces, mouvement
 
